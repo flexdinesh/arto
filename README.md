@@ -7,8 +7,9 @@
 <p align="center"><b>One artifact library for all your agents.</b></p>
 
 <p align="center">
-  <a href="site/src/pages/docs/index.mdx">Docs</a> ·
-  <a href="site/src/pages/docs/quick-start.mdx">Quick start</a> ·
+  <a href="https://getarto.app">Website</a> ·
+  <a href="https://getarto.app/docs">Docs</a> ·
+  <a href="https://getarto.app/docs/quick-start">Quick start</a> ·
   <a href="docs/development.md">Contributing</a>
 </p>
 
@@ -34,21 +35,21 @@ Ask any of them:
 
 > Write up what we just decided and save it to arto.
 
-Open **Arto** to read it. [More ways to install](site/src/pages/docs/quick-start.mdx)
+Open **Arto** to read it. [More ways to install](https://getarto.app/docs/quick-start)
 
 ## Usage
 
-- **[Connect any agent](site/src/pages/docs/agents.mdx).** Claude Code, Codex,
+- **[Connect any agent](https://getarto.app/docs/agents).** Claude Code, Codex,
   Grok Build and anything else that runs a command or speaks MCP.
-- **[Work across agents](site/src/pages/docs/artifacts.mdx).** One agent writes,
+- **[Work across agents](https://getarto.app/docs/artifacts).** One agent writes,
   another picks it up later. Every change is kept as a revision.
-- **[Read every format](site/src/pages/docs/formats.mdx).** Pages, Markdown,
+- **[Read every format](https://getarto.app/docs/formats).** Pages, Markdown,
   slides, diagrams, HTML, CSV, JSON, logs, text and images.
-- **[Review a design](site/src/pages/docs/formats.mdx#review-a-design).** See every screen and
+- **[Review a design](https://getarto.app/docs/formats#review-a-design).** See every screen and
   option of a planned UI at each width.
-- **[Find it later](site/src/pages/docs/library.mdx).** Search, filter and group
+- **[Find it later](https://getarto.app/docs/library).** Search, filter and group
   what your agents wrote.
-- **[Self-host](site/src/pages/docs/self-host.mdx).** Run it on your server to
+- **[Self-host](https://getarto.app/docs/self-host).** Run it on your server to
   read on your phone and share by link or with a team.
 
 ## Contribute

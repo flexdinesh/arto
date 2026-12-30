@@ -1,1 +1,5 @@
 /install.sh https://raw.githubusercontent.com/flexdinesh/arto/main/scripts/install.sh 302
+
+# Vocs links to /docs/x.md but writes /assets/md/docs/x.md. The first rule keeps the second off its own target.
+/assets/md/* /assets/md/:splat 200
+/*.md /assets/md/:splat.md 200

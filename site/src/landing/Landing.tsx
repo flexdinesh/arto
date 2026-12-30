@@ -1,11 +1,8 @@
 import './landing.css'
-import { repo } from '../links'
+import { install, repo } from '../links'
 import { Footer } from '../pages/_slots'
 import { Copy } from './Copy'
 import { formats } from './formats'
-
-const install =
-  'curl -fsSL https://raw.githubusercontent.com/flexdinesh/arto/main/scripts/install.sh | sh'
 
 export function Landing() {
   return (
@@ -18,7 +15,7 @@ export function Landing() {
         <a href="/docs">Docs</a>
         <a href={repo}>GitHub</a>
       </nav>
-      <main>
+      <div>
         <header className="landing-top">
           <h1>One artifact library for all your agents.</h1>
           <p className="landing-dek">
@@ -124,7 +121,7 @@ export function Landing() {
             </p>
           </div>
         </div>
-      </main>
+      </div>
       <footer className="landing-band landing-footer">
         <span className="landing-logo">
           <Mark />
@@ -151,12 +148,12 @@ function Reader({ theme }: { theme: 'light' | 'dark' }) {
     <picture data-theme={theme}>
       <source
         media="(max-width: 1100px)"
-        srcSet={`/landing/reader-phone-${theme}.png`}
+        srcSet={`/landing/reader-phone-${theme}.webp`}
         width={780}
         height={944}
       />
       <img
-        src={`/landing/reader-desk-${theme}.png`}
+        src={`/landing/reader-desk-${theme}.webp`}
         width={2120}
         height={1060}
         loading="lazy"
