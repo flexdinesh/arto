@@ -1,0 +1,5 @@
+/node_modules/
+/dist/
+/.vocs/
+/.wrangler/
+/src/pages.gen.ts

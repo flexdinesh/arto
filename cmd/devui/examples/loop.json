@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "title": "A packet crosses the connection",
+  "fallback_markdown": "A packet travels from the source on the left to the destination on the right. The static view shows the packet at its source.",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 100\"><path d=\"M52 50 H428\" stroke=\"#85857b\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"50\" r=\"12\" fill=\"#85857b\" fill-opacity=\"0.15\" stroke=\"#85857b\" stroke-width=\"2\"/><circle cx=\"440\" cy=\"50\" r=\"12\" fill=\"#85857b\" fill-opacity=\"0.15\" stroke=\"#85857b\" stroke-width=\"2\"/><rect x=\"32\" y=\"42\" width=\"16\" height=\"16\" fill=\"#c6f135\" stroke=\"#477210\" stroke-width=\"2\"><animate attributeName=\"x\" values=\"32;432;32\" dur=\"4s\" repeatCount=\"indefinite\"/></rect></svg>"
+}

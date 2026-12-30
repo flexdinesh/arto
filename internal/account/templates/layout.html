@@ -1,0 +1,27 @@
+{{define "layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+{{if .Local}}{{template "ui-head-core"}}{{else}}{{template "ui-head"}}{{end}}
+<title>{{.Title}} · {{.Site.Name}}</title>
+{{- with .Preview}}
+{{template "ui-og" .}}
+{{- end}}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{{template "ui-auth-shell" (props "page" . "site" .Site.Name "theme" true)}}
+</body>
+</html>
+{{- end}}
+
+{{/* google-button starts Google sign-in at the URL given; nothing when
+  Google sign-in is not configured on the server (""). It is the card's
+  primary: the password form below it uses a default button. */}}
+{{define "google-button"}}
+    {{- with .}}
+    <p class="auth__actions">{{template "ui-btn" (props "label" "Continue with Google" "variant" "primary" "icon" "google" "href" . "class" "auth__submit")}}</p>
+    {{- end}}
+{{- end}}
+
+{{define "password-hint"}}At least 8 characters. A long phrase is easiest to remember.{{end}}

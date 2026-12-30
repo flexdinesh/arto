@@ -1,0 +1,18 @@
+[
+  {"name": "header-only", "source": "name,name,", "records": [["name", "name", ""]]},
+  {"name": "blank-records", "source": "\n\r\n,", "records": [[""], [""], ["", ""]]},
+  {"name": "multiline-bom-and-double-quotes", "source": "\ufefflabel,value\r\n\"a,b\",\"\"\"é\"\"\r\n🧵\"\n00, 42 \n", "records": [["label", "value"], ["a,b", "\"é\"\r\n🧵"], ["00", " 42 "]]},
+  {"name": "ragged-with-missing-and-empty", "source": "id,\n007\n008,,extra\r\n009,0\n", "records": [["id", ""], ["007"], ["008", "", "extra"], ["009", "0"]]},
+  {"name": "literal-bare-cr-in-quotes", "source": "\"a\rb\",c", "records": [["a\rb", "c"]]},
+  {"name": "single-column-no-final-newline", "source": "001\n002\n003", "records": [["001"], ["002"], ["003"]]},
+  {"name": "quoted-empty-and-literal-bom", "source": "\"\",\"\ufeff\",\" \" ", "records": [], "error": {"code": "csv_quote", "line": 1, "record": 1, "field": 3}},
+  {"name": "quoted-empty-and-mid-file-bom", "source": "\"\",\"\ufeff\",\" \"", "records": [["", "\ufeff", " "]]},
+  {"name": "formula-prefixes", "source": "=header, -001,word + sign\n　＝A1, \ufeff＠x,\"\tcell\"\n\" \r\nexample\",\"\n\",\"\r\",＋2,－3,+4,@5,\u0085=text", "records": [["=header", " -001", "word + sign"], ["　＝A1", " \ufeff＠x", "\tcell"], [" \r\nexample", "\n", "\r", "＋2", "－3", "+4", "@5", "\u0085=text"]], "formula": 13},
+  {"name": "empty", "source": "", "records": [], "error": {"code": "csv_empty", "line": 1, "record": 1, "field": 1}},
+  {"name": "bom-only", "source": "\ufeff", "records": [], "error": {"code": "csv_empty", "line": 1, "record": 1, "field": 1}},
+  {"name": "bare-quote", "source": "id,name\r\n1,b\"ad", "records": [], "error": {"code": "csv_quote", "line": 2, "record": 2, "field": 2}},
+  {"name": "after-closing-quote", "source": "\"good\",\"bad\"x", "records": [], "error": {"code": "csv_quote", "line": 1, "record": 1, "field": 2}},
+  {"name": "unexpected-eof", "source": "\"one\r\ntwo\",\"three\nfour", "records": [], "error": {"code": "csv_unclosed_quote", "line": 3, "record": 1, "field": 2}},
+  {"name": "bare-carriage-return", "source": "a,b\rc,d", "records": [], "error": {"code": "csv_newline", "line": 1, "record": 1, "field": 2}},
+  {"name": "nul", "source": "a\r\nb,\u0000", "records": [], "error": {"code": "nul_byte", "line": 2, "record": 2, "field": 2}}
+]

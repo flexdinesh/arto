@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-scheme="light">
+<head><meta charset="utf-8"><title>Artifact boundary verification</title></head>
+<body>
+  <p id="parent-secret">Parent-only content</p>
+  <button id="menu">Arto menu remains outside authored CSS</button>
+  <iframe id="artifact" src="/artifact" title="Boundary fixture" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+  <iframe id="direct" src="/artifact?direct=1" title="HTTP sandbox fixture" referrerpolicy="no-referrer"></iframe>
+  <pre id="result">Running</pre>
+  <script>
+    document.cookie = "artifact_parent_secret=private; SameSite=Lax; Secure";
+    localStorage.setItem("artifact_parent_secret", "private");
+    const frame = document.getElementById("artifact");
+    const direct = document.getElementById("direct");
+    const reports = new Map();
+    const ports = new Map();
+    const failures = [];
+    let finished = false;
+    function finish(passed, detail) {
+      if (finished) return;
+      finished = true;
+      document.getElementById("result").textContent = detail;
+      fetch("/result", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passed, detail }) });
+    }
+    const environment = (scheme) => ({ type: "environment", scheme, reducedMotion: scheme === "dark", tokens: {} });
+    const expect = (value, message) => { if (!value) throw new Error(message); };
+    const timeout = setTimeout(() => finish(false, "Artifact boundary fixtures timed out"), 15000);
+    addEventListener("message", (event) => {
+      const id = event.source === frame.contentWindow ? "frame" : event.source === direct.contentWindow ? "http-sandbox" : "";
+      if (!id || event.origin !== "null") return;
+      if (event.data?.type === "arto:artifact:ready" && !ports.has(id)) {
+        const channel = new MessageChannel();
+        ports.set(id, channel.port1);
+        channel.port1.onmessage = (message) => {
+          if (message.data?.type === "ready") channel.port1.postMessage(environment("dark"));
+        };
+        event.source.postMessage({ type: "arto:artifact:init", environment: environment("light") }, "*", [channel.port2]);
+      } else if (event.data?.type === "test:artifact") {
+        reports.set(id, event.data.report);
+        if (reports.size !== 2) return;
+        try {
+          for (const [name, report] of reports) {
+            for (const key of ["parentBlocked", "cookieBlocked", "storageBlocked", "popupBlocked", "topBlocked", "workerBlocked", "nestedBlocked", "assetLoaded", "apiLoaded", "corsBlocked", "kitStyled", "kitCodeFont", "themeUpdated", "motionUpdated", "initialHTML", "customCSS"]) {
+              expect(report[key] === true, `${name}: ${key} failed (${JSON.stringify(report)})`);
+            }
+          }
+          expect(location.pathname === "/", "Artifact navigated its parent");
+          expect(document.getElementById("parent-secret").textContent === "Parent-only content", "Artifact changed parent DOM");
+          expect(getComputedStyle(document.getElementById("menu")).display !== "none", "Artifact CSS hid parent menu");
+          clearTimeout(timeout);
+          finish(true, "iframe and HTTP sandbox: opaque origin, HTTPS libraries/assets/API, CORS failure, blocked parent/storage/navigation/popups/workers/frames/download attempt, kit styles, custom CSS, theme and reduced motion");
+        } catch (error) { finish(false, error.message); }
+      } else if (event.data?.type === "test:failure") {
+        finish(false, `${id}: ${event.data.message}`);
+      }
+    });
+    // Also exercise the late-listener handshake after a document has loaded.
+    for (const child of [frame, direct]) {
+      child.addEventListener("load", () => child.contentWindow.postMessage({ type: "arto:artifact:hello" }, "*"));
+      child.contentWindow.postMessage({ type: "arto:artifact:hello" }, "*");
+    }
+  </script>
+</body>
+</html>

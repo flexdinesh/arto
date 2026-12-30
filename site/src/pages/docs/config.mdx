@@ -1,0 +1,105 @@
+---
+showAskAi: false
+title: Configuration
+description: Every setting in arto's config file, for the library on your machine and for a server.
+---
+
+# Configuration
+
+arto reads one TOML file. Restart arto after you change it.
+
+- **On your machine:** `config.toml` in the
+  [data folder](/docs/quick-start#uninstall). arto writes it the first time it
+  starts, and most people never touch it.
+- **On a server:** the file you pass with `arto -config FILE`.
+
+Check a file before you use it. Secrets are hidden in the output:
+
+```sh
+arto config check -config arto.toml
+```
+
+## Rules
+
+- An unknown setting, or one that doesn't fit the backend you chose, is an error.
+- `${NAME}` inside a value reads an environment variable. A missing variable is
+  an error. Write `$${` for a literal `${`.
+- Keep secrets in environment variables. arto never logs them.
+- Relative paths start from the folder that holds the file.
+
+## Example
+
+```toml
+mode = "deployed"
+base_url = "https://arto.example.com"
+
+[server]
+addr = ":8080"
+shutdown_drain = "5s"
+
+[storage.data]
+backend = "postgres"
+url = "${ARTO_DATABASE_URL}"
+
+[storage.files]
+backend = "s3"
+endpoint = "https://s3.us-east-1.amazonaws.com"
+region = "us-east-1"
+bucket = "arto"
+access_key_id = "${S3_ACCESS_KEY_ID}"
+secret_access_key = "${S3_SECRET_ACCESS_KEY}"
+
+[auth.google]
+client_id = "${GOOGLE_CLIENT_ID}"
+client_secret = "${GOOGLE_CLIENT_SECRET}"
+
+[teams]
+enabled = false
+```
+
+## Keys
+
+### Local and server
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `mode` | set by how arto starts | `local` or `deployed`. A database keeps the mode it was first used with |
+| `storage.data.backend` | `sqlite` | `sqlite` or `postgres` |
+| `storage.data.path` | `arto.db` | SQLite file. Its folder must be private to the user running arto |
+| `storage.data.url` | required for Postgres | Connection string |
+| `storage.data.max_conns` | `10` | Postgres connections per process, at least 2 |
+| `storage.files.backend` | `filesystem` | `filesystem`, `s3`, or `memory` for tests only |
+| `storage.files.path` | `files` | Folder for files |
+| `storage.files.bucket` | required for S3 | Bucket name |
+| `storage.files.endpoint` | required for S3 | Service address, without a path |
+| `storage.files.region` | from the endpoint, else `us-east-1` | Region. Use `auto` for Cloudflare R2 |
+| `storage.files.prefix` | empty | Folder inside the bucket |
+| `storage.files.access_key_id`, `secret_access_key` | empty | Set both or neither. arto doesn't read credentials from anywhere else |
+| `telemetry.enabled` | `false` | Export OpenTelemetry traces and metrics to a service you run |
+| `telemetry.service_name` | `arto` | Name on every trace and metric |
+| `telemetry.sample_ratio` | `1.0` | Share of traces to keep, from 0 to 1 |
+| `telemetry.otlp_endpoint` | empty | OTLP over HTTP address, such as `https://otel.example.com:4318` |
+| `telemetry.otlp_headers` | `{}` | Headers sent with each export |
+| `telemetry.prometheus` | `false` | Serve Prometheus metrics at `/metrics` on `metrics_addr` |
+| `telemetry.metrics_addr` | `127.0.0.1:9464` | Address for Prometheus metrics |
+
+### Server only
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `base_url` | `http://localhost:8080` | The address people and agents use. Links, sign-in and cookies depend on it |
+| `log_level` | `info` | `debug`, `info`, `warn` or `error` |
+| `server.addr` | `:8080` | Address to listen on |
+| `server.shutdown_drain` | `0s` | How long to keep serving after `/readyz` starts failing at shutdown |
+| `server.cookie_namespace` | empty | Suffix for cookie names, when several copies share a host name |
+| `site.name` | `arto` | Name shown in the app |
+| `site.description` | empty | Short description, also shown to agents |
+| `site.privacy_url`, `site.terms_url` | empty | Your own privacy policy and terms, linked in each person's settings |
+| `auth.google.client_id`, `client_secret` | empty | Google sign-in. Set both or neither |
+| `openai.apps_challenge` | empty | Token OpenAI uses to verify your domain |
+| `teams.enabled` | `false` | Turn on [teams](/docs/sharing#teams). Use the same value on every server |
+| `rate_limit.enabled` | `false` | [Limit sign-in attempts](/docs/self-host#limit-sign-in-attempts) and app registrations |
+| `rate_limit.trusted_proxies` | `[]` | Addresses or ranges of your reverse proxies, such as `["10.0.0.0/8"]` |
+
+Whether invited people can sign up with a password isn't in this file. An admin
+sets it at `/admin/settings`.

@@ -1,0 +1,78 @@
+---
+showAskAi: false
+title: Share
+description: On a self-hosted server, share artifacts by link or with a team, and read on your phone.
+---
+
+# Share
+
+Sharing needs a [self-hosted](/docs/self-host) arto. On your own machine, every
+artifact stays private.
+
+## Who can see an artifact
+
+| Visibility | Who can read it once it's published |
+| --- | --- |
+| Private | Only you |
+| Team | Everyone in the artifact's team |
+| Unlisted | Anyone with the link, no account needed. Agents call it `link` |
+
+New artifacts are private unless you or your team set another default. Drafts are
+always yours alone. Change visibility on the artifact's page, or ask your agent.
+
+A shared link opens the artifact with its source and downloads. Search engines
+are asked not to list it. If you set it back to private, the link stops working.
+
+:::warning
+Images placed inside a page can be opened by anyone who has the image's own
+address, even when the page is private. Delete the image in **Media** to remove
+it.
+:::
+
+## Read on your phone
+
+Open your server's address in your phone's browser and add it to the home screen.
+Turn on **Settings > Notifications** on each device to hear when an agent first
+publishes something.
+
+## Teams
+
+A new server has one team and shows no team features. To run several teams, set
+this on every server and restart them all together:
+
+```toml
+[teams]
+enabled = true
+```
+
+An admin then creates teams at `/admin/teams`. Each team has its own library and
+settings. You can be in several and switch between them.
+
+- Members see each other's published Team and Unlisted artifacts.
+- Only the author can edit an artifact. The author or a team admin can delete it.
+- Team admins invite and remove people, but can't read others' private artifacts.
+- Members are notified when a teammate first publishes to the team, and can turn
+  that off.
+
+An artifact can't move between teams. Turning teams off hides the extra teams
+without deleting them, and people who were only in those teams can't sign in until
+you turn it back on.
+
+## Invite people
+
+- **Without teams:** an admin invites people at `/admin/invites`.
+- **With teams:** a team admin invites people in the team's settings.
+
+arto sends no email. Copy the link and send it privately. Each link is for one
+email address, works once and lasts 48 hours. Anyone holding the link could use
+it, so treat it like a password. If it leaks, revoke it or make a new one, which
+replaces the old one.
+
+## When someone leaves
+
+Remove them in the team's settings. Their access ends at once, including their
+agents'. What they shared with the team stays, and their private artifacts stay
+hidden. You can choose to delete the private ones at the same time.
+
+A team always keeps at least one active admin. If that person's account is
+disabled, a server admin can invite a new team admin at `/admin/teams`.

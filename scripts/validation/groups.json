@@ -1,0 +1,287 @@
+{
+  "metadata": {
+    "inputs": ["cmd/**", "internal/**", "e2e/**", "ondine/**", "tools/release/**", "scripts/ci/css.sh", "frontend/**"]
+  },
+  "workflow": {
+    "inputs": [
+      "frontend/**",
+      "mise.toml",
+      "scripts/validation/*.py",
+      "scripts/workflow_test.sh",
+      "Dockerfile",
+      "scripts/dev.sh",
+      "scripts/devdb.sh",
+      "scripts/check.sh",
+      "scripts/frontend.sh",
+      "scripts/release.sh",
+      "desktop/app/**",
+      "internal/ui/**",
+      "compose.dev.yml"
+    ],
+    "packages": [],
+    "task": "internal:validation:workflow"
+  },
+  "frontend": {
+    "inputs": [
+      "frontend/**",
+      "internal/ui/css/**",
+      "internal/ui/icons/**",
+      "internal/ui/static/js/**",
+      "internal/ui/static/fonts/**"
+    ],
+    "packages": [],
+    "task": "internal:validation:frontend"
+  },
+  "lint": {
+    "inputs": [
+      "frontend/**",
+      "mise.toml",
+      "go.mod",
+      "go.sum",
+      "scripts/validation/execute.sh",
+      "scripts/validation/groups.json",
+      "cmd/**",
+      "internal/**",
+      "e2e/**",
+      "tools/release/**",
+      "scripts/ci/css.sh"
+    ],
+    "packages": [],
+    "task": "internal:validation:lint"
+  },
+  "core": {
+    "inputs": [
+      "mise.toml",
+      "go.mod",
+      "go.sum",
+      "internal/config/**",
+      "internal/desktopnotify/**",
+      "internal/chart/**",
+      "internal/design/**",
+      "internal/diagram/**",
+      "internal/markdown/**",
+      "internal/postcomponent/**",
+      "internal/svgimage/**",
+      "internal/artifactimage/**",
+      "internal/ogimage/**",
+      "internal/appicon/**",
+      "internal/textdiff/**",
+      "internal/blob/**",
+      "internal/google/**",
+      "internal/webpush/**",
+      "internal/server/**",
+      "internal/telemetry/**",
+      "internal/localinstall/**",
+      "internal/localservice/**",
+      "internal/localskills/**",
+      "internal/agentsetup/**",
+      "internal/releaseartifact/**",
+      "ondine/**",
+      "README.md",
+      "docs/plugins.md",
+      "site/src/pages/docs/agents.mdx",
+      "scripts/validation/execute.sh",
+      "scripts/validation/groups.json"
+    ],
+    "packages": [
+      "internal/config",
+      "internal/desktopnotify",
+      "internal/chart",
+      "internal/design",
+      "internal/diagram",
+      "internal/markdown",
+      "internal/postcomponent",
+      "internal/svgimage",
+      "internal/artifactimage",
+      "internal/ogimage",
+      "internal/appicon",
+      "internal/textdiff",
+      "internal/blob",
+      "internal/google",
+      "internal/webpush",
+      "internal/server",
+      "internal/telemetry",
+      "internal/localinstall",
+      "internal/localservice",
+      "internal/localskills",
+      "internal/agentsetup",
+      "internal/releaseartifact"
+    ],
+    "task": "internal:validation:core",
+    "package_receipts": true
+  },
+  "application": {
+    "inputs": [
+      "frontend/**",
+      "mise.toml",
+      "go.mod",
+      "go.sum",
+      "scripts/validation/execute.sh",
+      "scripts/validation/groups.json",
+      "cmd/**",
+      "internal/**",
+      "e2e/**/*.go",
+      "scripts/ci/css.sh",
+      "Dockerfile",
+      "compose.dev.yml"
+    ],
+    "packages": [
+      "cmd/arto",
+      "cmd/devseed",
+      "cmd/devui",
+      "internal/account",
+      "internal/admin",
+      "internal/agentops",
+      "internal/app",
+      "internal/authn",
+      "internal/backends",
+      "internal/identity",
+      "internal/jobs",
+      "internal/linkpreview",
+      "internal/localnotify",
+      "internal/manage",
+      "internal/mcpserver",
+      "internal/media",
+      "internal/notify",
+      "internal/oauthserver",
+      "internal/onboarding",
+      "internal/posts",
+      "internal/store",
+      "internal/testkit",
+      "internal/ui",
+      "internal/web"
+    ],
+    "task": "internal:validation:application",
+    "package_receipts": true
+  },
+  "e2e": {
+    "inputs": [
+      "frontend/**",
+      "mise.toml",
+      "go.mod",
+      "go.sum",
+      "scripts/validation/execute.sh",
+      "scripts/validation/groups.json",
+      "cmd/**",
+      "internal/**",
+      "e2e/**",
+      "skills/**",
+      "scripts/ci/css.sh"
+    ],
+    "packages": [
+      "e2e"
+    ],
+    "task": "internal:validation:e2e",
+    "excludes": [
+      "cmd/**/*_test.go",
+      "internal/**/*_test.go",
+      "cmd/**/testdata/**",
+      "internal/**/testdata/**"
+    ],
+    "package_receipts": true
+  },
+  "images": {
+    "inputs": [
+      "frontend/**",
+      "Dockerfile",
+      "Dockerfile.dockerignore",
+      ".dockerignore",
+      "go.mod",
+      "go.sum",
+      "cmd/**",
+      "internal/**",
+      "tools/release/**",
+      "LICENSE"
+    ],
+    "excludes": [
+      "cmd/**/*_test.go",
+      "internal/**/*_test.go",
+      "cmd/**/testdata/**",
+      "internal/**/testdata/**",
+      "tools/release/*_test.go"
+    ],
+    "packages": [],
+    "task": "compose:images"
+  },
+  "installer": {
+    "inputs": [
+      "frontend/**",
+      "cmd/arto/**",
+      "internal/**",
+      "desktop/app/**",
+      "cmd/devui/templates/**",
+      "tools/release/**",
+      "scripts/ci/css.sh",
+      "scripts/install.sh",
+      "scripts/install_test.sh",
+      "scripts/frontend.sh",
+      "scripts/release.sh",
+      "scripts/validation/installer.sh",
+      ".github/workflows/release.yml"
+    ],
+    "excludes": [
+      "cmd/arto/*_test.go",
+      "cmd/arto/**/*_test.go",
+      "internal/**/*_test.go",
+      "desktop/app/*_test.go",
+      "desktop/app/**/*_test.go",
+      "cmd/arto/**/testdata/**",
+      "internal/**/testdata/**",
+      "desktop/app/**/testdata/**"
+    ],
+    "packages": [],
+    "task": "internal:validation:installer"
+  },
+  "foreign_reads": {
+    "e2e": [
+      "skills/arto/SKILL.md",
+      "internal/store/migrations/*.sql",
+      "internal/store/sqlite_migrations/*.sql"
+    ],
+    "internal/app": [
+      "cmd/**",
+      "internal/**",
+      "e2e/**",
+      "compose.dev.yml"
+    ],
+    "internal/ui": [
+      "internal/ui/**",
+      "internal/*/templates/**",
+      "cmd/devui/**",
+      "Dockerfile",
+      "scripts/ci/css.sh"
+    ],
+    "internal/markdown": [
+      "internal/ui/icons/arto/circle-alert.svg",
+      "internal/ui/icons/arto/info.svg",
+      "internal/ui/icons/arto/lightbulb.svg",
+      "internal/ui/icons/arto/link.svg",
+      "internal/ui/icons/arto/octagon-alert.svg",
+      "internal/ui/icons/arto/triangle-alert.svg"
+    ],
+    "cmd/devui": [
+      "internal/ui/css/tokens.css",
+      "internal/ui/templates/components.html"
+    ],
+    "internal/identity": [
+      "internal/identity/*.go"
+    ],
+    "internal/agentsetup": [
+      "README.md",
+      "docs/plugins.md",
+      "site/src/pages/docs/agents.mdx"
+    ]
+  },
+  "extended": {
+    "inputs": [
+      "frontend/**",
+      "cmd/**",
+      "internal/**",
+      "e2e/**",
+      "scripts/ci/css.sh",
+      "scripts/validation/extended.sh"
+    ],
+    "packages": [],
+    "task": "internal:validation:extended"
+  }
+}

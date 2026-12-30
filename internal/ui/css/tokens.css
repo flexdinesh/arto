@@ -1,0 +1,595 @@
+/* arto design tokens, in three tiers.
+
+   1. Primitives (:root): raw values with no meaning of their own. Only the
+      semantic tier below reads them; rules and templates never do.
+   2. Semantic (@theme): what a value is for. Tailwind builds utilities from
+      these namespaces (bg-surface, text-text-2, p-4, text-sm, md:...), and
+      CSS reads them as var(--color-surface) and so on. `--*: initial` drops
+      Tailwind's own scales, so only arto tokens exist.
+   3. Component (:root): sizes and spacing a component owns (control height,
+      tap target, bar height), named for the component.
+
+   Reading room uses graphite neutrals, a mint accent, soft rules and a
+   single spacing rhythm.
+
+   Every interface colour resolves through light-dark(). The theme is the OS
+   preference unless <html data-theme="light|dark"> pins it (js/theme.js).
+   internal/ui/design_test.go rejects literal colours, font sizes, tracking,
+   leading, durations, radii and shadows outside this file. */
+
+/* ---------- 1. Primitives ---------- */
+:root {
+  /* cool ink ramp: paper (0) to ink (950) */
+  --ink-0: #ffffff;
+  --ink-400: #8b92a3;
+  --ink-500: #6b7280;
+  --ink-950: #0b0d14; /* ink: light-theme text and primary fill */
+
+  /* ink and paper washes (hairlines, inline code, scrims) */
+  --ink-a6: #0b0d140f;
+  --ink-a28: #0b0d1447;
+  --paper-a7: #e6ebf512;
+  --black-a55: #0000008c;
+
+  /* lime: the accent slot */
+  --lime-200: #e2f6a0;
+  --lime-400: #c6f135;
+  --lime-600: #65a30d;
+  --lime-900: #3b4712;
+  --olive-350: #c6d25c;
+  --olive-750: #5f6b12;
+  --lime-600-a8: #65a30d14;
+  --lime-400-a8: #c6f13514;
+  --lime-400-a28: #c6f13547;
+  --lime-400-a45: #c6f13573;
+
+  /* tones: state earns colour */
+  --yellow-300: #efd36a;
+  --yellow-400: #e3c341;
+  --yellow-500: #d9a900;
+  --yellow-800: #7a5c00;
+  --sky-300: #7dd3fc;
+  --sky-700: #0369a1;
+  --green-300: #5fd38a;
+  --green-700: #15803d;
+  --green-700-a8: #15803d14;
+  --green-300-a10: #5fd38a1a;
+  --red-300: #f0948c;
+  --red-600: #c2362c;
+  --red-700: #b3261e;
+  --red-800: #94201a;
+  --red-700-a8: #b3261e14;
+  --red-400-a10: #e5736a1a;
+  --red-400-a16: #e5736a29;
+
+  /* syntax hues (code panels; pairs read at 4.5:1 on their panel) */
+  --violet-300: #c4a7f5;
+  --violet-700: #7c2d92;
+  --green-350: #8fd4a4;
+  --green-800: #0f6b3a;
+  --orange-300: #f4b183;
+  --orange-700: #a3470b;
+  --blue-300: #8ab4f8;
+  --blue-700: #1d4ed8;
+  --amber-700: #8a5a06;
+  --rose-300: #fda4af;
+  --rose-700: #be123c;
+
+  /* Format marks have their own pairs, independent of code and state colours. */
+  --blue-650: #365fc6;
+  --blue-350: #8aa8ff;
+  --teal-650: #0e786a;
+  --teal-350: #58c9bb;
+  --violet-600: #804dc2;
+  --violet-250: #c09aff;
+  --orange-650: #ac521b;
+  --orange-350: #ffa679;
+  --rose-650: #b13662;
+  --rose-350: #ff90bc;
+  --sky-650: #107890;
+  --sky-350: #6acdf1;
+  --green-750: #397140;
+  --green-250: #72d5a5;
+  --fuchsia-700: #ab477f;
+  --fuchsia-300: #eb94dc;
+  --indigo-700: #5c5f76;
+  --indigo-300: #adb6f4;
+  --amber-750: #8c570f;
+  --amber-300: #edb761;
+
+  /* image zoom: a near-black veil, always dark */
+  --zoom-veil: oklch(0.12 0.005 265 / 0.94);
+  --zoom-white: oklch(1 0 0);
+  --zoom-white-96: oklch(0.96 0 0);
+  --zoom-white-80: oklch(0.8 0 0);
+  --zoom-white-a12: oklch(1 0 0 / 0.12);
+  --near-white: oklch(0.99 0 0);
+
+  /* graphite: the app's neutrals. Light steps have no cast; dark steps lean
+     slightly cool and stay well above black. */
+  --graphite-50: #f7f7f7;
+  --graphite-100: #f4f4f4;
+  --graphite-150: #efefef;
+  --graphite-200: #eaeaea;
+  --graphite-250: #e8e8e8;
+  --graphite-300: #e1e1e1;
+  --graphite-350: #d4d4d4;
+  --graphite-450: #a3a3a3;
+  --graphite-600: #5f5f5f;
+  --graphite-650: #5a5a5a;
+  --graphite-750: #3d3d3d;
+  --graphite-850: #2e2e2e;
+  --graphite-950: #171717;
+  --graphite-dark-50: #f4f6f7;
+  --graphite-dark-100: #e4e6e9;
+  --graphite-dark-150: #dddfe2;
+  --graphite-dark-200: #cacdd2;
+  --graphite-dark-300: #acafb6;
+  --graphite-dark-350: #a5a8af;
+  --graphite-dark-500: #5d6069;
+  --graphite-dark-600: #42454c;
+  --graphite-dark-650: #3a3b3e;
+  --graphite-dark-700: #313439;
+  --graphite-dark-750: #2f3238;
+  --graphite-dark-800: #2a2b2e;
+  --graphite-dark-850: #26292f;
+  --graphite-dark-875: #212225;
+  --graphite-dark-900: #202226; /* ground */
+  --graphite-dark-950: #1a1b1e; /* rail and code well, below the ground */
+
+  /* mint: the accent */
+  --mint-100: #c0e2c8;
+  --mint-150: #c4ede1;
+  --mint-200: #94dcc8;
+  --mint-300: #68d2a8;
+  --mint-600: #10805d;
+  --mint-800: #12664f;
+  --mint-850: #32554e;
+  --mint-900: #10533f;
+  --mint-925: #143e30;
+  --mint-950: #10201b;
+
+  /* the app icon keeps its own pine ground and paper bowl (appicon) */
+  --pine-25: #eef6f2;
+  --pine-950: #152220;
+
+
+  /* raw type sizes */
+  --size-12: 0.75rem;
+  --size-13: 0.8125rem;
+  --size-14: 0.875rem;
+  --size-15: 0.9375rem;
+  --size-16: 1rem;
+  --size-17: 1.0625rem;
+  --size-20: 1.25rem;
+  --size-24: 1.5rem;
+
+  /* raw durations */
+  --ms-80: 80ms;
+  --ms-150: 150ms;
+  --ms-180: 180ms;
+  --ms-220: 220ms;
+  --ms-300: 300ms;
+  --ms-1600: 1600ms;
+}
+
+/* ---------- 2. Semantic ---------- */
+@theme static {
+  --*: initial;
+
+  /* Every page uses the same paper, headings, quiet text and row separators. */
+  --color-bg: light-dark(var(--ink-0), var(--graphite-dark-900));
+  --color-surface: var(--color-bg);
+  --color-surface-2: light-dark(var(--graphite-50), var(--graphite-dark-850));
+  --color-surface-3: light-dark(var(--graphite-150), var(--graphite-dark-750));
+  --color-stage: var(--color-surface-2);
+  --color-border: light-dark(var(--graphite-250), var(--graphite-dark-700));
+  --color-border-strong: light-dark(var(--graphite-350), var(--graphite-dark-600));
+  --color-text: light-dark(var(--graphite-950), var(--graphite-dark-100));
+  --color-text-2: light-dark(var(--graphite-750), var(--graphite-dark-200));
+  --color-text-3: light-dark(var(--graphite-600), var(--graphite-dark-350));
+  --color-skeleton: light-dark(var(--graphite-200), var(--graphite-dark-700)); /* a placeholder while content loads */
+  --color-scrim: light-dark(var(--ink-a28), var(--black-a55));
+
+  /* The rail and its phone counterpart sit one step below the page. */
+  --color-rail-bg: light-dark(var(--graphite-100), var(--graphite-dark-950));
+  --color-rail-current: light-dark(var(--graphite-300), var(--graphite-dark-650));
+  --color-rail-hover: light-dark(var(--graphite-200), var(--graphite-dark-800));
+  --color-rail-field: light-dark(var(--ink-0), var(--graphite-dark-875));
+  --color-rail-border: light-dark(var(--graphite-450), var(--graphite-dark-500));
+  --color-rail-strong: light-dark(var(--graphite-950), var(--graphite-dark-50));
+  --color-rail-text: light-dark(var(--graphite-850), var(--graphite-dark-150));
+  --color-rail-muted: light-dark(var(--graphite-650), var(--graphite-dark-300));
+  --color-rail-avatar: var(--mint-100);
+  --color-rail-initials: var(--mint-925);
+
+  --color-primary: light-dark(var(--mint-800), var(--mint-200));
+  --color-primary-hover: light-dark(var(--mint-900), var(--mint-150));
+  --color-primary-ink: light-dark(var(--ink-0), var(--mint-950));
+  /* agent contract (mcpserver/guide.md): authored sections and artifacts
+     style their one primary button with these names */
+  --color-accent-solid: var(--color-primary);
+  --color-accent-solid-hover: var(--color-primary-hover);
+  --color-accent-ink: var(--color-primary-ink);
+
+  /* The lime stem stays with the wordmark. Controls and text use mint. */
+  --color-accent: var(--color-primary);
+  --color-accent-hover: var(--color-primary-hover);
+  --color-accent-line: light-dark(var(--lime-600), var(--lime-400));
+  --color-accent-wash: var(--color-surface-3);
+  --color-focus: light-dark(var(--mint-600), var(--mint-200));
+  --color-selection: light-dark(var(--mint-100), var(--mint-850));
+  --color-mark: light-dark(var(--lime-200), var(--lime-900));
+
+  /* tones: only state is coloured; every tone pairs with its word */
+  --color-published: light-dark(var(--mint-600), var(--mint-300));
+  --color-ok: light-dark(var(--green-700), var(--green-300));
+  --color-ok-wash: light-dark(var(--green-700-a8), var(--green-300-a10));
+  --color-info: light-dark(var(--sky-700), var(--sky-300));
+  --color-need: light-dark(var(--yellow-500), var(--yellow-400)); /* markers and borders */
+  --color-need-text: light-dark(var(--yellow-800), var(--yellow-300)); /* text: bright yellow fails on paper */
+  --color-idle: var(--color-text-3);
+  --color-danger: light-dark(var(--red-700), var(--red-300));
+  --color-danger-solid: light-dark(var(--red-700), var(--red-600));
+  --color-danger-solid-hover: light-dark(var(--red-800), var(--red-700));
+  --color-danger-wash: light-dark(var(--red-700-a8), var(--red-400-a10));
+  --color-danger-ink: var(--near-white);
+
+  /* formats: one hue per artifact kind (ui-format); the glyph's shape and
+     the visible or screen-reader name always carry the kind, never hue
+     alone; each reads at 4.5:1 or better on surface in both themes */
+  --color-format-page: light-dark(var(--blue-650), var(--blue-350));
+  --color-format-markdown: light-dark(var(--teal-650), var(--teal-350));
+  --color-format-txt: light-dark(var(--indigo-700), var(--indigo-300));
+  --color-format-log: light-dark(var(--amber-750), var(--amber-300));
+  --color-format-json: light-dark(var(--fuchsia-700), var(--fuchsia-300));
+  --color-format-csv: light-dark(var(--green-750), var(--green-250));
+  --color-format-html: light-dark(var(--violet-600), var(--violet-250));
+  --color-format-design: light-dark(var(--olive-750), var(--olive-350));
+  --color-format-slides: light-dark(var(--orange-650), var(--orange-350));
+  --color-format-mermaid: light-dark(var(--rose-650), var(--rose-350));
+  --color-format-image: light-dark(var(--sky-650), var(--sky-350));
+
+  /* code panels follow the theme: the raised neutral in light, the rail's
+     well below the ground in dark */
+  --color-code-bg: light-dark(var(--graphite-50), var(--graphite-dark-950));
+  --color-code-head: light-dark(var(--graphite-150), var(--graphite-dark-850));
+  --color-code-border: var(--color-border);
+  --color-code-rule: var(--color-border);
+  --color-code-text: var(--color-text);
+  --color-code-dim: var(--color-text-3);
+  --color-code-hover: light-dark(var(--ink-a6), var(--paper-a7));
+  --color-code-selection: light-dark(var(--lime-400-a45), var(--lime-400-a28));
+  --color-code-inline-bg: var(--color-surface-2);
+
+  /* syntax palette: one pair per role, 4.5:1 or better on code-bg */
+  --color-syntax-keyword: light-dark(var(--violet-700), var(--violet-300));
+  --color-syntax-type: light-dark(var(--amber-700), var(--yellow-300));
+  --color-syntax-attribute: light-dark(var(--sky-700), var(--sky-300));
+  --color-syntax-number: light-dark(var(--orange-700), var(--orange-300));
+  --color-syntax-function: light-dark(var(--blue-700), var(--blue-300));
+  --color-syntax-tag: light-dark(var(--red-700), var(--red-300));
+  --color-syntax-variable: light-dark(var(--rose-700), var(--rose-300));
+  --color-syntax-string: light-dark(var(--green-800), var(--green-350));
+  --color-syntax-punctuation: light-dark(var(--graphite-600), var(--graphite-dark-300));
+  --color-syntax-comment: light-dark(var(--graphite-600), var(--graphite-dark-350));
+  --color-syntax-line-number: light-dark(var(--ink-400), var(--ink-500));
+  --color-syntax-error: light-dark(var(--red-700), var(--red-300));
+  --color-syntax-highlight: light-dark(var(--lime-600-a8), var(--lime-400-a8));
+  --color-syntax-deleted: light-dark(var(--red-700), var(--red-300));
+  --color-syntax-deleted-bg: light-dark(var(--red-700-a8), var(--red-400-a16));
+  --color-syntax-inserted: light-dark(var(--green-700), var(--green-300));
+  --color-syntax-inserted-bg: light-dark(var(--green-700-a8), var(--green-300-a10));
+
+  /* image zoom (always dark) */
+  --color-zoom-bg: var(--zoom-veil);
+  --color-zoom-text: var(--zoom-white-96);
+  --color-zoom-dim: var(--zoom-white-80);
+  --color-zoom-hover: var(--zoom-white-a12);
+  --color-zoom-hover-text: var(--zoom-white);
+
+  /* The app and authored artifacts share Geist Sans. The isolated frames
+     receive --font-artifact-mono under their existing --font-mono name. */
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --mono-fallback: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-artifact-mono: "JetBrains Mono", var(--mono-fallback);
+  --font-mono: var(--font-artifact-mono);
+  --font-ui: var(--font-sans);
+  --font-prose: var(--font-sans);
+  --default-font-family: var(--font-ui);
+  --default-mono-font-family: var(--font-mono);
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* type scale (DESIGN.md "Hierarchy"): one ladder for every surface. Roles
+     carry their leading and tracking for the matching text-* utility. */
+  --text-xs: var(--size-12); /* keys, badges, code labels */
+  --text-xs--line-height: var(--leading-normal);
+  --text-sm: var(--size-13); /* facts, hints, table cells, code */
+  --text-sm--line-height: var(--leading-compact);
+  --text-ui: var(--size-14); /* titles, navigation, controls, fields, menus */
+  --text-ui--line-height: var(--leading-compact);
+  --text-md: var(--size-15); /* empty states, item lists; authored body text */
+  --text-md--line-height: var(--leading-snug);
+  --text-title: var(--size-16); /* dialog titles, counts */
+  --text-title--line-height: var(--leading-snug);
+  --text-title--letter-spacing: var(--tracking-snug);
+  --text-body: var(--size-15); /* prose */
+  --text-body--line-height: var(--leading-prose);
+  --text-xl: var(--size-20); /* large counts; authored headings */
+  --text-xl--line-height: var(--leading-tight);
+  --text-xl--letter-spacing: var(--tracking-tighter);
+  --text-2xl: var(--size-24); /* auth and first-run headlines */
+  --text-2xl--line-height: var(--leading-tight);
+  --text-2xl--letter-spacing: var(--tracking-tighter);
+  --text-reader-title: var(--size-24); /* an artifact's title */
+  --text-display: clamp(1.75rem, 1.4rem + 1.1vw, 2.25rem); /* authored artifacts' H1 */
+  --text-display--line-height: var(--leading-tightest);
+  --text-display--letter-spacing: var(--tracking-tightest);
+
+  /* names authored artifacts already use (artifact kit v1, agentops/guide.md);
+     app rules use the ladder above */
+  --text-meta: var(--text-sm);
+  --text-subtitle: var(--text-md);
+  --text-stat: var(--text-title);
+
+  --tracking-reader-section: -0.02em;
+  --tracking-hero: -0.04em;
+  --tracking-tightest: -0.03em;
+  --tracking-tighter: -0.025em;
+  --tracking-tight: -0.015em;
+  --tracking-snug: -0.01em;
+  --tracking-body: -0.005em;
+  --tracking-normal: 0;
+  --tracking-caps: 0.12em; /* mono caps labels */
+
+  --leading-none: 1;
+  --leading-tightest: 1.12;
+  --leading-tight: 1.25;
+  --leading-snug: 1.35;
+  --leading-compact: 1.45;
+  --leading-normal: 1.5;
+  --leading-ui: calc(20 / 14);
+  --leading-detail: calc(18 / 13);
+  --leading-relaxed: 1.6;
+  --leading-code: 1.65;
+  --leading-prose: calc(25 / 15);
+  --leading-reader: calc(25 / 15);
+  --leading-reader-title: calc(30 / 24);
+
+  /* space (4px base): only these steps exist (p-1 … p-8) */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.5rem;
+  --spacing-6: 2rem;
+  --spacing-7: 3rem;
+  --spacing-8: 4rem;
+
+  --breakpoint-2xs: 30rem;
+  --breakpoint-xs: 36rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 76rem;
+  --breakpoint-2xl: 80rem;
+
+  --radius-none: 0;
+  --radius-control: 0.25rem;
+  --radius-round: 50%;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* motion: quiet 150ms colour, opacity and border transitions */
+  --duration-fast: var(--ms-150); /* hover, press, state change */
+  --duration-base: var(--ms-150);
+  --delay-press: var(--ms-80); /* before a held touch shows: a scroll starts sooner */
+  --duration-leave: var(--ms-180); /* flash leave, dialog enter */
+  --duration-sheet: var(--ms-300); /* a bottom sheet rising or leaving */
+  --duration-theme: var(--ms-220); /* theme cross-fade */
+  --duration-breathe: var(--ms-1600); /* one breath of a skeleton, in or out */
+  --duration-instant: 0.01ms; /* reduced motion */
+
+  /* ---------- 3. Component ---------- */
+  /* controls: one height for every button, segmented control, picker and icon
+     button, wherever it sits. Touch raises it a little and adds a 44px area
+     around it (components.css, "Touch"). */
+  --control-h: 2rem;
+  --control-h-sm: 1.75rem; /* toolbar menus, in-row buttons: panel bars, table rows */
+  --field-h: 2rem; /* fields, selects and comboboxes */
+  --control-h-lg: 2.5rem; /* the search page field, auth buttons */
+  --control-pad-x: 0.625rem; /* field, select, picker and search trigger inset */
+  --control-gap: 0.375rem; /* icon to label inside a control */
+  --control-text: var(--text-ui); /* button, segmented and picker labels */
+  --field-text: var(--text-ui); /* what fields, selects and search triggers show */
+  --control-icon: 0.875rem; /* a field's leading icon */
+  --icon-btn-icon: 1.0625rem;
+  --control-border: var(--color-border-strong);
+  --control-bg: var(--color-surface);
+  --chip-h: 1.125rem; /* status and visibility labels */
+  --chip-h-sm: 1.125rem; /* team menus and admin tables (.status-group--sm) */
+  --chip-pad-x-sm: 0.3125rem;
+  --chip-text-sm: var(--text-xs);
+  --chip-icon-sm: 0.75rem;
+  --chip-gap-sm: 0.375rem; /* between compact chips */
+  --marker-sm: 0.3125rem; /* compact chip marker */
+  --pick-w: 18rem; /* picker menus */
+  --find-w: 24rem; /* find in a file */
+  --pick-row-h: 2rem; /* a menu choice */
+  --menu-pad: var(--spacing-1); /* between a menu's edge and its choices */
+  --pick-list-h: 19rem; /* about eight choices and a half, so more show */
+  --search-panel-w: 30rem; /* results under the rail's field */
+  --search-page-w: 46rem; /* the Search destination's reading column */
+  --team-switch-menu-w: 13.5rem; /* minimum outside the rail */
+  --sheet-row-h: 3.5rem; /* a two-line choice in a bottom sheet */
+  --sheet-mark: 2.5rem; /* the box behind its icon */
+  --sheet-w: 32rem; /* a sheet on a phone held sideways */
+  --tap-min: 2.75rem; /* 44px coarse-pointer target */
+  --heading-anchor-size: 1rem; /* the link icon after a title */
+  --header-h: 3rem; /* the bar on top of every page */
+  --tab-h: 3.25rem; /* the bottom tab bar; the page pads its content clear of it */
+  --strip-h: 2.5rem; /* the row under the bar: section tabs, an artifact's second row */
+  --btn-sm-text: var(--text-sm); /* small button label */
+  --item-title-text: var(--text-ui); /* library, search and Recent titles */
+  --item-meta-text: var(--text-sm); /* their facts and summaries, counts, an artifact's byline */
+  --bar-h: 2rem; /* panel header bar */
+  --marker: 0.4375rem; /* state marker */
+  --gutter: var(--spacing-4);
+  --page-max: 77.5rem;
+  --read-max: 42.5rem; /* reading column */
+  --prose-measure: 52ch; /* roughly 70 characters of Geist Sans */
+  --narrow-max: 57.5rem; /* settings */
+  --auth-max: 25rem;
+  --sidebar-w: 17.5rem;
+  --section-nav-w: 13.75rem;
+  --rail-w: 15rem;
+  --rail-w-min: 12.5rem; /* the sidebar's drag range (js/rail.js); keep both in rem */
+  --rail-w-max: 25rem;
+  --rail-snap: 3rem; /* dragged this far past the minimum, the sidebar hides */
+  --rail-handle-w: 0.5rem; /* the drag strip over the sidebar's edge */
+  --rail-handle-line: 2px;
+  --rail-handle-delay: var(--ms-150); /* before a hovered edge shows its line */
+  --rail-inset: var(--spacing-2);
+  --rail-section-gap: var(--spacing-3);
+  --rail-icon: 1.0625rem;
+  --rail-glyph: 1rem;
+  --rail-item-h: 2rem;
+  --rail-recent-h: 1.875rem;
+  --rail-label: var(--text-ui);
+  --rail-wordmark: var(--size-17);
+  --rail-brand-mark: 1.0625rem;
+  --rail-account-h: 3rem;
+  --user-menu-w: 16rem;
+  --user-menu-trigger-h: var(--control-h);
+  --inspector-w: 21rem; /* artifact details panel */
+  --toc-w: 13.75rem;
+  --panel-pad: var(--spacing-3);
+  --row-pad: 0.625rem;
+  --row-thumb-w: 8.25rem; /* feed row cover thumbnail (4:3) */
+  --code-head-h: 1.875rem;
+  --json-line-h: calc(var(--text-sm) * var(--leading-code)); /* a JSON line, and what a pinned key covers */
+  --json-step: 2ch; /* one level of nesting */
+  --json-fold-w: 1.25rem; /* the fold arrow's gutter */
+  --format-badge: 1.75rem; /* ui-format badge: the square over a thumbnail */
+  --format-file-size: 1.25rem;
+  --library-row-pad: var(--spacing-2);
+  --library-gap: var(--spacing-3);
+  --library-tile: 2.75rem; /* a row's square format mark, matching the touch target */
+  --library-pic: 9.5rem; /* a preview row's picture, 19:10; phones use the smaller one */
+  --library-pic-phone: 6rem;
+  --type-label-w: 11.25rem; /* the picked types on the Type menu */
+  --badge-h: 0.9375rem; /* a count on an icon button */
+  --library-gutter: var(--gutter);
+  --csv-viewport-h: 27rem;
+  --csv-cell-w: 10rem;
+  --csv-record-w: 5.25rem;
+  --csv-inspector-h: 12rem;
+  --diagram-min-w: 48rem; /* phones: a wide diagram keeps this width and scrolls */
+  --component-min-h: 10rem;
+  --artifact-menu-w: 15rem;
+  --design-bar-h: 3rem; /* screens, options and view controls over a design preview */
+  --artifact-explanation-w: 48rem;
+  --artifact-preview-h: 32rem;
+  --image-stage-h: 60dvh;
+  --media-tile-min: 12.5rem;
+  --image-focus-stage-h: 72dvh;
+  --image-focus-stage-h-compact: 52dvh;
+  --image-compare-stage-h: 16rem;
+  --image-checker-size: var(--spacing-5);
+  --artifact-menu-edge-top: max(var(--spacing-4), var(--safe-top));
+  --artifact-menu-edge-bottom: max(var(--spacing-4), var(--safe-bottom));
+  --artifact-menu-edge-left: max(var(--spacing-4), var(--safe-left));
+  --artifact-menu-edge-right: max(var(--spacing-4), var(--safe-right));
+  /* device safe areas (notch, status bar, home indicator; non-zero only with
+     viewport-fit=cover on iOS). The only place env() is read. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --top-h: calc(var(--header-h) + var(--safe-top)); /* top bar plus the inset above it */
+  --update-w: 24rem; /* the update prompt beside the corner, from 48rem */
+  --edge-gap: max(var(--spacing-3), var(--safe-top)); /* fixed corner controls: top */
+  --edge-gap-right: max(var(--spacing-3), var(--safe-right)); /* fixed corner controls: right */
+  /* form controls never render under this size; iOS zooms into smaller fields
+     on focus, so coarse pointers and phones raise it to 16px */
+  --field-text-min: 0px;
+  /* pull to reload (js/pull-reload.js, installed app only) */
+  --pull-y: 0px; /* set by JS: how far the page is pulled */
+  --pull-reveal: 4rem; /* the strip's height at the reload threshold */
+  --pull-progress: 0; /* set by JS: 0 → 1 at the threshold */
+  --duration-pull: var(--ms-220); /* the page springing back */
+  --chart-min-w: 36rem; /* phones: a chart keeps this width and scrolls */
+  /* data palette (arto-chart series): ink, lime, then distinct hues; every
+     series reads at 3:1 or better on surface in both themes */
+  --chart-1: light-dark(var(--graphite-950), var(--graphite-dark-100));
+  --chart-2: light-dark(var(--lime-600), var(--lime-400));
+  --chart-3: light-dark(var(--sky-700), var(--sky-300));
+  --chart-4: light-dark(var(--violet-700), var(--violet-300));
+  --chart-5: light-dark(var(--orange-700), var(--orange-300));
+  --chart-6: light-dark(var(--rose-700), var(--rose-300));
+
+  /* Slides scale against the actual frame, including beside the inspector. */
+  --slide-reader: 60rem;
+  --slide-inset: clamp(1.25rem, 6cqi, 4rem);
+  --slide-body: clamp(var(--size-17), 2.35cqi, 1.375rem);
+  --slide-heading: clamp(1.5rem, 4cqi, 3.75rem);
+  --slide-display: clamp(2rem, 6.7cqi, 6rem);
+  --slide-quote: clamp(1.5rem, 4.4cqi, 4rem);
+  --slide-code: clamp(var(--text-sm), 2cqi, 1.5rem);
+  --slide-pad: clamp(1.5rem, 5vw, 4rem); /* present mode: around the slide */
+  --slide-max: 64rem; /* present mode: slide content measure */
+  --slide-text: clamp(1.25rem, 0.9rem + 1.4vw, 2rem); /* present mode: body */
+  --slide-label: var(--text-xs); /* stacked: the slide number */
+  /* What authored artifacts and interactive sections see under --control-h,
+     --text-body and the reading leading (artifact-kit-v1.css, artifact-frame.js,
+     interactive.js). Published pages were drawn against these sizes, so they
+     stay when the app's own change. */
+  --artifact-control-h: 2.125rem;
+  --artifact-text-body: var(--size-17);
+  --artifact-leading-prose: 1.7;
+  --artifact-leading-reader: 1.65;
+  --rev-line-h: 1.5rem; /* revision rail: one version line */
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (min-width: 48rem) { :root { --gutter: var(--spacing-5); } }
+@media (pointer: coarse) { :root { --artifact-control-h: var(--tap-min); } }
+/* Touch and phones: rows are 44px; buttons are 36px in a 44px area; fields
+   are 40px with 16px text, which keeps iOS from zooming in. */
+@media (pointer: coarse), (max-width: 47.99rem) {
+  :root {
+    --field-text-min: var(--size-16);
+    --json-line-h: var(--spacing-6);
+    --json-step: 1.5ch;
+    --control-h: 2.25rem;
+    --control-h-sm: 2rem;
+    --field-h: 2.5rem;
+    --icon-btn-icon: 1.125rem;
+    --pick-row-h: var(--tap-min);
+    --rail-item-h: var(--tap-min);
+    --rail-recent-h: var(--tap-min);
+    --strip-h: var(--tap-min);
+  }
+}
+@media (max-width: 47.99rem) {
+  :root {
+    --text-md: var(--size-16);
+    --text-body: var(--size-16);
+    --item-title-text: var(--text-md);
+    --item-meta-text: var(--size-14);
+    --rail-label: var(--size-16);
+    --library-row-pad: var(--spacing-3);
+    --row-thumb-w: 4.75rem;
+    --media-tile-min: 9rem;
+    --artifact-control-h: var(--tap-min);
+  }
+}

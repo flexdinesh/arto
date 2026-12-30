@@ -1,0 +1,5 @@
+ondine 0.0.3 (MIT), from https://registry.npmjs.org/ondine/-/ondine-0.0.3.tgz
+(integrity sha512-O5lb0DvNhiQJQKitkTYEPRyR83uyGxB2SsLcyu1zD3zJeL+sWxAzW+kM+s8srliERxxx3fFUijEfs26EYXZ5OA==).
+all.wasm is dist/internal/all.generated.wasm, the size-optimized module for every diagram type
+(sha256 dfc55a0542b71e496c5f7effbd3e02f7126c0012f8fd84ecb07d5ca7736e3890).
+Its ABI (exports memory, alloc, render, reset; no imports) is decoded as in dist/internal/Wasm.js.

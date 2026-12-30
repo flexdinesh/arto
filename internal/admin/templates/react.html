@@ -1,0 +1,14 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+{{template "ui-react-head" .}}
+<body data-build="{{.Site.Build}}" data-signed-in data-section>
+{{with .Flash}}
+{{template "flash" .}}
+<script type="module" src="{{asset "js/controls.js"}}"></script>
+{{end}}
+{{template "ui-react-root" .}}
+{{with .Form}}<script type="application/json" id="form-response">{{.}}</script>
+{{end}}
+</body>
+</html>
+{{end}}

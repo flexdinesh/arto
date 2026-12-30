@@ -1,0 +1,10 @@
+# pnpm 11 requires a decision for every dependency with build scripts.
+# The site builds with scripts skipped (scripts/site.sh); deny them explicitly
+# so installs without --ignore-scripts, such as Cloudflare Workers Builds, pass.
+allowBuilds:
+  es5-ext: false
+  esbuild: false
+  vue-demi: false
+# vocs reads frontmatter through a toml release with open advisories.
+overrides:
+  toml: 5.0.1

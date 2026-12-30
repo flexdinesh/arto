@@ -1,0 +1,176 @@
+---
+showAskAi: false
+title: Self-host
+description: Run arto on your server with Docker, SQLite or Postgres, and files on disk or in S3.
+---
+
+# Self-host
+
+Run arto on a server to read on your phone, connect agents from any machine and
+[share](/docs/sharing) with a team or by link. It's a separate library from the
+one on your machine.
+
+You need a server, a domain with HTTPS, and a reverse proxy such as Caddy or
+nginx. arto doesn't handle TLS itself.
+
+## Run with Docker
+
+A published image will come later. For now, build it from the repo:
+
+```sh
+git clone https://github.com/flexdinesh/arto.git
+cd arto
+docker build --build-arg VERSION=$(git describe --tags --always) -t arto .
+```
+
+Save this as `arto.toml`:
+
+```toml
+base_url = "http://localhost:8080"
+
+[storage.data]
+backend = "sqlite"
+path = "/data/db/arto.db"
+
+[storage.files]
+backend = "filesystem"
+path = "/data/files"
+```
+
+Start it:
+
+```sh
+mkdir -p data
+docker run -d --name arto -p 8080:8080 \
+  --user "$(id -u):$(id -g)" \
+  -v "$PWD/data:/data" \
+  -v "$PWD/arto.toml:/etc/arto/config.toml:ro" \
+  arto -config /etc/arto/config.toml
+docker logs arto
+```
+
+Open the `/setup?token=…` link from the log. It creates the first admin and names
+the team. The link works for 24 hours, and restarting arto makes a new one.
+
+On a real server, set `base_url` to the HTTPS address people will use and point
+your proxy at port 8080. Agents and browsers must both be able to reach that
+address.
+
+Without `--user`, the container runs as user 65532, which must be able to write
+to the data folder.
+
+## Run without Docker
+
+Build `bin/arto` with [mise](https://mise.jdx.dev), then start it with the same
+file and paths that exist on your server:
+
+```sh
+mise install
+mise run build
+bin/arto -config arto.toml
+```
+
+## Choose where data lives
+
+Data and files are separate choices, and every combination works.
+
+| Data | Files | Good for |
+| --- | --- | --- |
+| SQLite | Disk | One server and nothing else to run |
+| SQLite | S3 | One server, with images and files in a bucket |
+| Postgres | Disk | A database you already run |
+| Postgres | S3 | Several servers and rolling updates |
+
+SQLite allows one arto process per database, so stop the old one before starting
+the new one. With Postgres and files on disk, every server needs the same
+directory.
+
+For Postgres and S3, replace the storage tables:
+
+```toml
+[storage.data]
+backend = "postgres"
+url = "${ARTO_DATABASE_URL}"
+
+[storage.files]
+backend = "s3"
+endpoint = "https://s3.us-east-1.amazonaws.com"
+region = "us-east-1"
+bucket = "arto"
+access_key_id = "${S3_ACCESS_KEY_ID}"
+secret_access_key = "${S3_SECRET_ACCESS_KEY}"
+```
+
+arto reads `${NAME}` from the environment, so pass those variables to the
+container with `-e`. Cloudflare R2, MinIO and other S3-compatible services work.
+The key needs to read, write, delete and list. The bucket can stay private.
+
+The Postgres role needs `CREATE` on the database the first time arto starts. arto
+is tested on Postgres 18.
+
+Choose carefully: arto doesn't move data between backends. Every setting is in
+[Configuration](/docs/config).
+
+## Kubernetes
+
+Start from
+[`deploy/kubernetes.yaml`](https://github.com/flexdinesh/arto/blob/main/deploy/kubernetes.yaml).
+Build and push the image to your own registry and put its name in the file.
+`/healthz` reports that the process is alive and `/readyz` that it can serve.
+
+## Accounts
+
+There is no open signup. People join by [invitation](/docs/sharing#invite-people)
+and sign in with an email and password. To offer Google sign-in, create a Google
+OAuth client with the redirect address `<base_url>/auth/google/callback` and set
+[`auth.google`](/docs/config#keys).
+
+Admins manage accounts at `/admin`. There they can:
+
+- make other people admins, or disable an account
+- create a one-time link to set a new password, since arto sends no email
+- turn off signing up with a password, so invited people must use Google
+
+Admins see counts, never other people's artifacts.
+
+## Limit sign-in attempts
+
+arto doesn't limit sign-in attempts by default. If your server is on the open
+internet, turn limits on here or in your reverse proxy:
+
+```toml
+[rate_limit]
+enabled = true
+trusted_proxies = ["127.0.0.1"]
+```
+
+In any 15 minutes, this allows:
+
+- 10 failed passwords for one account
+- 100 password sign-ins from one address
+- 60 new app registrations and signed-out app requests from one address
+
+List every reverse proxy in front of arto. Without that, everyone behind the
+proxy counts as one address. Don't list addresses that people connect from, since
+arto believes what a trusted proxy says about where a request came from.
+
+## Back up
+
+Back up the database and the files together. Neither is complete without the
+other.
+
+- **SQLite and disk:** stop arto and copy the data folder.
+- **Postgres:** use `pg_dump` or your provider's snapshots.
+- **S3:** turn on versioning or replication for the bucket.
+
+Keep backups private. They hold every artifact, including ones deleted since.
+
+## Update
+
+1. Back up.
+2. Get the new version and build the image again.
+3. Stop every running copy, then start the new version.
+
+arto updates its database when it starts. An older version then refuses to open
+it, so going back means restoring the backup from step 1. Run the same version on
+every server.

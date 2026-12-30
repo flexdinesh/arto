@@ -1,0 +1,64 @@
+{{define "main"}}
+<nav class="dv-toc" aria-label="Tokens">
+  <ol>
+    {{- range $t, $tier := .Tiers}}
+    <li><a href="#tier-{{$t}}">{{$tier.Name}}</a>
+      <ol>{{range $g, $group := $tier.Groups}}<li><a href="#tier-{{$t}}-{{$g}}">{{or $group.Title "untitled"}}</a></li>{{end}}</ol>
+    </li>
+    {{- end}}
+  </ol>
+</nav>
+<main class="dv-main" id="main">
+  {{template "ui-comment" (props "text" "internal/ui/css/tokens.css")}}
+  <h1 class="dv-title">Tokens</h1>
+  <p class="dv-lede">Read from the source on every reload. Primitives hold raw values; only the semantic tier reads them. Semantic tokens are what rules and Tailwind utilities use. A colour that differs by scheme shows its light and dark value side by side.</p>
+  {{- range $t, $tier := .Tiers}}
+  <section class="dv-section" id="tier-{{$t}}" aria-labelledby="tier-{{$t}}-title">
+    <h2 class="dv-section__title" id="tier-{{$t}}-title">{{$tier.Name}}</h2>
+    {{- range $g, $group := $tier.Groups}}
+    <section class="dv-group" id="tier-{{$t}}-{{$g}}">
+      <h3 class="dv-group__title ui-label">{{or $group.Title "untitled"}}</h3>
+      {{- with $group.About}}<p class="dv-group__about">{{.}}</p>{{end}}
+      <table class="dv-tokens">
+        <tbody>
+        {{- range $group.Tokens}}
+        <tr>
+          <th scope="row"><code>{{.Name}}</code>{{with .Note}}<span class="dv-note">{{.}}</span>{{end}}</th>
+          <td class="dv-tokens__specimen">{{template "specimen" .}}</td>
+          <td class="dv-tokens__value"><code>{{.Value}}</code>{{with .LineHeight}}<br><code>{{.}}</code>{{end}}{{with .Tracking}}<br><code>{{.}}</code>{{end}}</td>
+        </tr>
+        {{- end}}
+        </tbody>
+      </table>
+    </section>
+    {{- end}}
+  </section>
+  {{- end}}
+</main>
+{{end}}
+
+{{define "specimen"}}
+{{- if eq .Kind "color" -}}
+{{- if .Themed -}}
+<span class="dv-swatch dv-light" style="--dv-value: {{.Var}}" title="light"></span><span class="dv-swatch dv-dark" style="--dv-value: {{.Var}}" title="dark"></span>
+{{- else -}}
+<span class="dv-swatch" style="--dv-value: {{.Var}}"></span>
+{{- end -}}
+{{- else if eq .Kind "text" -}}
+<span class="dv-type" style="--dv-size: {{.Var}}; --dv-leading: {{.LineHeightVar}}; --dv-tracking: {{.TrackingVar}}">Write it down</span>
+{{- else if eq .Kind "font" -}}
+<span class="dv-font" style="--dv-font: {{.Var}}">Aa Bb 0123 {}</span>
+{{- else if eq .Kind "weight" -}}
+<span class="dv-weight" style="--dv-weight: {{.Var}}">Write it down</span>
+{{- else if eq .Kind "tracking" -}}
+<span class="dv-tracking ui-label" style="--dv-tracking: {{.Var}}">Tracking</span>
+{{- else if eq .Kind "leading" -}}
+<span class="dv-leading" style="--dv-leading: {{.Var}}">Two lines of text<br>show the leading</span>
+{{- else if eq .Kind "length" -}}
+<span class="dv-bar" style="--dv-value: {{.Var}}"></span>
+{{- else if eq .Kind "shadow" -}}
+<span class="dv-shadow" style="--dv-value: {{.Var}}"></span>
+{{- else if eq .Kind "radius" -}}
+<span class="dv-radius" style="--dv-value: {{.Var}}"></span>
+{{- end -}}
+{{end}}

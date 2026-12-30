@@ -1,0 +1,31 @@
+{{/* The launch page, a whole document: the library's frame with skeletons
+  for everything that belongs to the user. It holds no user data, so the
+  service worker keeps a copy and the desktop app serves it from its own
+  binary; either shows it while the real library is on its way. js/launch.js
+  asks for that library (the desktop shell navigates by itself). */}}
+{{define "layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+{{if .Local}}{{template "ui-head-core"}}{{else}}{{template "ui-head"}}{{end}}
+<title>{{.Site.Name}}</title>
+{{- if not .Local}}
+<script type="module" src="{{asset "js/launch.js"}}"></script>
+{{- end}}
+</head>
+<body>
+<div class="app-shell">
+  {{- $links := webNav "library"}}
+  {{- if .Local}}{{$links = appNav "library"}}{{end}}
+  {{template "ui-rail" (props "site" .Site.Name "search" true "groups" (list (props "label" "Primary" "items" $links))
+    "pending" true "pendingTeam" .Teams "pendingUser" (not .Local))}}
+  <div class="app-shell__main">
+    <main id="main">
+      <p class="visually-hidden" role="status">Loading artifacts</p>
+      {{template "ui-page-skeleton" (props "local" .Local "teams" .Teams)}}
+    </main>
+  </div>
+</div>
+</body>
+</html>
+{{- end}}

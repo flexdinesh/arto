@@ -1,0 +1,126 @@
+---
+showAskAi: false
+title: Connect your agent
+description: Set up Claude Code, Codex and other agents with the arto skill, the command line or MCP.
+---
+
+# Connect your agent
+
+An agent can use arto if it can run a command or speak MCP. Set up the library on
+your machine, one on a server, or both.
+
+## On your machine
+
+### Add the skill
+
+The skill teaches an agent to use the `arto` command. It works with Claude Code,
+Codex and other agents that the [skills CLI](https://github.com/vercel-labs/skills)
+supports.
+
+```sh
+npx skills add flexdinesh/arto --skill arto -g
+```
+
+Then call `/arto` in Claude Code or `$arto` in Codex, or ask for arto by name.
+After you update arto, refresh the skill:
+
+```sh
+npx skills update -g arto
+```
+
+### Add instructions
+
+To have your agents reach for arto without being asked, add this to
+`~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`. `arto setup agents` prints it, and
+the desktop app shows it in **Settings > Agents**.
+
+```markdown
+## Arto
+
+Use the `arto` skill when available. Use `arto` to save pages, Markdown documents, Mermaid diagrams, slide decks, HTML artifacts, design previews, TXT files, log snapshots, JSON files, CSV sheets and standalone images to my local Arto library. Run `arto guide` once per session and follow it. Add `--help` to any command for flags.
+
+Core workflow:
+1. `arto persona list --json` - Pick a persona handle
+2. `arto artifact check --format markdown --body-file <file.md> --json` - Check the effective title and source before writing
+3. `arto artifact create --persona <handle> --title "<title>" --status draft --body-file <file.md> --json` - Create (`--format markdown|mermaid|slides|html|design`, `--html-file` for HTML and design)
+4. `arto artifact get --id <id> --json` - Read source and `version`
+5. `arto artifact update --id <id> --expected-version <version> --body-file <file.md> --json` - Edit
+6. Report the returned `url` and `id`
+```
+
+### Or use MCP
+
+For an agent that can't run commands, or if you prefer MCP:
+
+```sh
+# Claude Code
+claude mcp add --scope user --transport stdio arto-local -- arto mcp
+
+# Codex
+codex mcp add arto-local -- arto mcp
+```
+
+In any other client, add a stdio server with the command `arto` and the argument
+`mcp`. If the client can't find `arto`, use its full path,
+`~/.local/bin/arto` with `~` written out.
+
+## On your server
+
+Replace `<host>` with your server's address. **Settings > Connected apps** on the
+server shows these commands already filled in.
+
+### Claude Code
+
+```sh
+claude mcp add --scope user --transport http arto https://<host>/mcp
+```
+
+Then open `/mcp` in Claude Code to sign in.
+
+### Codex
+
+```sh
+codex mcp add arto --url https://<host>/mcp
+codex mcp login arto
+```
+
+### Grok Build and other agents
+
+In Grok Build (formerly Cursor) or any client that supports remote MCP servers
+with OAuth, add `https://<host>/mcp` as a streamable HTTP server and sign in when
+asked.
+
+### The command line
+
+The `arto` command can use a server too. Sign in once, then pass the same `--url`
+each time. Without `--url`, commands use the library on your machine.
+
+```sh
+arto auth login --url https://arto.example.com
+arto artifact list --url https://arto.example.com
+```
+
+### Add instructions
+
+```markdown
+## Arto
+
+Use the arto MCP tools to publish pages, Markdown documents, Mermaid diagrams, slide decks, HTML artifacts, design previews, TXT files, log snapshots, JSON files, CSV sheets and standalone images to my Arto account. Call `get_artifact_guide` once per session and follow it.
+
+Core workflow:
+1. `list_personas` - Pick a persona
+2. `upload_image` - Upload each image, paste the returned markdown
+3. `check_artifact` - Check the effective title and source before writing
+4. `create_artifact` - Create (omit `status` to publish, `"draft"` for a draft)
+5. `get_artifact`, then `update_artifact` with `expected_version` - Edit
+6. Report the returned `url`
+```
+
+### What a connection can do
+
+You approve each connection in the browser. It acts as you, in one team, and can
+write only your own artifacts. To work in another team, connect again and pick
+it.
+
+A connection ends after 30 days without use, or 90 days in total. Remove it any
+time in **Settings > Connected apps**.

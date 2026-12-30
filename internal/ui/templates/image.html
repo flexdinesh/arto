@@ -1,0 +1,53 @@
+{{define "ui-image-file"}}
+<section class="panel image-file" aria-label="Image viewer"{{with .Image}} data-image-viewer data-width="{{.Descriptor.Width}}" data-height="{{.Descriptor.Height}}" data-detail="{{.DetailURL}}"{{with .AnimationURL}} data-animation="{{.}}"{{end}}{{end}}>
+  {{with .Image}}
+  <div class="image-file__header">
+    {{template "ui-image-tools" (props "animation" .AnimationURL)}}
+  </div>
+  <div class="image-file__stage" data-image-stage>
+    <div class="image-file__canvas" data-image-canvas>
+      <img data-image-poster src="{{.PreviewURL}}" alt="{{or .Alt .Descriptor.Name}}" width="{{.Descriptor.Width}}" height="{{.Descriptor.Height}}" draggable="false" decoding="async">
+    </div>
+    <p class="image-file__error" data-image-error hidden>Image preview unavailable. Reload to try again.</p>
+  </div>
+  <p class="visually-hidden" data-image-help>Use plus and minus to zoom, 0 to fit, and 1 for actual size. When the image extends beyond the canvas, use the arrow keys or pan buttons to move around it.</p>
+  <p class="image-file__status" data-image-status role="status"></p>
+  <script type="module" src="{{asset "js/image-reader.js"}}"></script>
+  {{else}}
+  <p class="text-file__notice" role="status">{{.Message}} {{with .ReloadURL}}<a href="{{.}}">Reload artifact</a>{{end}}</p>
+  {{end}}
+</section>
+{{end}}
+
+{{define "ui-image-facts"}}
+<dt>Dimensions</dt><dd>{{.Width}} × {{.Height}} px</dd>
+<dt>Media type</dt><dd class="mono">{{.MIME}}</dd>
+{{with .Image.Frames}}<dt>Frames</dt><dd>{{thousands .}}</dd>{{end}}
+<dt>Motion</dt><dd>{{if not .Image.Animated}}Static{{else if eq .MIME "image/svg+xml"}}SVG animation{{else}}Animated{{end}}</dd>
+{{end}}
+
+{{/* ui-image-tools: zoom, checkerboard and pan controls for js/image-reader.js,
+  inert until it is ready. animation adds Play for a still preview. */}}
+{{define "ui-image-tools"}}
+<div class="image-file__tools" role="group" aria-label="Image controls" data-image-controls data-js-only inert>
+  <div class="image-file__zoom" role="group" aria-label="Zoom">
+    {{template "ui-btn" (props "label" "Fit" "type" "button" "variant" "quiet" "size" "sm" "attrs" (attrs "data-image-action" "fit" "aria-pressed" "true" "title" "Fit and reset (0)"))}}
+    {{template "ui-btn" (props "label" "Actual size" "type" "button" "variant" "quiet" "size" "sm" "attrs" (attrs "data-image-action" "actual" "aria-pressed" "false" "title" "Actual size (1)"))}}
+    {{template "ui-btn" (props "label" "−" "type" "button" "variant" "quiet" "size" "sm" "attrs" (attrs "data-image-action" "out" "aria-label" "Zoom out" "title" "Zoom out (−)"))}}
+    <output class="image-file__scale" aria-label="Zoom level" data-image-scale></output>
+    {{template "ui-btn" (props "label" "+" "type" "button" "variant" "quiet" "size" "sm" "attrs" (attrs "data-image-action" "in" "aria-label" "Zoom in" "title" "Zoom in (+)"))}}
+  </div>
+  <div class="image-file__options">
+    {{template "ui-btn" (props "label" "Checkerboard" "type" "button" "variant" "quiet" "size" "sm" "attrs" (attrs "data-image-action" "checker" "aria-pressed" "false"))}}
+    {{if .animation}}
+    <button class="btn btn--quiet btn--sm" type="button" data-image-action="play"><span data-image-play-label>Play</span></button>
+    {{end}}
+  </div>
+  <div class="image-file__pan" role="group" aria-label="Pan image" data-image-pan hidden>
+    {{template "ui-icon-btn" (props "label" "Pan left" "icon" "arrow-left" "attrs" (attrs "data-image-action" "left" "title" "Pan left"))}}
+    {{template "ui-icon-btn" (props "label" "Pan up" "icon" "arrow-down" "class" "image-file__pan-up" "attrs" (attrs "data-image-action" "up" "title" "Pan up"))}}
+    {{template "ui-icon-btn" (props "label" "Pan down" "icon" "arrow-down" "attrs" (attrs "data-image-action" "down" "title" "Pan down"))}}
+    {{template "ui-icon-btn" (props "label" "Pan right" "icon" "arrow-right" "attrs" (attrs "data-image-action" "right" "title" "Pan right"))}}
+  </div>
+</div>
+{{end}}

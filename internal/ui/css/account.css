@@ -1,0 +1,161 @@
+/* Sign-in, setup, invitation and consent pages. The header spans the
+   window. Long forms can grow beyond the viewport without clipping. */
+.auth {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
+  min-height: calc(100dvh - var(--safe-bottom));
+  overflow-wrap: anywhere;
+}
+.auth__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  min-height: var(--top-h);
+  padding: calc(var(--safe-top) + var(--spacing-1)) var(--gutter) var(--spacing-1);
+  border-bottom: 1px solid var(--color-border);
+}
+.auth__head .wordmark { min-width: 0; min-height: var(--tap-min); }
+.auth__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-4);
+  place-self: center;
+  width: min(23.75rem, 100% - 2 * var(--gutter));
+  padding-block: var(--spacing-6) var(--spacing-8);
+}
+.auth__title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tighter);
+  text-wrap: balance;
+}
+.auth__code { color: var(--color-text-3); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+.auth__title + .auth__lede { margin-top: calc(-1 * var(--spacing-2)); }
+.auth__lede, .auth__text {
+  color: var(--color-text-2);
+  font-size: var(--text-ui);
+  line-height: var(--leading-normal);
+}
+.auth strong { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+.auth__form, .settings-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-4);
+}
+.auth__actions { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+.auth__submit { width: 100%; }
+.auth__submit + .auth__submit { margin-top: calc(-1 * var(--spacing-2)); }
+.auth .btn { white-space: normal; text-align: center; min-height: var(--control-h-lg); }
+.auth .field, .settings-stack .field { grid-template-columns: minmax(0, 1fr); }
+
+.auth__or, .auth__alt, .auth__fact dt {
+  color: var(--color-text-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+.auth__or { display: flex; align-items: center; gap: var(--spacing-3); }
+.auth__or::before,
+.auth__or::after { content: ""; flex: 1; border-top: 1px solid var(--color-border); }
+.auth__alt { text-align: center; text-wrap: pretty; }
+.auth__alt a { display: inline-flex; align-items: center; font-weight: var(--font-weight-medium); }
+@media (pointer: coarse) {
+  .auth__alt a, .settings-section header a, .settings-note a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+  }
+}
+
+/* Show the scope of an invitation or OAuth grant before the decision. */
+.auth__facts { border-top: 1px solid var(--color-border); }
+.auth__fact { display: grid; gap: var(--spacing-1); padding-block: var(--spacing-3); border-bottom: 1px solid var(--color-border); }
+.auth__fact dt { font-weight: var(--font-weight-medium); }
+.auth__fact dd { color: var(--color-text-2); font-size: var(--text-ui); line-height: var(--leading-normal); }
+.oauth-consent .oauth-client-identity { color: var(--color-text); font-size: var(--text-sm); overflow-wrap: anywhere; }
+
+/* Account, team and instance settings share a left column for context
+   and a bounded right column for controls. Rules run to the page edges. */
+.settings__main, .settings__body { min-width: 0; }
+.settings__body > .flash, .admin-main > .flash, .admin-main > .contents > .flash { margin: var(--spacing-4) var(--gutter); }
+.settings__main > .empty, .admin-main > .empty { margin: var(--spacing-5) var(--gutter); }
+.settings-section#notifications { scroll-margin-block-start: calc(var(--top-h) + var(--strip-h) + var(--spacing-3)); }
+.settings-section, .settings-list, .settings-intro {
+  color: var(--color-text-2);
+  font-size: var(--text-ui);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+.settings-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-4);
+  padding: var(--spacing-5) var(--gutter);
+}
+.settings-section:not(:last-child), .settings-list:not(:last-child) { border-bottom: 1px solid var(--color-border); }
+@media (min-width: 48rem) {
+  .settings-section {
+    grid-template-columns: 15rem minmax(0, 27.5rem);
+    gap: var(--spacing-7);
+  }
+}
+.settings-section > *, .settings-stack > * { min-width: 0; }
+.settings-section > header, .settings-list > header { display: grid; gap: var(--spacing-1); }
+.settings-section h2, .settings-list > header h2 {
+  color: var(--color-text);
+  font-size: var(--text-ui);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  line-height: var(--leading-ui);
+}
+.settings-section > header p, .settings-list > header p, .settings-note {
+  color: var(--color-text-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-detail);
+}
+.settings-stack > .btn { justify-self: start; }
+.settings-section .theme-switch { justify-self: start; max-width: 100%; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+.settings-section [data-push-state]:not([hidden]) { display: grid; gap: var(--spacing-3); }
+.settings-intro { max-width: 74ch; padding: var(--spacing-5) var(--gutter) 0; }
+.settings-section .copy-row { flex-wrap: wrap; }
+.settings-section .copy-row .input { flex: 1 1 16rem; }
+
+/* Keep the agent commands selectable when Copy is unavailable. */
+.settings-section .code-block { border-radius: var(--radius-control); }
+.settings-section .code-block::before,
+.settings-section .code-copy {
+  height: var(--control-h);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+}
+.settings-section .code-copy { top: 0; right: 0; padding-inline: var(--spacing-3); outline-offset: -2px; }
+.settings-section .code-copy::after { inset: min(0px, calc((100% - var(--tap-min)) / 2)) 0; }
+.settings-section .code-block > pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.settings-section .code-block[data-lang="json"] > pre { white-space: pre; overflow-wrap: normal; }
+
+.settings-facts {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  column-gap: var(--spacing-4);
+  row-gap: var(--spacing-3);
+  font-variant-numeric: tabular-nums;
+}
+.settings-facts dt { color: var(--color-text-3); }
+.settings-facts dd { min-width: 0; color: var(--color-text); }
+.settings-facts .mono { font-size: var(--text-sm); }
+.settings-facts .settings-note { display: block; margin-top: var(--spacing-1); }
+
+/* Lists and tables fill the workspace. Keep their text on the form inset. */
+.settings-list > header { padding: var(--spacing-5) var(--gutter) var(--spacing-4); }
+.settings-list > header p, .settings-list > p { max-width: 75ch; }
+.settings-list > header h2 .num { margin-left: var(--spacing-1); font-size: var(--text-sm); font-weight: var(--font-weight-medium); }
+.settings-list > p { padding: 0 var(--gutter) var(--spacing-5); }
+.settings-list > .item-list { border: 0; border-top: 1px solid var(--color-border); border-radius: 0; }
+.settings-list .item-list__item { min-height: var(--spacing-8); padding-inline: var(--gutter); }

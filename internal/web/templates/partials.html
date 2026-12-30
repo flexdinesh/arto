@@ -1,0 +1,128 @@
+
+{{/* group-nav: the group in an HTML artifact's own menu, where it fills the
+  page. */}}
+{{define "group-nav"}}{{with .GroupNav}}
+<nav class="group-nav" aria-label="Reading order">
+  <a class="group-nav__title" href="{{.Path}}">{{.Title}}</a>
+  {{if .Part}}<span>Part {{.Part}} of {{.Total}}</span>{{end}}
+  {{template "group-steps" .}}
+</nav>{{end}}{{end}}
+
+{{define "group-steps"}}
+  {{- with .Previous}}{{template "ui-icon-btn" (props "label" "Previous part" "href" .Href "icon" "arrow-left" "attrs" (attrs "title" (print "Previous: " (label .Post))))}}{{end}}
+  {{- with .Next}}{{template "ui-icon-btn" (props "label" "Next part" "href" .Href "icon" "arrow-right" "attrs" (attrs "title" (print "Next: " (label .Post))))}}{{end}}
+{{- end}}
+
+{{/* group-switch: the group an artifact is read in, as one menu: the group's
+  page and its artifacts with a check on this one. */}}
+{{define "group-switch"}}{{with .GroupNav}}
+  {{- $note := ""}}{{if .Part}}{{$note = print .Part " of " .Total}}{{end}}
+  {{- template "ui-picker" (props "label" .Title "labelClass" "pick__name" "note" $note "srLabel" (print (capitalize (print .Kind)) ": ") "icon" (groupIcon .Kind) "quiet" true "class" "group-switch" "group" "artifact-actions" "body" (render "group-switch-menu" $))}}
+{{- end}}{{end}}
+
+{{define "group-switch-menu"}}{{with .GroupNav}}
+  <div class="group-switch__head">
+    <div class="group-switch__about"><span class="group-switch__title" title="{{.Title}}">{{.Title}}</span><span class="group-switch__fact">{{if .Part}}Part {{end}}{{template "group-place" .}}</span></div>
+    {{template "ui-btn" (props "label" (print "Open " .Kind) "href" .Path "variant" "quiet" "size" "sm" "icon" "arrow-right" "iconAfter" true "iconSize" "sm")}}
+  </div>
+  <nav class="pick__list" aria-label="{{if .Part}}Parts{{else}}Artifacts{{end}}">
+    {{- $numbered := .Part}}
+    {{- range .Parts}}
+    <a class="pick__option" href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{if $numbered}}<span class="group-number">{{.N}}</span>{{else}}{{template "ui-format" (props "format" (formatName .Post.Format))}}{{end}}<span class="pick__label">{{label .Post}}</span>{{if .Current}}{{icon "check" "sm" "pick__check"}}{{end}}</a>
+    {{- end}}
+  </nav>
+{{- end}}{{end}}
+
+{{/* group-place: where an artifact sits in a group, or the group's size. */}}
+{{define "group-place"}}{{if .Part}}{{.Part}} of {{.Total}}{{else}}{{plural .Total "artifact" "artifacts"}}{{end}}{{end}}
+
+{{/* series-next: the next part at the end of the text, and the one before. */}}
+{{define "series-next"}}{{with .GroupNav}}{{if or .Previous .Next}}
+      <nav class="series-next" aria-label="{{.Title}}">
+        {{- with .Next}}
+        <a class="series-next__card" href="{{.Href}}"><span class="series-next__label">Next · Part {{.N}} of {{$.GroupNav.Total}}</span><span class="series-next__title">{{label .Post}}</span>{{icon "arrow-right"}}</a>
+        {{- end}}
+        {{- with .Previous}}
+        <a class="series-next__previous" href="{{.Href}}">{{icon "arrow-left" "sm"}}<span>Previous: {{label .Post}}</span></a>
+        {{- end}}
+      </nav>
+{{- end}}{{end}}{{end}}
+
+{{/* library-entry: one artifact of a group's page: the mark, the title link
+  over one line of facts. post, href, lead (HTML in place of the mark). */}}
+{{define "library-entry"}}{{$p := .post}}
+{{if .lead}}{{.lead}}{{else}}<span class="lib-tile">{{template "ui-format" (props "format" (formatName $p.Format) "variant" "file")}}</span>{{end}}
+<div class="cell-title"><a href="{{.href}}">{{label $p}}</a>
+  <div class="lib-facts">
+    <span>{{formatLabel $p.Format}}</span>
+    {{with metric $p}}<span class="lib-metric">{{.}}</span>{{end}}
+    {{with $p.AuthorName}}<span class="lib-author">{{.}}</span>{{end}}
+    <span class="lib-updated"><span class="visually-hidden">Updated </span>{{template "ago" $p.UpdatedAt}}</span>
+  </div>
+</div>{{end}}
+
+{{/* Owner dates: "ago" for recency (relative, the absolute UTC time in its
+  title), "at" for every other absolute time, which always names UTC. */}}
+{{define "ago"}}<time datetime="{{isoTime .}}" title="{{dateTime .}}">{{relTime .}}</time>{{end}}
+
+{{define "at"}}<time datetime="{{isoTime .}}">{{dateTime .}}</time>{{end}}
+
+{{define "flash"}}
+    {{template "ui-flash" (props "tone" .Kind "body" (render "flash-text" .) "dismissible" true "class" "app-flash")}}
+{{- end}}
+
+{{/* flash-text is the notice for a flash code; every value is escaped here. */}}
+{{define "flash-text"}}
+        {{- if eq .Code "metadata-saved"}}Metadata saved.
+        {{- else if eq .Code "metadata-unchanged"}}No metadata changed.
+        {{- else if eq .Code "post-published"}}Published.{{if and (not .Local) .ID}} <a href="{{.PostPath}}">Open artifact</a>.{{end}}
+        {{- else if eq .Code "post-unpublished"}}Unpublished. “{{.Title}}” is now a draft{{if not .Local}}; only you can open it{{end}}.
+        {{- else if eq .Code "post-link"}}“{{.Title}}” now opens for anyone with the link while it’s published.{{if .Teams}} Also listed in your team’s library.{{else}} Not listed or searchable.{{end}}
+        {{- else if eq .Code "post-team"}}“{{.Title}}” is now visible to {{.Team}}. Members can open it while it’s published.
+        {{- else if eq .Code "post-private"}}“{{.Title}}” is now private. Only you can open it.
+        {{- else if eq .Code "post-deleted"}}Deleted “{{.Title}}” and its {{plural .N "revision" "revisions"}}.
+        {{- else if eq .Code "post-gone"}}That artifact was already deleted. The list below is current.
+        {{- else if eq .Code "group-saved"}}Details saved.
+        {{- else if eq .Code "group-added"}}Added to “{{.Title}}”.
+        {{- else if eq .Code "media-deleted"}}Deleted image {{with .Title}}“<bdi>{{.}}</bdi>”{{else}}<span class="mono">{{.ID}}</span>{{end}}. Artifacts that embed it will show a broken image.
+        {{- else if eq .Code "media-gone"}}Couldn’t delete <span class="mono">{{.ID}}</span>: it no longer exists. The list below is current.
+        {{- end -}}
+{{end}}
+
+{{/* toc-list: a post's contents entries. The rail's links (spy true) are
+  the ones site.js marks while reading. */}}
+{{define "toc-list"}}<ol class="toc__list">
+      {{- range .items}}
+      <li class="toc__item{{if eq .Level 3}} toc__item--sub{{end}}"><a href="#{{.ID}}"{{if $.spy}} data-toc-link{{end}}>{{.Text}}</a></li>
+      {{- end}}
+    </ol>{{end}}
+
+{{/* artifact-menu and artifact-explanation: what a full-page HTML artifact or
+  design preview offers beside itself. js/artifact-page.js opens them. */}}
+{{define "artifact-menu"}}{{$link := print .Site.BaseURL .Path}}<details class="artifact-menu" id="artifact-options" data-artifact-menu>
+  <summary class="artifact-menu__toggle" aria-label="{{.Site.Name}} artifact options">{{template "ui-mark" .}}<span>{{.Site.Name}}</span></summary>
+  <div class="artifact-menu__panel">
+    {{template "group-nav" .}}
+    <div class="artifact-menu__head">{{template "ui-format" (props "format" (formatName .Post.Format) "label" (formatLabel .Post.Format))}}<p class="artifact-menu__title">{{.Heading}}</p></div>
+    <nav class="artifact-menu__actions" aria-label="Artifact">
+      {{template "ui-btn" (props "label" "Reload" "variant" "quiet" "href" (.URL "") "icon" "rotate-cw" "attrs" (attrs "data-artifact-reload" true))}}
+      {{template "ui-btn" (props "label" "Read explanation" "variant" "quiet" "href" "#artifact-explanation" "icon" "file-text" "attrs" (attrs "data-artifact-explain" true))}}
+      {{template "ui-btn" (props "label" "Copy link" "variant" "quiet" "type" "button" "icon" "link" "attrs" (attrs "data-artifact-copy" $link "hidden" true))}}
+      {{template "ui-btn" (props "label" "View source" "variant" "quiet" "href" .SourceURL "icon" "code-xml" "attrs" (attrs "data-source-open" true))}}
+      {{template "ui-btn" (props "label" "Copy file" "liveLabel" true "variant" "quiet" "type" "button" "icon" "copy" "attrs" (attrs "data-copy-file" .CopyFileURL "hidden" true))}}
+      {{template "ui-btn" (props "label" "Download" "variant" "quiet" "href" .DownloadURL "icon" "download" "attrs" (attrs "download" true))}}
+    </nav>
+    <div class="artifact-menu__theme"><span aria-hidden="true">Theme</span>{{template "ui-theme-switch"}}</div>
+    <p class="artifact-menu__status" role="status" data-artifact-status></p>
+  </div>
+</details>{{end}}
+
+{{define "artifact-explanation"}}{{$link := print .Site.BaseURL .Path}}<section class="artifact-explanation" id="artifact-explanation" tabindex="-1" aria-labelledby="explanation-heading" data-artifact-explanation>
+  <header class="artifact-explanation__head">
+    {{template "ui-btn" (props "label" "Back to artifact" "variant" "quiet" "href" "#main" "icon" "arrow-left" "attrs" (attrs "data-artifact-close-explanation" true))}}
+  </header>
+  <h2 class="reader__title" id="explanation-heading">{{.Heading}}</h2>
+  <p class="reader__byline">Written by {{if .Byline.Author}}{{.Byline.Author}}’s agent{{else}}an agent{{end}} using {{.Post.Persona.Name}} persona</p>
+  <div class="prose">{{.Body}}</div>
+  <p class="artifact-explanation__link"><a class="mono" href="{{.Path}}">{{$link}}</a></p>
+</section>{{end}}

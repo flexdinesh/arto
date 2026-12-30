@@ -1,0 +1,25 @@
+{{define "main"}}{{$g := .Group}}{{$series := eq $g.Kind "series"}}
+<main id="main" class="shell-page lib">
+  <header class="group-intro">
+    <h1 class="reader__title">{{$g.Title}}</h1>
+    {{- with $g.Description}}<p class="group-intro__text">{{.}}</p>{{end}}
+    <div class="lib-facts">
+      <span>{{if $series}}{{plural (len $g.Items) "part" "parts"}}{{else}}{{plural (len $g.Items) "artifact" "artifacts"}}{{end}}</span>
+      <span>{{$g.CreatorName}}</span>
+      <span>Updated {{template "ago" $g.UpdatedAt}}</span>
+    </div>
+    {{- if and $series $g.Items}}{{template "ui-btn" (props "label" "Read from start" "variant" "primary" "href" (.ItemURL (index $g.Items 0)) "icon" "arrow-right" "iconAfter" true "class" "group-read")}}{{end}}
+  </header>
+  {{- if $g.Items}}
+  <ol class="lib-list" role="list" aria-label="{{$g.Title}}">
+    {{- range $i, $p := $g.Items}}
+    {{- $lead := ""}}{{if $series}}{{$lead = render "group-lead" $i}}{{end}}
+    <li class="lib-row">{{template "library-entry" (props "post" $p "href" ($.ItemURL $p) "lead" $lead)}}</li>
+    {{- end}}
+  </ol>
+  {{- else}}
+  {{template "ui-empty" (props "tone" "compact" "title" "No artifacts to show")}}
+  {{- end}}
+</main>{{end}}
+
+{{define "group-lead"}}<span class="lib-tile lib-tile--number">{{partNumber .}}</span>{{end}}

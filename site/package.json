@@ -1,0 +1,30 @@
+{
+  "name": "arto-site",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": "26.4.0"
+  },
+  "scripts": {
+    "build": "vocs build",
+    "dev": "vocs dev",
+    "preview": "vocs preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.2.8",
+    "@fontsource-variable/geist-mono": "5.2.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vocs": "2.14.1",
+    "waku": "1.0.0-rc.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  }
+}

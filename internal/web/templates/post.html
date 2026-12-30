@@ -1,0 +1,274 @@
+{{define "main"}}
+{{- if .Focus}}{{template "post-focus" .}}
+{{- else}}{{template "post-reader" .}}{{end}}
+{{- end}}
+
+{{define "post-reader"}}<main id="main" class="post-main">
+  <nav class="md-reader__tools" aria-label="Artifact controls">
+    {{with .GroupNav}}<div class="art-bar__group">{{template "group-switch" $}}{{template "group-steps" .}}</div>{{end}}
+    {{template "reader-tools" .}}
+    {{template "post-menu" .}}
+  </nav>
+  {{template "post-content" .}}
+</main>{{end}}
+
+{{define "post-focus"}}<div class="focus{{if eq .Post.Format "image"}} focus--image{{end}}">
+  <nav class="focus__dock" aria-label="Focus">
+    <a href="{{.ExitFocusURL}}" data-focus-exit aria-keyshortcuts="Escape">{{icon "minimize-2" "sm"}}Exit focus<kbd>Esc</kbd></a>
+    {{- if .Post.IsSlides}}
+    <button class="slides-present" type="button" data-slides-present hidden>{{icon "monitor" "sm"}}Present</button>
+    {{- end}}
+  </nav>
+  <main id="main" class="focus__col">
+    {{template "reader" .}}
+  </main>
+</div>{{end}}
+
+{{define "reader-tools"}}
+  {{- $open := eq .Panel "details"}}
+  {{- $target := .URL "details"}}{{if $open}}{{$target = .PanelToggle}}{{end}}
+  {{template "ui-btn" (props "label" "Focus" "href" .FocusURL "variant" "quiet" "icon" "maximize-2")}}
+  {{template "ui-btn" (props "label" "Details" "href" $target "variant" "quiet" "icon" "panel-right" "attrs" (attrs "aria-expanded" (print $open)))}}
+{{end}}
+
+{{define "post-content"}}{{$p := .Post}}
+  <div class="art{{if .Panel}} art--panel{{else if or .TOC (gt (len .SlideOutline) 1)}} art--toc{{end}}{{if eq $p.Format "image"}} art--image{{else if or $p.Format.IsReadableFile $p.IsMermaid}} art--flush{{end}}">
+    {{- if and .Panel (ne .Panel "about")}}{{template "inspector" .}}{{end}}
+    <div class="art__main">
+      {{- if $p.IsHTML}}
+      <h1 class="visually-hidden">{{.Heading}}</h1>
+      <iframe class="art__frame" data-artifact-frame title="{{.Heading}}" src="/_/artifacts/{{$p.ID}}" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'; payment 'none'; fullscreen 'none'"></iframe>
+      {{- else}}
+      <div class="art__col">
+        {{template "reader" .}}
+      </div>
+      {{- end}}
+    </div>
+    {{- if .Panel}}
+    {{if eq .Panel "about"}}{{template "inspector" .}}{{end}}
+    {{- else if gt (len .SlideOutline) 1}}
+    <aside class="toc art__toc" aria-label="Slide outline">
+      <h2 class="toc__title">Slides</h2>
+      {{template "slide-list" .SlideOutline}}
+    </aside>
+    {{- else if .TOC}}
+    <aside class="toc art__toc" aria-labelledby="toc-h">
+      <h2 class="toc__title" id="toc-h">On this page</h2>
+      {{template "toc-list" (props "items" .TOC "spy" true)}}
+    </aside>
+    {{- end}}
+  </div>
+{{end}}
+
+{{define "post-menu"}}{{template "ui-picker" (props "label" "More actions" "icon" "ellipsis" "iconOnly" true "align" "end" "group" "artifact-actions" "menu" true "body" (render "source-items" .))}}{{end}}
+
+{{/* source-items: View source (formats that are not their own source), Copy
+  file (needs JavaScript) and Download. */}}
+{{define "source-items"}}
+          {{- with .SourceURL}}
+          <a class="menu__item" href="{{.}}" data-source-open>{{icon "code-xml" "sm"}}View source</a>
+          {{- end}}
+          {{- with .CopyFileURL}}
+          <button class="menu__item" type="button" data-copy-file="{{.}}" hidden>{{icon "copy" "sm"}}<span data-copy-label>Copy file</span></button>
+          {{- end}}
+          <a class="menu__item" href="{{.DownloadURL}}" download>{{icon "download" "sm"}}Download</a>
+          {{- with .DownloadNote}}
+          <p class="menu__note">{{.}}</p>
+          {{- end}}
+{{- end}}
+
+{{/* inspector: the side panel's tabs (links, so they work without JS) and
+  the open one. */}}
+{{define "inspector"}}{{$p := .Post}}<aside class="inspector" aria-label="{{capitalize .Panel}}">
+      <nav class="inspector__tabs" aria-label="Panel">
+        {{- if $p.IsHTML}}<a href="{{.URL "about"}}"{{if eq .Panel "about"}} aria-current="page"{{end}}>About</a>{{end}}
+        <a href="{{.URL "details"}}"{{if eq .Panel "details"}} aria-current="page"{{end}}>Details</a>
+        {{- if .TOC}}<a href="{{.URL "contents"}}"{{if eq .Panel "contents"}} aria-current="page"{{end}}>Contents</a>{{end}}
+        {{template "ui-icon-btn" (props "label" "Close panel" "href" .PanelToggle "icon" "x" "attrs" (attrs "title" "Close panel"))}}
+      </nav>
+      {{- if eq .Panel "about"}}
+      <section class="inspector__sec">
+        <h2 class="inspector__title">{{.Heading}}</h2>
+        {{template "reader-byline" .}}
+        <div class="prose inspector__prose">{{.Body}}</div>
+      </section>
+      {{- else if eq .Panel "details"}}
+      {{- template "artifact-details" .}}
+      {{- with .GroupNav}}
+      <section class="inspector__sec" aria-labelledby="in-groups">
+        <h2 class="inspector__label" id="in-groups">Collections and series</h2>
+        <ul class="in-groups" role="list">
+          {{- range .Refs}}
+          <li><a class="in-groups__link" href="{{.Path}}">{{icon (groupIcon .Kind)}}<span class="in-groups__name">{{.Title}}</span><span class="in-groups__place">{{if .Part}}Part {{end}}{{template "group-place" .}}</span></a></li>
+          {{- end}}
+        </ul>
+      </section>
+      {{- end}}
+      {{- else if eq .Panel "contents"}}
+      <section class="inspector__sec" aria-labelledby="toc-h">
+        <h2 class="inspector__label" id="toc-h">On this page</h2>
+        {{template "toc-list" (props "items" .TOC "spy" true)}}
+      </section>
+      {{- end}}
+    </aside>{{end}}
+
+{{define "artifact-details"}}{{$p := .Post}}
+  <section class="inspector__sec" aria-labelledby="meta-h">
+    <h2 class="visually-hidden" id="meta-h">Details</h2>
+    {{- if and $p.IsFile (ne $p.Format "image")}}<h3 class="inspector__title">{{.Heading}}</h3>{{end}}
+    {{- with summary $p}}<p class="inspector__prose">{{.}}</p>{{end}}
+    {{- if or $p.IsFile $p.IsHTML}}
+    {{template "reader-byline" .}}
+    {{- end}}
+    <dl class="meta-list">
+      <dt>Format</dt><dd class="meta-list__format">{{template "ui-format" (props "format" (formatName $p.Format))}}{{formatLabel $p.Format}}</dd>
+      {{with $p.File}}
+      <dt>Size</dt><dd>{{fileBytes .SizeBytes}}{{if not (or .JSONRoot .CSV .Image)}} · {{plural .Lines "line" "lines"}}{{end}}</dd>
+      {{if .Image}}
+      {{template "ui-image-facts" .}}
+      <dt>Alt text</dt><dd>{{or $p.AltText "None"}}</dd>
+      {{end}}
+      {{with .JSONRoot}}<dt>Root type</dt><dd>{{.}}</dd>{{end}}
+      {{with .JSONCount}}<dt>Top-level items</dt><dd>{{.}}</dd>{{end}}
+      {{with .JSONDepth}}<dt>Maximum depth</dt><dd>{{.}}</dd>{{end}}
+      {{with .CSV}}
+      <dt>Records</dt><dd>{{thousands .Records}}</dd>
+      <dt>Data rows</dt><dd>{{thousands .Rows}}</dd>
+      <dt>Maximum columns</dt><dd>{{thousands .MaxColumns}}</dd>
+      <dt>Saved header</dt><dd>{{if .HasHeader}}First record{{else}}None{{end}}</dd>
+      <dt>Uneven records</dt><dd>{{thousands .RaggedRecords}}</dd>
+      <dt>Formula-like cells</dt><dd>{{thousands .FormulaCells}}</dd>
+      {{end}}
+      <dt>SHA-256</dt><dd class="mono text-file__digest">{{.SHA256}}</dd>
+      {{with .LogCounts}}
+      {{range .Entries}}<dt>{{.Label}}</dt><dd>{{thousands .Count}}</dd>{{end}}
+      {{end}}
+      {{else}}{{with metric $p}}<dt>Size</dt><dd>{{.}}</dd>{{end}}{{end}}
+      {{if $p.IsFile}}<dt>File</dt><dd class="mono">{{fileName $p}}</dd>{{end}}
+      {{if and (not $p.PublishedAt.IsZero) (or $p.IsFile $p.IsHTML)}}<dt>First published</dt><dd>{{template "at" $p.PublishedAt}}</dd>{{end}}
+      {{if or $p.IsFile $p.IsHTML}}<dt>Updated</dt><dd>{{template "at" $p.UpdatedAt}}</dd>{{end}}
+      {{- if $p.IsFile}}
+      {{with $p.CoverImageURL}}<dt>Cover</dt><dd><a href="{{.}}" class="mono">{{displayURL .}}</a></dd>{{end}}
+      {{with $p.CanonicalURL}}<dt>Canonical</dt><dd><a href="{{.}}">{{displayURL .}}</a></dd>{{end}}
+      {{- end}}
+    </dl>
+  </section>
+{{end}}
+
+{{define "file-reader"}}{{$p := .Post}}
+  <article class="reader" data-post-id="{{$p.ID}}">
+  {{- if or $p.Format.IsReadableFile $p.IsMermaid (not .HasMarkdownH1)}}<h1 class="visually-hidden">{{.Heading}}</h1>{{end}}
+  {{- if $p.Format.IsReadableFile}}
+  {{template "ui-stored-file" (props "format" $p.Format "file" .File)}}
+  {{- else if $p.IsMermaid}}
+  {{template "ui-diagram" (props "heading" .Heading "svg" .Body)}}
+  {{- else}}
+  {{- if not .Focus}}{{template "toc-inline" .}}{{end}}
+  {{template "ui-markdown-file" (props "preview" .Body)}}
+  {{- end}}
+  </article>
+{{end}}
+
+{{/* toc-inline: On this page as a disclosure, while the page is too narrow for
+  the contents rail. Pages in the app keep theirs in the Contents panel. */}}
+{{define "toc-inline"}}
+      {{- if .TOC}}
+      <details class="toc-inline">
+        <summary class="toc-inline__summary">On this page{{icon "chevron-down" "sm" "toc-inline__chevron"}}</summary>
+        {{template "toc-list" (props "items" .TOC)}}
+      </details>
+      {{- end}}
+{{- end}}
+
+{{define "reader-byline"}}<p class="reader__byline">Written by {{with .Byline.Author}}{{.}}’s agent{{else}}an agent{{end}} using {{.Post.Persona.Name}} persona</p>{{end}}
+
+{{define "slide-list"}}
+  <ol class="toc__list slide-list">
+    {{- range .}}
+    <li class="toc__item"><a href="#slide-{{.Number}}"><span>{{printf "%02d" .Number}}</span>{{.Title}}</a></li>
+    {{- end}}
+  </ol>
+{{end}}
+
+{{define "slide-reader"}}
+  <div class="slide-stage" tabindex="-1">
+    {{- $many := gt (len .SlideOutline) 1}}
+    <div class="slide-tools">
+      {{- if $many}}
+      {{template "ui-btn" (props "label" "Slides" "icon" "list" "iconSize" "sm" "variant" "quiet" "type" "button" "attrs" (attrs "popovertarget" "deck:outline"))}}
+      {{- end}}
+      <span class="slide-position" hidden></span>
+      {{- if not .Focus}}
+      {{template "ui-btn" (props "label" "Present" "type" "button" "icon" "monitor" "iconSize" "sm" "class" "slides-present" "attrs" (attrs "data-slides-present" true "hidden" true))}}
+      {{- end}}
+    </div>
+    <div class="reader__body prose" data-zoomable>
+{{.Body}}
+    </div>
+    <div class="slides-bar" role="group" aria-label="Presentation controls">
+      <progress aria-label="Presentation progress" max="{{len .SlideOutline}}" value="1"></progress>
+      <span class="slide-more" hidden>Scroll for more {{icon "arrow-down" "sm"}}</span>
+      {{template "ui-btn" (props "label" "Slides" "icon" "list" "iconSize" "sm" "variant" "quiet" "type" "button" "attrs" (attrs "popovertarget" "deck:outline"))}}
+      <div class="slide-nav">
+        {{template "ui-icon-btn" (props "label" "Previous slide" "icon" "arrow-left" "attrs" (attrs "data-prev-slide" true))}}
+        {{template "ui-btn" (props "label" "1" "variant" "quiet" "type" "button" "class" "slide-count" "attrs" (attrs "popovertarget" "deck:outline" "title" "Go to slide"))}}
+        {{template "ui-icon-btn" (props "label" "Next slide" "icon" "arrow-right" "attrs" (attrs "data-next-slide" true))}}
+      </div>
+      {{template "ui-btn" (props "label" "Exit" "icon" "x" "iconSize" "sm" "variant" "quiet" "type" "button" "attrs" (attrs "data-exit-slides" true "aria-label" "Exit presentation"))}}
+      <span class="visually-hidden" role="status" aria-atomic="true"></span>
+    </div>
+    <nav class="slide-picker" popover id="deck:outline" aria-label="Go to slide">
+      <div class="slide-picker__head">
+        <strong>Slides</strong>
+        {{template "ui-icon-btn" (props "label" "Close outline" "icon" "x" "attrs" (attrs "popovertarget" "deck:outline"))}}
+      </div>
+      <form hidden>
+        <label for="deck:number">Go to slide</label>
+        <input class="input" id="deck:number" type="number" min="1" max="{{len .SlideOutline}}" inputmode="numeric" required>
+        {{template "ui-btn" (props "label" "Go" "type" "submit")}}
+      </form>
+      {{template "slide-list" .SlideOutline}}
+    </nav>
+  </div>
+{{end}}
+
+{{/* reader: a reading surface shared by the app,
+  the reader and focus. */}}
+{{define "reader"}}{{- if .Post.IsFile}}{{template "file-reader" .}}{{else}}<article class="reader" data-post-id="{{.Post.ID}}">
+      <header class="reader__head">
+        {{- if not .Post.HasMatchingHeading}}
+          {{- if .Post.Title}}
+        <h1 class="reader__title">{{.Heading}}</h1>
+          {{- else}}
+        <h1 class="visually-hidden">{{.Heading}}</h1>
+          {{- end}}
+        {{- end}}
+        <div class="reader__meta">
+          {{template "reader-byline" .}}
+          <p><time datetime="{{isoTime .Post.PublishedAt}}">{{dateLong .Post.PublishedAt}}</time><span aria-hidden="true"> · </span>{{if .Post.IsSlides}}{{plural .Post.Slides "slide" "slides"}}{{else}}{{minutes .Post}} min read{{end}}{{if .Edited}}<span aria-hidden="true"> · </span>updated <time datetime="{{isoTime .Post.UpdatedAt}}">{{dateLong .Post.UpdatedAt}}</time>{{end}}</p>
+        </div>
+        {{- if ne .Panel "details"}}{{with summary .Post}}
+        <p class="reader__dek">{{.}}</p>
+        {{- end}}{{end}}
+      </header>
+      {{- template "toc-inline" .}}
+      {{- with .Post.CoverImageURL}}
+      <figure class="reader__cover" data-zoomable>
+        {{template "ui-image" (props "src" . "alt" "" "width" 1000 "height" 420 "fetchpriority" "high")}}
+      </figure>
+      {{- end}}
+      {{- if .Post.IsSlides}}
+      {{template "slide-reader" .}}
+      {{- else}}
+      <div class="reader__body prose" data-zoomable>
+{{.Body}}
+      </div>
+      {{- end}}
+      {{- template "series-next" .}}
+      <footer class="reader__foot">
+        {{- with .CanonicalHost}}
+        <p>Originally published at <a href="{{$.Post.CanonicalURL}}">{{.}}</a>.</p>
+        {{- end}}
+        <p class="reader__id">id <span class="mono">{{.Post.ID}}</span></p>
+      </footer>
+    </article>{{end}}{{end}}

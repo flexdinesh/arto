@@ -1,0 +1,5 @@
+{{define "content"}}
+    <h1 class="auth__title">{{.Heading}} <span class="auth__code">{{.Status}}</span></h1>
+    {{with .Message}}<p class="auth__lede">{{.}}</p>{{end}}
+    <p class="auth__actions">{{template "ui-btn" (props "label" "Home" "href" "/")}}</p>
+{{end}}

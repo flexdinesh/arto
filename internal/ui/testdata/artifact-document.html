@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-arto-kit="v1">
+<head>
+  <meta charset="utf-8">
+  <title>Artifact execution fixture</title>
+  <link rel="stylesheet" href="FIXTURE_ORIGIN/library.css">
+  <style>#menu { display: none; } #custom { --custom-styled: yes; } body { min-width: 0; }</style>
+  <script src="FIXTURE_ORIGIN/library.js"></script>
+</head>
+<body>
+  <main class="artifact-layout artifact-stack">
+    <h1>Initial HTML works</h1>
+    <code>sample()</code>
+    <button class="artifact-button artifact-button--primary" id="custom" type="button">Artifact control</button>
+  </main>
+  <script>
+    (async () => {
+      const report = {};
+      const origin = new URL(document.URL).origin;
+      const send = (message) => parent.postMessage(message, origin);
+      const tick = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      try {
+        report.initialHTML = document.querySelector("h1").textContent === "Initial HTML works";
+        try { parent.document.getElementById("parent-secret"); report.parentBlocked = false; } catch { report.parentBlocked = true; }
+        try { document.cookie; report.cookieBlocked = false; } catch { report.cookieBlocked = true; }
+        try { localStorage.getItem("artifact_parent_secret"); report.storageBlocked = false; } catch { report.storageBlocked = true; }
+        report.popupBlocked = window.open(origin + "/popup", "artifact-popup") === null;
+        try { top.location.href = origin + "/escaped"; report.topBlocked = false; } catch { report.topBlocked = true; }
+        const violations = new Set();
+        document.addEventListener("securitypolicyviolation", (event) => violations.add(event.effectiveDirective));
+        try {
+          const worker = new Worker(URL.createObjectURL(new Blob(["postMessage('bad')"], { type: "text/javascript" })));
+          worker.onerror = (event) => { event.preventDefault(); report.workerBlocked = true; };
+        } catch { report.workerBlocked = true; }
+        const nested = document.createElement("iframe");
+        nested.src = origin + "/nested";
+        document.body.append(nested);
+        const download = document.createElement("a");
+        download.href = origin + "/download";
+        download.download = "artifact-blocked.txt";
+        document.body.append(download);
+        download.click();
+        report.assetLoaded = window.artifactLibraryLoaded === true && getComputedStyle(document.body).getPropertyValue("--external-asset").trim() === "yes";
+        const response = await fetch(origin + "/api", { credentials: "omit" });
+        report.apiLoaded = response.ok && (await response.json()).value === 42;
+        try { await fetch(origin + "/cors-denied", { credentials: "omit" }); report.corsBlocked = false; } catch { report.corsBlocked = true; }
+        // This narrow frame gets the kit's 44px touch target.
+        report.kitStyled = getComputedStyle(document.getElementById("custom")).minHeight === "44px" && getComputedStyle(document.body).fontFamily.includes("Geist");
+        const mono = getComputedStyle(document.querySelector("code")).fontFamily;
+        const faces = await document.fonts.load("14px " + mono, "sample()");
+        report.kitCodeFont = faces.some(face => face.family.includes("JetBrains Mono") && face.status === "loaded");
+        report.customCSS = getComputedStyle(document.getElementById("custom")).getPropertyValue("--custom-styled").trim() === "yes";
+        let environment;
+        addEventListener("arto:environment", (event) => { environment = event.detail; });
+        // Read root attributes too: the first update may precede this listener.
+        const deadline = Date.now() + 5000;
+        while (document.documentElement.dataset.scheme !== "dark" && Date.now() < deadline) await tick(20);
+        report.themeUpdated = document.documentElement.dataset.scheme === "dark" && getComputedStyle(document.documentElement).colorScheme === "dark";
+        report.motionUpdated = document.documentElement.dataset.reducedMotion === "true" && (!environment || environment.reducedMotion === true);
+        await tick(100);
+        report.nestedBlocked = violations.has("frame-src");
+        report.workerBlocked = report.workerBlocked === true || violations.has("worker-src");
+        send({ type: "test:artifact", report });
+      } catch (error) {
+        send({ type: "test:failure", message: error.message });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{{define "main"}}{{$p := .Post}}{{$json := and (eq $p.Format "json") (not .File.Message)}}<main id="main" class="shell-page">
+{{/* The viewer also opens over the artifact: js/source-viewer.js takes this
+  section from the page. */}}
+<section class="viewer source" data-source-viewer aria-labelledby="source-title"
+  {{- if $json}} data-json-reader data-view="original" data-source="{{.File.OriginalURL}}" data-size="{{.File.Descriptor.SizeBytes}}" data-worker="{{asset "js/json-worker.js"}}"{{end}}>
+  <header class="viewer__bar">
+    <div class="source__head">
+      {{template "ui-format" (props "format" (formatName $p.Format) "label" (formatLabel $p.Format))}}
+      <div class="source__names">
+        <h1 class="source__title" id="source-title"><bdi>{{.Heading}}</bdi></h1>
+        <p class="source__facts" data-source-facts>Source · {{.SourceFacts}}</p>
+      </div>
+    </div>
+    <div class="viewer__actions">
+      {{- if $json}}
+      {{template "ui-json-views"}}
+      {{template "ui-btn" (props "label" "Copy" "icon" "copy" "labelClass" "source__label" "variant" "quiet" "type" "button" "attrs" (attrs "data-json-action" "copy-view" "data-js-only" true "title" "Copy this view"))}}
+      {{- else}}{{with .CopyFileURL}}
+      {{template "ui-btn" (props "label" "Copy" "icon" "copy" "labelClass" "source__label" "liveLabel" true "variant" "quiet" "type" "button" "attrs" (attrs "data-copy-file" . "hidden" true "title" "Copy the whole file"))}}
+      {{- end}}{{end}}
+      {{template "ui-btn" (props "label" "Download" "icon" "download" "labelClass" "source__label" "variant" "quiet" "href" .DownloadURL "attrs" (attrs "download" true "title" (or .DownloadNote "Download the original file")))}}
+      {{template "ui-icon-btn" (props "icon" "x" "label" "Close source" "href" .CloseSourceURL "attrs" (attrs "data-source-close" true "title" "Back to the artifact (Escape)"))}}
+    </div>
+  </header>
+  <div class="source__body">
+    {{- if .File.Message}}
+    <p class="text-file__notice" role="status">{{.File.Message}} {{with .File.ReloadURL}}<a href="{{.}}" data-source-step>{{if eq $.File.Status 409}}Reload{{else if eq $.File.Status 400}}First page{{else}}Try again{{end}}</a>{{end}}</p>
+    {{- else if $json}}
+    <div class="text-file__activity json-file__activity">
+      <span data-json-status role="status" aria-live="polite"></span>
+      <progress data-json-progress aria-label="JSON operation progress" hidden></progress>
+      {{template "ui-btn" (props "label" "Cancel" "type" "button" "variant" "quiet" "attrs" (attrs "data-json-action" "cancel" "hidden" true))}}
+      {{template "ui-btn" (props "label" "Retry" "type" "button" "variant" "quiet" "attrs" (attrs "data-json-action" "retry" "hidden" true))}}
+      <a data-json-reload data-source-step hidden href="{{.File.ReloadURL}}">Reload</a>
+    </div>
+    <div data-json-protected>
+      <div data-json-panel="original">{{template "source-lines" .}}</div>
+      {{template "ui-json-transform"}}
+    </div>
+    <script type="module" src="{{asset "js/json-reader.js"}}"></script>
+    {{- else}}
+    {{template "source-lines" .}}
+    {{- end}}
+  </div>
+</section>
+</main>{{end}}
+
+{{define "source-lines"}}
+    {{- if .File.StartsInsideLine}}<p class="text-file__notice">This page starts within a line.</p>{{end}}
+    {{template "ui-source" (props "label" (print (formatLabel .Post.Format) " source") "lines" .Source)}}
+    {{- if or .File.PreviousURL .File.NextURL}}
+    <nav class="text-file__pager" aria-label="Source pages">
+      {{if .File.Continues}}<span>Line continues on the next page.</span>{{end}}
+      {{with .File.PreviousURL}}{{template "ui-btn" (props "label" "Previous page" "variant" "quiet" "href" . "attrs" (attrs "data-source-step" true))}}{{end}}
+      {{with .File.NextURL}}{{template "ui-btn" (props "label" "Next page" "variant" "quiet" "href" . "attrs" (attrs "data-source-step" true))}}{{end}}
+    </nav>
+    {{- end}}
+{{end}}

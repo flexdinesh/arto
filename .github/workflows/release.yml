@@ -1,0 +1,127 @@
+# Manual local release (docs/release.md#publish). Run it from the Actions tab
+# on main. The version is computed (`mise run release:next`: MAJOR.MINOR from
+# VERSION, the next patch from the tags, via svu); it builds and verifies that
+# exact commit with `mise run release` (the same command as a local release)
+# and publishes the GitHub release, which creates the vX.Y.Z tag on the
+# commit. No push, tag or pull request triggers and no secrets. The build job,
+# which runs the repo's code, can only read; the publish job can write and runs
+# none of it.
+name: release
+run-name: release ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        with:
+          version: 2026.10.18
+          install_args: go node pnpm svu aqua:tailwindlabs/tailwindcss
+
+      - name: Next version
+        id: version
+        run: |
+          v=$(mise run -q release:next)
+          echo "VERSION=$v" >>"$GITHUB_ENV"
+          echo "version=$v" >>"$GITHUB_OUTPUT"
+
+      - name: Run summary
+        run: |
+          {
+            echo "### v$VERSION"
+            echo
+            echo "\`$(git rev-parse --short HEAD)\` $(git log -1 --format=%s)"
+          } >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Refuse an existing release
+        run: |
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "tag v$VERSION already exists"; exit 1
+          fi
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release v$VERSION already exists (draft or published)"; exit 1
+          fi
+
+      - name: Set up isolated validation
+        run: |
+          docker compose version
+          docker buildx version
+          mise run check:setup
+
+      - name: Validate the embedded frontend
+        run: mise run test:frontend
+
+      - name: Validate Linux install and update
+        run: mise run check:group -- installer
+
+      # Builds every target from git archive HEAD, verifies the inventory and
+      # smoke-tests the linux/amd64 CLI and desktop self-check.
+      - name: Build and verify
+        run: ARTO_RELEASE_OUT=".scratch/release/v$VERSION" mise run release -- "$VERSION"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: .scratch/release/v${{ steps.version.outputs.version }}/
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Check the files
+        run: |
+          [ -n "$VERSION" ] && [ -f release/arto-release.json ]
+          cd release && sha256sum -c checksums.txt
+
+      # GitHub offers attestations for public repositories only on this plan.
+      - name: Attest where the files were built
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/*
+
+      - name: Publish the release
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release v$VERSION already exists (draft or published)"; exit 1
+          fi
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --latest \
+            --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes release/*

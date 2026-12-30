@@ -1,0 +1,35 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+  {{template "ui-head-core"}}
+  <title>{{.Heading}}</title>
+  <script type="module" src="{{asset "js/artifact-page.js"}}"></script>
+  <script type="module" src="/probe.js"></script>
+</head>
+<body>
+  <main class="container p-5">
+    <h1>{{.Heading}}</h1>
+    {{if .Post}}
+    <nav><a id="library" href="/">Library</a></nav>
+    {{if .Notice}}{{template "ui-flash" (props "tone" "ok" "text" "Artifact published.")}}{{end}}
+    {{if .Published}}
+    <p id="status">Published</p>
+    {{else}}
+    <form id="publish" method="POST" action="fixture/status">
+      <input type="hidden" name="status" value="published">
+      {{template "ui-btn" (props "label" "Publish" "variant" "primary")}}
+    </form>
+    {{end}}
+    <img id="media" src="../media/preview.png" alt="Sample attached image" width="4" height="3">
+    <section aria-label="HTML artifact">
+      {{template "fixture-artifact-frame"}}
+    </section>
+    <section data-component-runtime="{{asset "interactive.html"}}" data-probe-module="{{asset "js/interactive.js"}}">
+      {{.Markdown}}
+    </section>
+    {{else}}
+    <p><a id="open" href="p/fixture">Open artifact preview</a></p>
+    {{end}}
+  </main>
+</body>
+</html>{{end}}

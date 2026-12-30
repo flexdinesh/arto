@@ -1,0 +1,13 @@
+{{define "layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+{{template "ui-head"}}
+<title>{{.Title}} · {{.Site.Name}}</title>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{{template "ui-auth-shell" (props "page" . "site" .Site.Name "class" "oauth-consent")}}
+</body>
+</html>
+{{- end}}

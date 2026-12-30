@@ -1,0 +1,82 @@
+/*
+ * arto's own look (DESIGN.md): graphite neutrals, a mint accent, Geist, 4px
+ * corners, hairlines and no shadows. Values follow internal/ui/css/tokens.css.
+ * Vocs loads this file on every page, after its own styles. Its ramp runs dark
+ * to light: gray2 and gray14 are the page, gray6 and gray12 borders and text.
+ */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+:root {
+  --vocs-color-gray1: #1a1b1e;
+  --vocs-color-gray2: #202226;
+  --vocs-color-gray3: #26292f;
+  --vocs-color-gray4: #2f3238;
+  --vocs-color-gray5: #313439;
+  --vocs-color-gray6: #42454c;
+  --vocs-color-gray7: #5f6269;
+  --vocs-color-gray8: #73767e;
+  --vocs-color-gray9: #8b8f97;
+  --vocs-color-gray10: #a5a8af;
+  --vocs-color-gray11: #cacdd2;
+  --vocs-color-gray12: #e4e6e9;
+  --vocs-color-gray13: #f7f7f7;
+  --vocs-color-gray14: #ffffff;
+
+  --site-bg: light-dark(#ffffff, #202226);
+  --site-well: light-dark(#f4f4f4, #1a1b1e);
+  --site-line: light-dark(#e8e8e8, #313439);
+  --site-line-strong: light-dark(#d4d4d4, #42454c);
+  --site-text: light-dark(#171717, #e4e6e9);
+  --site-text-2: light-dark(#3d3d3d, #cacdd2);
+  --site-text-3: light-dark(#5f5f5f, #a5a8af);
+  --site-accent: light-dark(#12664f, #94dcc8);
+  --site-accent-ink: light-dark(#ffffff, #10201b);
+  --site-selection: light-dark(#c0e2c8, #32554e);
+  --site-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --site-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --vocs-font-family-sans: var(--site-sans);
+  --vocs-font-family-mono: var(--site-mono);
+  font-family: var(--site-sans);
+  font-variant-ligatures: none;
+}
+
+::selection {
+  background: var(--site-selection);
+}
+
+html body {
+  background: var(--site-bg);
+}
+
+html [data-v-surface-bg] {
+  background: var(--site-bg);
+}
+
+html [data-v-content] :where(h1, h2, h3) {
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+html [data-v-content] h1 {
+  letter-spacing: -0.032em;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--site-line);
+  font-size: 0.875rem;
+}
+
+.site-footer a {
+  color: var(--site-text-3);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--site-text);
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480">
+  <title>Sample packet route</title>
+  <rect x="48" y="96" width="864" height="288" fill="#f2f5f8" stroke="#bcc7d2"/>
+  <path d="M192 240H768" stroke="#9bacc0" stroke-width="4" stroke-dasharray="10 8"/>
+  <g fill="#f2f5f8" stroke="#1d4f7c" stroke-width="3">
+    <circle cx="192" cy="240" r="40"/>
+    <circle cx="480" cy="240" r="40"/>
+    <circle cx="768" cy="240" r="40"/>
+  </g>
+  <g fill="#23374c" font-family="sans-serif" font-size="24" text-anchor="middle">
+    <text x="192" y="321">Capture</text>
+    <text x="480" y="321">Relay</text>
+    <text x="768" y="321">Archive</text>
+  </g>
+  <circle cx="192" cy="240" r="17" fill="#2279c9"/>
+</svg>

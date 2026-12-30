@@ -1,0 +1,164 @@
+{{define "ui-csv-file"}}
+<section class="text-file text-file--bare" id="file-{{.LineField}}" aria-label="CSV file"
+  data-csv-reader data-source="{{.OriginalURL}}" data-worker="{{asset "js/csv-worker.js"}}"
+  data-size="{{.Descriptor.SizeBytes}}" data-mode="{{.CSV.Mode}}">
+  {{if .Message}}
+  <p class="text-file__notice" role="status">{{.Message}} {{with .ReloadURL}}<a href="{{.}}">{{if eq $.Status 409}}Reload artifact{{else if eq $.Status 400}}First page{{else}}Try again{{end}}</a>{{end}}</p>
+  {{else}}
+  <div data-csv-protected>
+    {{$id := print "file-" .LineField}}
+    <div class="file-head">
+      {{if eq .CSV.Mode "sheet"}}
+      <div class="text-file__tools">
+        <p class="file-tools__facts">
+          <span data-csv-count role="status">{{plural .CSV.Total "data row" "data rows"}} · {{if .CSV.HasHeader}}First record as header{{else}}No header{{end}}</span>
+          <span data-csv-order></span>
+        </p>
+        <div class="file-tools">
+          {{template "ui-btn" (props "label" "Clear all" "type" "button" "variant" "quiet" "class" "csv-file__clear" "attrs" (attrs "data-csv-action" "clear" "data-csv-enhance" true "data-js-only" true "inert" true "disabled" true))}}
+          <details class="pick" data-menu data-csv-enhance data-js-only inert>
+            {{template "ui-file-tool" (props "label" "Filter" "icon" "filter")}}
+            <div class="pick__panel file-panel">
+              <form class="file-panel__group" data-csv-filter data-menu-submit>
+                <label>Column <input class="input csv-file__column-field" name="column" placeholder="A" autocapitalize="characters" autocomplete="off" maxlength="8" required data-menu-focus></label>
+                <label>Contains <input class="input" name="query" maxlength="512" autocomplete="off"></label>
+                {{template "ui-btn" (props "label" "Apply filter" "type" "submit")}}
+              </form>
+            </div>
+          </details>
+          <details class="pick" data-menu data-csv-enhance data-js-only inert>
+            {{template "ui-file-tool" (props "label" "Sort" "icon" "arrow-up-down")}}
+            <div class="pick__panel file-panel">
+              <form class="file-panel__group" data-csv-sort data-menu-submit>
+                <label>Column <input class="input csv-file__column-field" name="column" placeholder="A" autocapitalize="characters" autocomplete="off" maxlength="8" required data-menu-focus></label>
+                <div class="csv-file__choice"><label id="{{$id}}-mode-label" for="{{$id}}-mode">Values</label>{{template "ui-combobox" (props "id" (print $id "-mode") "name" "mode" "options" (options "text" "Text" "numeric" "Numeric"))}}</div>
+                <div class="csv-file__choice"><label id="{{$id}}-direction-label" for="{{$id}}-direction">Order</label>{{template "ui-combobox" (props "id" (print $id "-direction") "name" "direction" "options" (options "asc" "Ascending" "desc" "Descending"))}}</div>
+                {{template "ui-btn" (props "label" "Apply sort" "type" "submit")}}
+              </form>
+            </div>
+          </details>
+          <details class="pick" data-menu data-csv-enhance data-js-only inert>
+            {{template "ui-file-tool" (props "label" "Find" "icon" "search")}}
+            <div class="pick__panel file-panel file-panel--find">
+              <form class="file-panel__group" data-csv-find>
+                <div class="file-panel__row">
+                  <label class="text-file__query"><span class="visually-hidden">Find in sheet</span><input class="input" name="query" type="search" autocomplete="off" maxlength="512" placeholder="Find in sheet" data-menu-focus></label>
+                  {{template "ui-btn" (props "label" "Find" "type" "submit")}}
+                </div>
+              </form>
+            </div>
+          </details>
+          <details class="pick" data-menu>
+            {{template "ui-file-tool" (props "label" "More file tools" "icon" "ellipsis" "more" true)}}
+            <div class="pick__panel file-panel menu">
+              <a class="menu__item" href="{{.CSV.ToggleHeaderURL}}" data-csv-header data-enabled="{{.CSV.HasHeader}}" data-menu-close>{{if .CSV.HasHeader}}Show header as data{{else}}Use first record as header{{end}}</a>
+            </div>
+          </details>
+        </div>
+      </div>
+      <ul class="csv-file__filters" aria-label="Filters" data-csv-filters hidden></ul>
+      {{end}}
+      <div class="text-file__activity csv-file__activity">
+        <span data-csv-status role="status" aria-live="polite"></span>
+        <progress data-csv-progress aria-label="Sheet operation progress" hidden></progress>
+        {{template "ui-btn" (props "label" "Cancel" "type" "button" "variant" "quiet" "attrs" (attrs "data-csv-action" "cancel" "hidden" true))}}
+        {{template "ui-btn" (props "label" "Retry" "type" "button" "variant" "quiet" "attrs" (attrs "data-csv-action" "retry" "hidden" true))}}
+        <a data-csv-reload hidden href="{{.ReloadURL}}">Reload artifact</a>
+      </div>
+    </div>
+    {{if eq .CSV.Mode "source"}}
+    <p class="text-file__notice"{{if not .StartsInsideLine}} hidden{{end}}>This page starts within a line.</p>
+    <div class="text-file__source" role="region" aria-label="CSV source" tabindex="0">
+      <div class="text-file__rows" role="list">
+      {{range .Rows}}
+      <div class="text-file__row" role="listitem"><span class="text-file__number">{{.Line}}</span><bdi class="text-file__text" data-offset="{{.Offset}}">{{.Text}}</bdi></div>
+      {{end}}
+      </div>
+    </div>
+    <nav class="text-file__pager" aria-label="Source pages">
+      {{if .Continues}}<span>Line continues on the next page.</span>{{end}}
+      {{with .PreviousURL}}<a class="btn btn--quiet" href="{{.}}">Previous page</a>{{end}}
+      {{with .NextURL}}<a class="btn btn--quiet" href="{{.}}">Next page</a>{{end}}
+    </nav>
+    {{else}}
+    {{if .Descriptor.CSV.RaggedRecords}}<p class="text-file__notice">{{plural .Descriptor.CSV.RaggedRecords "record has" "records have"}} an uneven number of cells. Missing cells are marked.</p>{{end}}
+    {{if .Descriptor.CSV.FormulaCells}}<p class="text-file__notice">{{plural .Descriptor.CSV.FormulaCells "cell looks" "cells look"}} like a formula. Spreadsheet apps may evaluate them.</p>{{end}}
+    <p class="visually-hidden" id="{{$id}}-keys" data-csv-enhance data-js-only inert>Use arrow keys to move, Shift and an arrow key to extend selection, and Enter to inspect a cell.</p>
+    <div class="csv-file__viewport" role="region" aria-label="Sheet scroll area" tabindex="0" data-csv-viewport>
+      <table class="csv-file__grid" aria-label="CSV sheet" data-csv-grid
+        data-total="{{.CSV.Total}}" data-columns="{{.Descriptor.CSV.MaxColumns}}" data-row="{{.CSV.RowStart}}" data-column="{{.CSV.ColumnStart}}">
+        <thead><tr>
+          <th scope="col" class="csv-file__record">Record</th>
+          {{range .CSV.Columns}}
+          <th scope="col" data-column="{{.Number}}">
+            {{if .InspectURL}}<a class="csv-file__heading" href="{{.InspectURL}}" data-csv-cell data-record="1" data-column="{{.Number}}">{{else}}<span class="csv-file__heading">{{end}}
+            <span class="csv-file__letter">{{.Letter}}</span>{{with .Label}}<bdi class="csv-file__label">{{.}}</bdi>{{end}}
+            {{if .More}}<span class="csv-file__mark">Continues</span>{{end}}
+            {{if .InspectURL}}</a>{{else}}</span>{{end}}
+          </th>
+          {{end}}
+        </tr></thead>
+        <tbody>
+        {{range .CSV.Records}}
+          {{$record := .Number}}{{$position := .Position}}
+          <tr>
+            <th scope="row" class="csv-file__record">{{.Number}}</th>
+            {{range .Cells}}
+            <td data-column="{{.Column}}">
+              {{if .Pending}}<span class="csv-file__mark">Unshown</span>{{else}}
+              <a class="csv-file__cell" href="{{.InspectURL}}" data-csv-cell data-record="{{$record}}" data-position="{{$position}}" data-column="{{.Column}}">
+                {{if .Missing}}<span class="csv-file__mark">Missing</span>{{else if and (not .Text) (not .More)}}<span class="csv-file__mark">Empty</span>{{else}}<bdi class="csv-file__value">{{.Text}}</bdi>{{if .More}}<span class="csv-file__mark">Continues</span>{{end}}{{end}}
+              </a>
+              {{end}}
+            </td>
+            {{end}}
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-file__notice" data-csv-empty{{if .CSV.Total}} hidden{{end}}>This sheet has no data rows.</p>
+    <nav class="text-file__pager csv-file__pager" aria-label="Sheet pages" data-csv-pager>
+      {{with .CSV.ContinueURL}}<span>More of this window is available.</span><a class="btn btn--quiet" href="{{.}}" data-csv-step="continue">Continue sheet</a>{{end}}
+      <div class="text-file__form" aria-label="Row pages" role="group">
+        {{with .CSV.PrevRows}}<a class="btn btn--quiet" href="{{.}}" data-csv-step="previous-rows">Previous rows</a>{{end}}
+        {{with .CSV.NextRows}}<a class="btn btn--quiet" href="{{.}}" data-csv-step="next-rows">Next rows</a>{{end}}
+      </div>
+      <div class="text-file__form" aria-label="Column pages" role="group">
+        {{with .CSV.PrevColumns}}<a class="btn btn--quiet" href="{{.}}" data-csv-step="previous-columns">Previous columns</a>{{end}}
+        {{with .CSV.NextColumns}}<a class="btn btn--quiet" href="{{.}}" data-csv-step="next-columns">Next columns</a>{{end}}
+        <span>Columns {{.CSV.FirstColumn}}–{{.CSV.LastColumn}}</span>
+      </div>
+    </nav>
+    <section class="csv-file__inspector" id="{{$id}}-cell" aria-labelledby="{{$id}}-cell-title" data-csv-inspector{{if not .CSV.Inspector}} hidden{{end}}>
+      <h2 id="{{$id}}-cell-title" data-csv-cell-title>Cell inspector</h2>
+      {{with .CSV.Inspector}}
+      <p class="muted" data-csv-cell-position>{{.Heading}}</p>
+      {{if .Continued}}<p>Continued value</p>{{end}}
+      <pre class="csv-file__inspected" data-csv-inspected>{{if .Missing}}Missing cell{{else if or .Text .More}}{{.Text}}{{else}}Empty cell{{end}}</pre>
+      {{with .NextURL}}<a class="btn btn--quiet" href="{{.}}">Continue cell</a>{{end}}
+      {{end}}
+    </section>
+    <div class="text-file__form csv-file__selection" data-csv-enhance data-js-only inert>
+      {{template "ui-btn" (props "label" "Extend selection" "type" "button" "variant" "quiet" "attrs" (attrs "data-csv-action" "extend" "aria-pressed" "false" "disabled" true))}}
+      {{template "ui-btn" (props "label" "Copy cell" "type" "button" "variant" "quiet" "attrs" (attrs "data-csv-action" "copy" "disabled" true))}}
+      <span class="muted" data-csv-selection role="status"></span>
+    </div>
+    {{end}}
+  </div>
+  <dialog class="confirm" data-csv-confirm aria-labelledby="file-{{.LineField}}-copy-title" aria-describedby="file-{{.LineField}}-copy-warning">
+    <form method="dialog">
+      <div class="confirm__body">
+        <h2 class="confirm__title" id="file-{{.LineField}}-copy-title">Copy formula-like values?</h2>
+        <p class="confirm__message" id="file-{{.LineField}}-copy-warning">Spreadsheet apps may evaluate formulas when you paste the selection.</p>
+      </div>
+      <div class="confirm__actions">
+        <button class="btn btn--quiet" value="cancel" autofocus>Cancel</button>
+        <button class="btn btn--quiet" value="copy">Copy anyway</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="{{asset "js/csv-reader.js"}}"></script>
+  {{end}}
+</section>
+{{end}}

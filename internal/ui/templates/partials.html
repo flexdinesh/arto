@@ -1,0 +1,59 @@
+{{/* ui-head is the common head of the installable app; surfaces that are
+  not the app (the console) use ui-head-core, which omits the manifest. */}}
+{{define "ui-head" -}}
+{{template "ui-head-core"}}
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="{{asset "js/pull-reload.js"}}"></script>
+{{- end}}
+
+{{/* viewport-fit=cover hands the notch, status bar and home indicator to the
+  page: the --safe-* tokens keep bars and controls clear of them. The status
+  bar stays the solid system bar, tinted by theme-color. */}}
+{{define "ui-head-core" -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#202226">
+<meta name="robots" content="noindex">
+<link rel="icon" href="{{asset "favicon.svg"}}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{asset "icons/apple-touch-icon.png"}}">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{asset "fonts/geist-latin-wght-normal.woff2"}}">
+<script src="{{asset "js/theme.js"}}"></script>
+<link rel="stylesheet" href="{{asset "css/app.css"}}">
+{{- end}}
+
+{{/* ui-og is a page's link preview: Open Graph and X card tags from a
+  linkpreview.Meta. Only link posts and the site's sign-in
+  pages pass one; noindex still applies. */}}
+{{define "ui-og" -}}
+<meta property="og:type" content="{{.Type}}">
+<meta property="og:site_name" content="{{.SiteName}}">
+<meta property="og:title" content="{{.Title}}">
+{{- with .Description}}
+<meta property="og:description" content="{{.}}">
+{{- end}}
+<meta property="og:url" content="{{.URL}}">
+<meta property="og:image" content="{{.Image}}">
+{{- if .ImageWidth}}
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="{{.ImageWidth}}">
+<meta property="og:image:height" content="{{.ImageHeight}}">
+{{- end}}
+{{- with .ImageAlt}}
+<meta property="og:image:alt" content="{{.}}">
+{{- end}}
+{{- if not .Published.IsZero}}
+<meta property="article:published_time" content="{{isoTime .Published}}">
+{{- end}}
+{{- if not .Modified.IsZero}}
+<meta property="article:modified_time" content="{{isoTime .Modified}}">
+{{- end}}
+<meta name="twitter:card" content="summary_large_image">
+{{- end}}
+
+{{define "ui-mark" -}}
+<svg class="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="wordmark__stem" x="21" y="5" width="9" height="22"/><circle class="wordmark__bowl" cx="13" cy="16" r="11"/></svg>
+{{- end}}
+

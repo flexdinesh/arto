@@ -1,0 +1,14 @@
+{{define "content"}}
+    <h1 class="auth__title">Set up {{.Site.Name}}</h1>
+    <p class="auth__lede">Create the first account and name your team. The account runs this instance from Admin and is the team’s admin; it reads and manages its own artifacts like everyone else.</p>
+    {{with .Alert}}{{template "ui-flash" (props "tone" "error" "text" .)}}{{end}}
+    <form class="auth__form" method="post" action="/setup">
+      <input type="hidden" name="token" value="{{.Token}}">
+      {{template "ui-field" (props "id" "email" "label" "Email" "name" "email" "type" "email" "autocomplete" "email" "required" true "value" .Email "error" (index .Fields "email"))}}
+      {{template "ui-field" (props "id" "display_name" "label" "Display name" "name" "display_name" "autocomplete" "name" "required" true "maxlength" 64 "value" .DisplayName "error" (index .Fields "display_name"))}}
+      {{template "ui-field" (props "id" "password" "label" "Password" "name" "password" "type" "password" "autocomplete" "new-password" "required" true "minlength" 8 "maxlength" 256 "hint" (render "password-hint" .) "error" (index .Fields "password"))}}
+      {{template "ui-field" (props "id" "team_name" "label" "Team name" "name" "team_name" "autocomplete" "organization" "required" true "maxlength" 80 "value" .TeamName "hint" "Everyone you invite joins this team." "error" (index .Fields "team_name"))}}
+      {{template "ui-field" (props "id" "team_slug" "label" "Team slug" "note" "Optional" "name" "team_slug" "autocomplete" "off" "mono" true "maxlength" 40 "value" .TeamSlug "placeholder" "acme" "hint" "Used in team links. Leave empty to derive it from the team name." "error" (index .Fields "team_slug"))}}
+      {{template "ui-btn" (props "label" "Create admin account" "variant" "primary" "class" "auth__submit")}}
+    </form>
+{{end}}

@@ -1,0 +1,134 @@
+{{define "ui-json-file"}}
+<section class="text-file text-file--bare json-file" id="file-{{.LineField}}" aria-label="JSON file"
+  data-json-reader{{with .SourcePage}} data-source-page="{{.}}"{{end}} data-source="{{.OriginalURL}}" data-view="{{.JSONView}}" data-size="{{.Descriptor.SizeBytes}}"
+  data-offset-field="{{.OffsetField}}" data-worker="{{asset "js/json-worker.js"}}">
+  {{if .Message}}
+  <p class="text-file__notice" role="status">{{.Message}} {{with .ReloadURL}}<a href="{{.}}">{{if eq $.Status 409}}Reload artifact{{else}}Try again{{end}}</a>{{end}}</p>
+  {{else}}
+  <div data-json-protected>
+    {{if .Action}}
+    <div class="file-head">
+      {{if eq .JSONView "tree"}}
+      <div class="text-file__tools" data-json-tools>
+        <p class="file-tools__facts" data-json-facts>{{with .Descriptor.JSON}}{{if .Root.Container}}{{template "json-count" (props "kind" .Root.Type "count" .Root.Count)}} · {{end}}{{end}}{{bytes .Descriptor.SizeBytes}}</p>
+        <p class="file-tools__facts json-file__path" data-json-path hidden></p>
+        {{template "ui-icon-btn" (props "label" "Copy path" "icon" "copy" "attrs" (attrs "data-json-action" "copy-pointer" "hidden" true))}}
+        <div class="file-tools" data-json-enhance data-js-only inert>
+          {{template "ui-btn" (props "label" "Expand all" "type" "button" "variant" "quiet" "icon" "chevrons-up-down" "labelClass" "file-tools__label" "attrs" (attrs "data-json-action" "fold-all" "title" "Expand all"))}}
+          <details class="pick" data-menu>
+            {{template "ui-file-tool" (props "label" "Find" "icon" "search")}}
+            <div class="pick__panel file-panel file-panel--find">
+              <form class="file-panel__group" data-json-find>
+                <div class="file-panel__row">
+                  <label class="text-file__query"><span class="visually-hidden">Find keys and values</span><input class="input" name="query" type="search" placeholder="Find keys and values" autocomplete="off" maxlength="512" required data-menu-focus></label>
+                  {{template "ui-btn" (props "label" "Find" "type" "submit")}}
+                </div>
+                <div class="file-panel__row">
+                  {{template "ui-icon-btn" (props "label" "Previous match" "icon" "arrow-up" "attrs" (attrs "data-json-action" "previous-match" "disabled" true))}}
+                  {{template "ui-icon-btn" (props "label" "Next match" "icon" "arrow-down" "attrs" (attrs "data-json-action" "next-match" "disabled" true))}}
+                </div>
+              </form>
+            </div>
+          </details>
+          <details class="pick" data-menu>
+            {{template "ui-file-tool" (props "label" "More file tools" "icon" "ellipsis" "more" true)}}
+            <div class="pick__panel file-panel menu">
+              <button class="menu__item" type="button" data-json-action="copy-value" data-menu-close>{{icon "copy" "sm"}}Copy value</button>
+              <button class="menu__item" type="button" data-json-action="open-original" data-menu-close hidden>{{icon "code-xml" "sm"}}Open in Original</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      {{end}}
+      <div class="text-file__activity json-file__activity">
+        <span data-json-status role="status" aria-live="polite"></span>
+        <progress data-json-progress aria-label="JSON operation progress" hidden></progress>
+        {{template "ui-btn" (props "label" "Cancel" "type" "button" "variant" "quiet" "attrs" (attrs "data-json-action" "cancel" "hidden" true))}}
+        {{template "ui-btn" (props "label" "Retry" "type" "button" "variant" "quiet" "attrs" (attrs "data-json-action" "retry" "hidden" true))}}
+        <a data-json-reload hidden href="{{.ReloadURL}}">Reload artifact</a>
+      </div>
+    </div>
+    {{end}}
+    {{if eq .JSONView "tree"}}
+    <div data-json-panel="tree">
+      <div class="json-tree" data-json-tree{{if .Action}} data-json-initial="{{.JSON.Initial}}"{{end}}>
+        {{template "ui-json-preview" .JSON}}
+      </div>
+      <template data-json-chevron>{{icon "chevron-down" "sm" "json-line__fold"}}</template>
+      {{if .JSON.Next}}<noscript><p class="text-file__notice">Open {{if .Action}}<a href="{{.SourceURL}}">Original</a>{{else}}Original{{end}} to read beyond this preview.</p></noscript>{{end}}
+    </div>
+    {{else}}
+    <div data-json-panel="original">
+      <p class="text-file__notice"{{if not .StartsInsideLine}} hidden{{end}}>This page starts within a line.</p>
+      <div class="text-file__source" role="region" aria-label="Original JSON" tabindex="0">
+        <div class="text-file__rows" role="list">
+        {{range .Rows}}
+        <div class="text-file__row" role="listitem"><span class="text-file__number">{{.Line}}</span><bdi class="text-file__text">{{.Text}}</bdi></div>
+        {{end}}
+        </div>
+      </div>
+      <nav class="text-file__pager" aria-label="Original pages">
+        {{if .Continues}}<span>Line continues on the next page.</span>{{end}}
+        {{with .PreviousURL}}<a class="btn btn--quiet" href="{{.}}">Previous page</a>{{end}}
+        {{with .NextURL}}<a class="btn btn--quiet" href="{{.}}">Next page</a>{{end}}
+      </nav>
+    </div>
+    {{end}}
+  </div>
+  {{if .Action}}
+  <script type="module" src="{{asset "js/json-reader.js"}}"></script>
+  {{end}}
+  {{end}}
+</section>
+{{end}}
+
+{{/* ui-json-preview: the first page as JSON with its containers folded.
+  js/json-reader.js draws the same lines. */}}
+{{define "ui-json-preview"}}
+{{- $root := .Root}}{{$rows := .Rows}}{{$next := .Next -}}
+{{- if .Rows}}
+<div class="json-branch">
+  <div class="json-line"><span class="json-line__text"><span class="json-mark">{{if eq $root.Kind "object"}}{{"{"}}{{else}}[{{end}}</span></span></div>
+  {{range $i, $row := .Rows}}{{template "json-line" (props "row" $row "level" 1 "comma" (or $next (gt (len (slice $rows $i)) 1)))}}{{end}}
+  {{if .Next}}<div class="json-line" style="--json-level:1"><span class="json-line__text"><span class="json-mark">…</span></span></div>{{end}}
+  <div class="json-line"><span class="json-line__text"><span class="json-mark">{{if eq $root.Kind "object"}}{{"}"}}{{else}}]{{end}}</span></span></div>
+</div>
+{{- else}}{{template "json-line" (props "row" $root "level" 0)}}{{end}}
+{{end}}
+
+{{define "json-line"}}{{$row := .row}}{{$comma := .comma}}
+<div class="json-line" style="--json-level:{{.level}}"><span class="json-line__text">
+{{- with $row.Key}}<bdi class="json-key">{{.}}{{if $row.KeyContinues}}…{{end}}</bdi><span class="json-mark">: </span>{{end}}
+{{- if $row.Count}}<span class="json-mark">{{if eq $row.Kind "object"}}{{"{"}}{{else}}[{{end}}{{if ne (thousands $row.Count) "0"}}…{{end}}{{if eq $row.Kind "object"}}{{"}"}}{{else}}]{{end}}{{if $comma}},{{end}}</span>
+{{- else}}<bdi class="{{if eq $row.Kind "string"}}json-string{{else if eq $row.Kind "number"}}json-number{{else if eq $row.Kind "boolean"}}json-boolean{{else}}json-null{{end}}">{{$row.Preview}}{{if $row.Continues}}…{{end}}</bdi>{{if $comma}}<span class="json-mark">,</span>{{end}}{{end -}}
+</span>{{if and $row.Count (ne (thousands $row.Count) "0")}}<span class="json-line__count">{{template "json-count" (props "kind" $row.Kind "count" $row.Count)}}</span>{{end}}
+{{- if or $row.Continues $row.KeyContinues}}<span class="json-line__count">Continues in Original</span>{{end}}</div>
+{{end}}
+
+{{define "json-count"}}{{if eq .kind "object"}}{{plural .count "key" "keys"}}{{else}}{{plural .count "item" "items"}}{{end}}{{end}}
+
+{{/* ui-json-transform: Formatted or Minified JSON, a page at a time, filled
+  by js/json-reader.js. */}}
+{{define "ui-json-transform"}}
+<div data-json-panel="transform" hidden>
+  <pre class="json-file__transform" data-json-text tabindex="0" aria-label="JSON representation"></pre>
+  <nav class="text-file__form json-file__views" aria-label="Representation pages">
+    {{template "ui-btn" (props "label" "First page" "type" "button" "variant" "quiet" "attrs" (attrs "data-json-action" "first-page" "hidden" true))}}
+    {{template "ui-btn" (props "label" "Previous page" "type" "button" "variant" "quiet" "attrs" (attrs "data-json-action" "previous-page" "hidden" true))}}
+    {{template "ui-btn" (props "label" "Next page" "type" "button" "variant" "quiet" "attrs" (attrs "data-json-action" "next-page" "hidden" true))}}
+  </nav>
+</div>
+{{end}}
+
+{{/* ui-json-views: the source viewer's choice of JSON text. Formatted and
+  Minified are made in the browser, so it needs JavaScript. */}}
+{{define "ui-json-views"}}
+<details class="pick pick--end json-views" data-menu data-json-enhance data-js-only inert>
+  <summary class="btn btn--quiet pick__toggle"><span class="visually-hidden">JSON text: </span><span data-json-view-label>Original</span>{{icon "chevron-down" "sm" "pick__chevron"}}</summary>
+  <div class="pick__panel">
+    <button class="pick__option" type="button" data-json-view="original" data-menu-close aria-current="true"><span class="pick__label">Original</span>{{icon "check" "sm" "pick__check"}}</button>
+    <button class="pick__option" type="button" data-json-view="formatted" data-menu-close><span class="pick__label">Formatted</span>{{icon "check" "sm" "pick__check"}}</button>
+    <button class="pick__option" type="button" data-json-view="minified" data-menu-close><span class="pick__label">Minified</span>{{icon "check" "sm" "pick__check"}}</button>
+  </div>
+</details>
+{{end}}

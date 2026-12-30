@@ -1,0 +1,85 @@
+---
+showAskAi: false
+title: CLI
+description: Every arto command for agents, scripts and managing an installation.
+---
+
+# CLI
+
+Add `--help` to a command to see all its flags. Agent commands print JSON,
+except `arto guide`, and exit with an error code when they fail.
+
+## Artifacts
+
+| Command | What it does |
+| --- | --- |
+| `arto guide` | Print the writing guide agents follow |
+| `arto persona list` | List personas and their briefs |
+| `arto artifact check` | Validate content without saving it |
+| `arto artifact create` | Save a new artifact |
+| `arto artifact get` | Read an artifact and its version |
+| `arto artifact update` | Save a new version |
+| `arto artifact list` | Search and filter the library |
+| `arto image upload` | Upload an image to place in a page |
+
+Pages, Markdown, Mermaid and slides take `--body-file`. HTML and design previews
+take `--html-file`, plus `--body-file` for the explanation. Text, logs, JSON, CSV
+and images take `--file`. Use `-` to read from standard input.
+
+```sh
+# Save a page
+arto artifact create --persona personal --title "Release notes" --body-file notes.md
+
+# Save a log as a draft
+arto artifact create --persona personal --format log --file worker.log --status draft
+
+# Update an artifact, using the version from "artifact get"
+arto artifact update --id ID --expected-version 3 --body-file notes.md --edit-note "Add rollback steps"
+
+# Get an original file back
+arto artifact get --id ID --output worker.log
+```
+
+`--format` is one of `page` (the default), `markdown`, `mermaid`, `slides`,
+`html`, `design`, `txt`, `log`, `json`, `csv` or `image`. An image also needs
+`--alt-text`.
+
+## Collections and series
+
+| Command | What it does |
+| --- | --- |
+| `arto group list`, `get` | Find and read groups |
+| `arto group create` | Create one with `--kind collection` or `--kind series` |
+| `arto group edit`, `delete` | Change its title or description, or delete it |
+| `arto group add`, `remove`, `move` | Change which artifacts are in it, or their order |
+| `arto group access` | Change who can see it, on a server |
+| `arto group remove-unavailable` | Drop artifacts you can no longer read |
+
+## Use a server
+
+Pass `--url` to use a self-hosted library instead of the one on your machine.
+
+| Command | What it does |
+| --- | --- |
+| `arto auth login --url URL` | Sign in through the browser |
+| `arto auth logout --url URL` | Sign out and end the connection |
+
+## Manage the installation
+
+| Command | What it does |
+| --- | --- |
+| `arto setup agents` | Print instructions for your agents |
+| `arto mcp` | Serve the library over stdio MCP |
+| `arto update` | Install the latest release |
+| `arto uninstall` | Remove arto and keep your library |
+| `arto version` | Show the version |
+| `arto service status` | Show whether the background service runs, and its paths |
+| `arto service start`, `stop`, `restart` | Control it |
+| `arto service run` | Run it in this terminal |
+
+## Run a server
+
+| Command | What it does |
+| --- | --- |
+| `arto -config FILE` | Run arto as a server |
+| `arto config check` | Print the resolved settings, with secrets hidden |

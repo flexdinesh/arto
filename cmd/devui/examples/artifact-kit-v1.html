@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-arto-kit="v1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release estimate</title>
+</head>
+<body>
+  <main class="artifact-layout artifact-stack">
+    <header class="artifact-stack">
+      <h1>Release estimate</h1>
+      <p class="artifact-muted">A small planning calculator. Adjust the remaining work to explore the estimate.</p>
+    </header>
+    <nav class="artifact-tabs" aria-label="Calculator sections">
+      <a href="#estimate" aria-current="page">Estimate</a>
+      <a href="#assumptions">Assumptions</a>
+    </nav>
+    <section class="artifact-grid" id="estimate" aria-label="Release estimate">
+      <div class="artifact-panel artifact-stack">
+        <h2>Remaining work</h2>
+        <label class="artifact-field">Work items
+          <input id="items" type="number" min="0" value="24">
+        </label>
+        <label class="artifact-field">Items completed per week
+          <select id="pace"><option value="4">4 per week</option><option value="6" selected>6 per week</option><option value="8">8 per week</option></select>
+        </label>
+        <div class="artifact-row">
+          <button class="artifact-button artifact-button--primary" id="calculate" type="button">Calculate estimate</button>
+          <button class="artifact-button" id="reset" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="artifact-panel artifact-stack">
+        <h2>Estimated duration</h2>
+        <dl class="artifact-stat" aria-live="polite">
+          <dt class="artifact-stat__label">At the selected pace</dt>
+          <dd class="artifact-stat__value" id="weeks">4 weeks</dd>
+        </dl>
+        <p class="artifact-muted">Illustrative inputs. This estimate excludes scope changes and time off.</p>
+      </div>
+    </section>
+    <section class="artifact-stack" id="assumptions" aria-labelledby="assumptions-title">
+      <h2 id="assumptions-title">Assumptions</h2>
+      <div class="artifact-table" tabindex="0" role="region" aria-label="Illustrative release phases">
+        <table><thead><tr><th scope="col">Phase</th><th scope="col">Items</th></tr></thead>
+          <tbody><tr><td>Implementation</td><td>16</td></tr><tr><td>Verification</td><td>8</td></tr></tbody>
+        </table>
+      </div>
+      <details class="artifact-disclosure"><summary>How the estimate works</summary><p>Remaining work divided by weekly pace, rounded up to a whole week. All calculations run locally; nothing is saved.</p></details>
+    </section>
+  </main>
+  <script>
+    const items = document.getElementById("items");
+    const pace = document.getElementById("pace");
+    const weeks = document.getElementById("weeks");
+    document.getElementById("calculate").addEventListener("click", () => {
+      if (!items.reportValidity()) return;
+      const count = Math.ceil(Number(items.value) / Number(pace.value));
+      weeks.textContent = count + (count === 1 ? " week" : " weeks");
+    });
+    document.getElementById("reset").addEventListener("click", () => {
+      items.value = "24";
+      pace.value = "6";
+      weeks.textContent = "4 weeks";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+{{template "ui-react-head" .}}
+<body data-section data-build="{{.Site.Build}}"{{if not .Local}} data-signed-in{{end}}>
+{{template "ui-react-root" .}}
+{{with .Form}}<script type="application/json" id="form-response">{{.}}</script>
+{{end}}
+</body>
+</html>
+{{end}}

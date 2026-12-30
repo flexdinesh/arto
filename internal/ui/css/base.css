@@ -1,0 +1,361 @@
+/* arto base: fonts, reset on top of Tailwind's preflight, browser surfaces,
+   prose and syntax colours. Layer: base (loses to components and utilities). */
+
+/* ---------- Fonts (self-hosted, OFL; see ../fonts/OFL.txt) ----------
+   Geist Sans sets UI and prose, Geist Mono sets code and machine values.
+   Upright and italic faces use unicode-range to load each subset on demand. */
+/* Arial (or a metric twin) scaled to Geist's width and line box, so text
+   shown before Geist arrives keeps its line breaks and height. Bold is a
+   narrower correction because Arial Bold is already wide. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  font-weight: 100 500;
+  size-adjust: 103.5%;
+  ascent-override: 97.1%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 600 900;
+  size-adjust: 100.3%;
+  ascent-override: 100.2%;
+  descent-override: 29.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist-latin-wght-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist-latin-ext-wght-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono-latin-wght-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono-latin-ext-wght-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Only the app loads Geist Mono. Standalone artifacts keep the embedded
+   JetBrains Mono stack from tokens.css. */
+:root {
+  --font-mono: "Geist Mono", var(--mono-fallback);
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; border-radius: var(--radius-none); }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--top-h) + var(--spacing-4));
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+/* Safe areas: the page stays clear of the notch in landscape and of the
+   home indicator; bars and fixed controls add the inset they cover. */
+body {
+  margin: 0;
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  line-height: var(--leading-compact);
+  letter-spacing: var(--tracking-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--color-selection); color: inherit; }
+.code-block ::selection, .prose pre ::selection, .chroma ::selection { background: var(--color-code-selection); color: var(--color-code-text); }
+img, svg, video { display: block; max-width: 100%; }
+img { height: auto; }
+input, button, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+/* Code and machine values read as typed: no ligatures. */
+code, kbd, pre, samp, .mono {
+  font-feature-settings: normal;
+  font-variant-ligatures: none;
+  letter-spacing: var(--tracking-normal);
+}
+button { cursor: pointer; }
+button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
+label, select { cursor: pointer; }
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: var(--font-weight-bold); line-height: var(--leading-tight); text-wrap: balance; }
+/* Preflight flattens headings; restore the browser's steps so unclassed
+   headings keep their size. */
+h1 { font-size: 2em; }
+h2 { font-size: 1.5em; }
+h3 { font-size: 1.17em; }
+h4 { font-size: 1em; }
+h5 { font-size: 0.83em; }
+h6 { font-size: 0.67em; }
+p, ul, ol, dl, figure, blockquote, pre { margin: 0; }
+/* Preflight zeroes every margin; modal dialogs centre on margin: auto. */
+dialog { margin: auto; }
+p { text-wrap: pretty; }
+a {
+  color: var(--color-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover { color: var(--color-accent-hover); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+input, textarea { caret-color: var(--color-accent-line); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border: 2px solid var(--color-bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Prose: rendered markdown ---------- */
+.prose {
+  --flow: 1.1em;
+  color: var(--color-text);
+  font-family: var(--font-prose);
+  font-size: var(--text-body);
+  line-height: var(--leading-prose);
+  letter-spacing: var(--tracking-body);
+  overflow-wrap: break-word;
+}
+.prose > * + * { margin-top: var(--flow); }
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+  margin-top: 1.8em;
+  font-family: var(--font-ui);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-snug);
+  scroll-margin-top: calc(var(--top-h) + var(--spacing-4));
+}
+.prose h1 { font-size: 1.5em; letter-spacing: var(--tracking-tighter); }
+/* An h2 opens a section: a hairline above it, like a ruled page. */
+.prose h2 { padding-top: 0.8em; border-top: 1px solid var(--color-border); font-size: 1.3em; letter-spacing: var(--tracking-tight); }
+.prose h3 { font-size: 1.1em; }
+.prose h4, .prose h5, .prose h6 { font-size: 1em; }
+.prose h1 + *, .prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: 0.6em; }
+.prose > :first-child { margin-top: 0; }
+.prose > h2:first-child { padding-top: 0; border-top: 0; }
+.prose strong { font-weight: var(--font-weight-semibold); }
+.prose a { color: var(--color-accent); text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.prose a:hover { text-decoration-color: currentColor; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose ul { list-style: square; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: 0.35em; }
+.prose li > ul, .prose li > ol { margin-top: 0.35em; }
+.prose ul > li::marker { color: var(--color-text-3); }
+.prose ol > li::marker { color: var(--color-text-3); font-family: var(--font-mono); font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.prose li:has(> input[type="checkbox"]) { margin-left: -1.4em; list-style: none; }
+.prose li > input[type="checkbox"]:first-child {
+  width: 1em;
+  height: 1em;
+  margin: 0 0.5em 0 0;
+  vertical-align: -0.12em;
+  accent-color: var(--color-primary);
+}
+.prose blockquote {
+  padding: var(--spacing-1) 0 var(--spacing-1) 1em;
+  border-left: 1px solid var(--color-border-strong);
+  color: var(--color-text-2);
+}
+.prose blockquote > * + * { margin-top: 0.75em; }
+.prose hr { height: 1px; margin: 2.5em 0; border: 0; background: var(--color-border); }
+.prose p > img:only-child { margin-inline: auto; }
+.prose figure > figcaption { margin-top: var(--spacing-2); color: var(--color-text-3); font-family: var(--font-mono); font-size: var(--text-xs); text-align: center; }
+mark, .prose mark { padding: 0 0.15em; background: var(--color-mark); color: inherit; }
+kbd, .prose kbd {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+}
+.prose code {
+  padding: 0.1em 0.3em;
+  border: 1px solid var(--color-border);
+  background: var(--color-code-inline-bg);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+}
+.prose a code { color: inherit; }
+.prose pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+
+
+/* Tables: ruled, with a bench-gray head of mono caps labels */
+.prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-spacing: 0;
+  font-size: 0.85em;
+  line-height: var(--leading-normal);
+}
+.prose th, .prose td { padding: 0.55em 0.9em; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose thead th {
+  background: var(--color-surface-2);
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.prose th[align="right"], .prose td[align="right"] { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Heading links: an icon after the title on hover or keyboard focus. Touch
+   screens leave them out; the contents list links to sections there. */
+.prose .heading-anchor { display: none; }
+@media (hover: hover) {
+  .prose .heading-anchor {
+    position: relative;
+    display: inline;
+    margin-inline-start: var(--spacing-2);
+    padding-inline-start: var(--heading-anchor-size);
+    color: var(--color-text-3);
+    opacity: 0;
+  }
+  /* A word joiner keeps the icon on the line of the title's last word. */
+  .prose .heading-anchor::before { content: "\2060"; }
+  .prose .heading-anchor svg {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 50%;
+    width: var(--heading-anchor-size);
+    height: var(--heading-anchor-size);
+    transform: translateY(-50%);
+  }
+  .prose :is(h1, h2, h3, h4, h5, h6):hover > .heading-anchor,
+  .prose .heading-anchor:focus-visible { opacity: 1; }
+  .prose .heading-anchor:hover { color: var(--color-text); }
+}
+
+.prose .md-alert {
+  --alert-rule: var(--color-border-strong);
+  --alert-text: var(--color-text-2);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-inline-start: 2px solid var(--alert-rule);
+}
+.prose .md-alert > * + * { margin-top: var(--spacing-2); }
+.prose .md-alert__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--alert-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.prose .md-alert__title svg { width: 1rem; height: 1rem; flex: none; }
+.prose .md-alert--note { --alert-rule: var(--color-info); --alert-text: var(--color-info); }
+.prose .md-alert--tip { --alert-rule: var(--color-ok); --alert-text: var(--color-ok); }
+.prose .md-alert--warning { --alert-rule: var(--color-need); --alert-text: var(--color-need-text); }
+.prose .md-alert--caution { --alert-rule: var(--color-danger); --alert-text: var(--color-danger); }
+
+.prose th[align="center"], .prose td[align="center"] { text-align: center; }
+
+/* Footnotes */
+.prose sup { line-height: 0; }
+.prose a.footnote-ref, .prose sup > a[href^="#fn"] { padding: 0 0.15em; font-family: var(--font-mono); font-size: 0.75em; text-decoration: none; }
+.prose .footnotes, .prose section.footnotes { margin-top: 3em; color: var(--color-text-2); font-size: 0.875em; }
+.prose .footnotes > hr { margin: 0 0 1.5em; }
+.prose .footnotes ol { padding-left: 1.25em; }
+.prose .footnotes li:target { background: var(--color-accent-wash); }
+.prose .footnote-backref, .prose a[href^="#fnref"] { margin-left: 0.25em; text-decoration: none; }
+
+/* ---------- Syntax colours (chroma classes; theme-following panel) ---------- */
+.chroma { background: var(--color-code-bg); color: var(--color-code-text); }
+.chroma .err { color: var(--color-syntax-error); }
+.chroma .lnlinks { outline: none; text-decoration: none; color: inherit; }
+.chroma .lntd { margin: 0; padding: 0; border: 0; vertical-align: top; }
+.chroma .lntable { margin: 0; padding: 0; border: 0; border-spacing: 0; }
+.chroma .hl { display: block; background: var(--color-syntax-highlight); }
+.chroma .lnt, .chroma .ln { margin-right: 1em; padding: 0 0.4em; color: var(--color-syntax-line-number); white-space: pre; user-select: none; }
+.chroma .line { display: flex; }
+.chroma .k, .chroma .kc, .chroma .kd, .chroma .kn, .chroma .kp, .chroma .kr, .chroma .ow { color: var(--color-syntax-keyword); }
+.chroma .kt, .chroma .nc, .chroma .nn, .chroma .ne { color: var(--color-syntax-type); }
+.chroma .na, .chroma .nd, .chroma .ni, .chroma .nl { color: var(--color-syntax-attribute); }
+.chroma .nb, .chroma .bp, .chroma .no { color: var(--color-syntax-number); }
+.chroma .nf, .chroma .fm { color: var(--color-syntax-function); }
+.chroma .nt { color: var(--color-syntax-tag); }
+.chroma .nv, .chroma .vc, .chroma .vg, .chroma .vi, .chroma .vm { color: var(--color-syntax-variable); }
+.chroma .s, .chroma .sa, .chroma .sb, .chroma .sc, .chroma .dl, .chroma .sd, .chroma .s2, .chroma .sh, .chroma .s1, .chroma .sx, .chroma .ss { color: var(--color-syntax-string); }
+.chroma .se, .chroma .si, .chroma .sr { color: var(--color-syntax-number); }
+.chroma .m, .chroma .mb, .chroma .mf, .chroma .mh, .chroma .mi, .chroma .il, .chroma .mo { color: var(--color-syntax-number); }
+.chroma .o, .chroma .p { color: var(--color-syntax-punctuation); }
+.chroma .c, .chroma .ch, .chroma .cm, .chroma .c1, .chroma .cs, .chroma .cpf { color: var(--color-syntax-comment); font-style: italic; }
+.chroma .cp { color: var(--color-syntax-keyword); }
+.chroma .gd { display: inline-block; width: 100%; background: var(--color-syntax-deleted-bg); color: var(--color-syntax-deleted); }
+.chroma .gi { display: inline-block; width: 100%; background: var(--color-syntax-inserted-bg); color: var(--color-syntax-inserted); }
+.chroma .ge { font-style: italic; }
+.chroma .gs { font-weight: var(--font-weight-bold); }
+.chroma .gh, .chroma .gu { color: var(--color-syntax-attribute); font-weight: var(--font-weight-bold); }
+.chroma .gp, .chroma .go { color: var(--color-code-dim); }
+
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: var(--duration-instant) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--duration-instant) !important;
+    scroll-behavior: auto !important;
+  }
+}

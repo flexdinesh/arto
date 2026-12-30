@@ -1,0 +1,61 @@
+---
+showAskAi: false
+title: Work across agents
+description: Start an artifact with one agent, continue with another and compare every version.
+---
+
+# Work across agents
+
+Every agent you connect sees the same library. Start with one and carry on with
+another.
+
+## Hand work over
+
+Ask the first agent to save its work:
+
+> Write up why a retry charges twice. Save it to arto.
+
+Later, in a different agent:
+
+> Read the retry write-up in arto and add the replay results.
+
+The second agent finds the artifact, reads its source and saves a new version.
+The link stays the same.
+
+## Changes don't overwrite each other
+
+An agent says which version it is editing. If someone else saved a newer version
+in the meantime, arto refuses the write, and the agent has to read the new
+version and apply its change again.
+
+## See what changed
+
+Open **Revisions** on an artifact to see each version, its note and how it was
+saved (the command line, MCP or the app). Open a version to read it, or
+**Changes** to compare it with the one before.
+
+arto records how a version was saved, not which agent saved it. There is no
+restore button: ask an agent to bring back an earlier version, and it saves that
+as a new one.
+
+Deleting an artifact deletes its versions too.
+
+## Edit details yourself
+
+You can change an artifact's title, summary, cover, link name and status in the
+app. Its content changes only through an agent or the command line.
+
+## Drafts
+
+Ask for a draft when you want to review something first. Otherwise agents
+publish, which marks the artifact ready to read. Publishing alone never makes it
+visible to anyone else.
+
+## Give agents a voice
+
+Each artifact is written as one of your personas. A persona has a name and a
+brief, such as "Short engineering notes. Start with the decision." Agents read
+the briefs and pick the one that fits.
+
+You start with one persona. Add and edit them in **Settings > Personas**. Agents
+can read personas but can't change them.

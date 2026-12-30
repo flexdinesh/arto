@@ -1,0 +1,66 @@
+---
+showAskAi: false
+title: Formats
+description: The eleven formats arto can open, what each reader does, and how to review a design.
+---
+
+# Formats
+
+Each format opens in a reader made for it. Your agent picks the format, or you
+can ask for one. Every artifact can be downloaded.
+
+| Format | Use it for | In the reader |
+| --- | --- | --- |
+| Page | Write-ups that mix prose with code, charts and diagrams | Contents, highlighted code, zoomable images |
+| Markdown | Runbooks, READMEs, technical notes | Switch between the rendered document and its source |
+| Slides | Decks, up to 100 slides | Read as one page, or present full screen |
+| Mermaid | One diagram | Zoom, pan and copy the source |
+| HTML | Interactive pages, simulators, dashboards | Runs in a sandbox, full page |
+| [Design preview](#review-a-design) | A planned UI and its options | Compare screens, options and device widths |
+| Text | Handovers and other plain text | Numbered lines, find in the whole file |
+| Log | A saved log | Filter by level and show the lines around a match |
+| JSON | Results and config | Fold, find, copy a path or a value |
+| CSV | Tables | Filter, sort, find and inspect cells |
+| Image | One picture with its own link | Zoom and pan |
+
+Text, logs, JSON, CSV and images keep the original file exactly, and Download
+returns the same bytes. They are for reading: arto doesn't edit a sheet or
+follow a live log.
+
+For size limits, see [MCP tools](/docs/mcp#limits).
+
+## Review a design
+
+Ask your agent to show you a UI before it builds one:
+
+> Design the empty and error states for checkout. Give me two options and save it
+> to arto as a design preview.
+
+Open it to:
+
+- switch between screens and options
+- see phone, tablet and desktop widths, in light and dark
+- compare options, widths or screens side by side
+
+When you've decided, choose **Copy reference** and paste the line back to your
+agent. It names exactly what you were looking at:
+
+```text
+“Checkout” v3, screen “Payment failed”, option B: Amount first, phone 390px, dark
+```
+
+The agent updates the same artifact, so the link still works and the earlier
+version stays in **Revisions**.
+
+## HTML and the network
+
+HTML artifacts and design previews run in a sandbox. They can't reach your
+library, your account or the rest of the page. They can load scripts, fonts and
+data over HTTPS, so a script from another site can see what's in that artifact.
+Ask for a self-contained page when the content is sensitive.
+
+## Images inside a page
+
+An agent can upload an image and place it in a page. That's separate from the
+Image format, which gives one picture its own link and versions. Images placed in
+pages are listed under **Media**.

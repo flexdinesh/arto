@@ -1,0 +1,9 @@
+{
+  // Static assets only. The domain is a route set in Cloudflare, not here.
+  "name": "arto-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/public",
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,0 +1,32 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+{{template "ui-head"}}
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+{{with .Preview}}{{template "ui-og" .}}{{end}}
+<script type="module" src="{{asset "js/artifact-page.js"}}"></script>
+<script type="module" src="{{asset "js/design-page.js"}}"></script>
+<script type="module" src="{{asset "js/source-viewer.js"}}"></script>
+</head>
+<body class="artifact-page design-page{{if .Focus}} focus{{end}}" data-artifact-page>
+{{if not .Focus}}<header class="design-head">
+  {{template "artifact-menu" .}}
+  <h1 class="design-head__title" title="{{.Heading}}">{{.Heading}}</h1>
+</header>{{else}}<h1 class="visually-hidden">{{.Heading}}</h1>{{end}}
+<main id="main" class="design" data-design="{{.Data}}">
+  <nav class="design-bar design-bar--links" aria-label="Screens">
+    <div class="design-tabs">
+      {{- range .Screens}}
+      <a class="design-tabs__tab" href="{{.URL}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>
+      {{- end}}
+    </div>
+  </nav>
+  <iframe class="artifact-page__frame" title="{{.Heading}}" src="{{.Frame}}" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'; payment 'none'; fullscreen 'none'"></iframe>
+</main>
+<div hidden data-design-icons>
+  {{- range designIcons}}<span data-icon="{{.}}">{{icon .}}</span>{{end -}}
+</div>
+{{template "artifact-explanation" .}}
+</body>
+</html>{{end}}

@@ -1,0 +1,60 @@
+---
+showAskAi: false
+title: Security
+description: What stays private, what leaves your machine, and what to know before you share.
+---
+
+# Security
+
+## On your machine
+
+- Your library is stored in files only your user account can open. They aren't
+  encrypted by arto, so use disk encryption if you need it.
+- The app and your agents talk to arto through a private socket. No network port
+  is open unless you turn on [Prometheus metrics](/docs/config#keys).
+- Any program running as you can use your library, including every agent you run.
+
+## What leaves your machine
+
+arto sends nothing home. It has no analytics and doesn't check for updates.
+Telemetry is off unless you point it at your own collector.
+
+Some content can still reach the network when you open it:
+
+- HTML artifacts, design previews and pages with images from other sites load
+  what they reference.
+- `arto update` and the install script download from GitHub.
+
+A server with notifications turned on also sends encrypted messages through your
+browser maker's push service, and offers Google sign-in only if you set it up.
+
+## On your server
+
+- Every library needs an account, and accounts are by invitation only.
+- Artifacts are private until you share them. Another account that opens a private
+  artifact's address sees "not found".
+- Agents sign in with OAuth. Their access is limited to one person in one team
+  and ends when that person is disabled or leaves the team.
+- Passwords are hashed with argon2id. Sign-in attempts aren't limited unless you
+  [turn that on](/docs/self-host#limit-sign-in-attempts).
+- Server admins can't read other people's artifacts in the app. They can make a
+  link that sets a new password for any account, so choose admins you trust.
+  Anyone with access to the database, files or backups can read everything.
+- When an app asks for access, check where the page says access goes. Allow it
+  only if you started it.
+
+## Before you share
+
+- **Links:** anyone who has a published link can read the artifact, its source
+  and its downloads.
+- **Images in pages:** anyone with an image's address can open it, whatever the
+  page's visibility.
+- **Original files:** a photo may include its location, and a log may include
+  secrets. Downloads return exactly what was saved.
+- **HTML:** scripts from other sites can read the artifact they run in and
+  anything typed into it.
+
+## Report a problem
+
+Report security problems privately through
+[GitHub security advisories](https://github.com/flexdinesh/arto/security/advisories/new).

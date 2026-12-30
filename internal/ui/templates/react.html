@@ -1,0 +1,26 @@
+{{/* Settings and admin have a stricter CSP than artifact pages. Load only
+     the app entry and shared PWA hooks. Never mount reader runtimes here. */}}
+{{define "ui-react-head"}}<head>
+{{if .Local}}{{template "ui-head-core"}}{{else}}{{template "ui-head"}}{{end}}
+<title>{{.Title}}</title>
+{{range .Entry.CSS}}<link rel="stylesheet" href="{{.}}">
+{{end -}}
+{{if not .Local}}<script type="module" src="{{asset "js/pwa.js"}}"></script>{{end}}
+<script type="module" src="{{asset "js/rail.js"}}"></script>
+<script type="module" src="{{.Entry.Module}}"></script>
+</head>{{end}}
+
+{{define "ui-react-root"}}
+<div id="root">
+  <noscript>Enable JavaScript to open this page in Arto.</noscript>
+  {{- /* The frame React mounts once: the pending rail, then the route's own
+       skeleton in the main region (frontend/src/components/layout.tsx). */}}
+  <div class="app-shell">
+    {{template "ui-rail" (props "site" .Site.Name "pending" true "pendingUser" (not .Local))}}
+    <div class="app-shell__main">
+      <div class="shell-page" role="status"><span class="visually-hidden">Loading Arto</span></div>
+    </div>
+  </div>
+</div>
+{{with .Site.Build}}{{template "ui-update" (props "site" $.Site.Name "build" .)}}{{end}}
+{{end}}

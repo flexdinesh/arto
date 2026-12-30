@@ -1,0 +1,24 @@
+{
+  "title": "p95 latency after the cache rollout",
+  "description": "Every region dropped below 120 ms by the fourth week, once the cache had warmed up.",
+  "data": {"values": [
+    {"week": "2026-09-07", "region": "eu-west", "p95_ms": 182},
+    {"week": "2026-09-07", "region": "us-east", "p95_ms": 205},
+    {"week": "2026-09-07", "region": "ap-south", "p95_ms": 241},
+    {"week": "2026-09-14", "region": "eu-west", "p95_ms": 176},
+    {"week": "2026-09-14", "region": "us-east", "p95_ms": 198},
+    {"week": "2026-09-14", "region": "ap-south", "p95_ms": null},
+    {"week": "2026-09-21", "region": "eu-west", "p95_ms": 118},
+    {"week": "2026-09-21", "region": "us-east", "p95_ms": 112},
+    {"week": "2026-09-21", "region": "ap-south", "p95_ms": 139},
+    {"week": "2026-09-28", "region": "eu-west", "p95_ms": 96},
+    {"week": "2026-09-28", "region": "us-east", "p95_ms": 104},
+    {"week": "2026-09-28", "region": "ap-south", "p95_ms": 117}
+  ]},
+  "mark": "line",
+  "encoding": {
+    "x": {"field": "week", "type": "temporal", "title": "Week"},
+    "y": {"field": "p95_ms", "type": "quantitative", "title": "p95 latency (ms)"},
+    "color": {"field": "region", "type": "nominal", "title": "Region"}
+  }
+}

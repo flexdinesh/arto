@@ -1,0 +1,336 @@
+/* The catalog's own frame. Dev only, not part of app.css; it follows the
+   same token rules (internal/ui/design_test.go lints this file too). Every
+   selector is a dv-* class so nothing here restyles a component. */
+
+.dv {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.dv-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-5);
+  min-height: var(--header-h);
+  padding: var(--spacing-2) var(--gutter);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dv-header .wordmark {
+  white-space: nowrap;
+}
+
+.dv-nav {
+  display: flex;
+  gap: var(--spacing-4);
+  margin-right: auto;
+  font-size: var(--text-ui);
+}
+
+.dv-nav a {
+  color: var(--color-text-2);
+  text-decoration-line: none;
+}
+
+.dv-nav a:hover,
+.dv-nav a[aria-current="page"] {
+  color: var(--color-accent);
+}
+
+.dv-body {
+  display: grid;
+  gap: var(--spacing-6);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--spacing-6) var(--gutter) var(--spacing-8);
+}
+
+@media (min-width: 64rem) {
+  .dv-body {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  }
+
+  .dv-toc {
+    position: sticky;
+    top: calc(var(--header-h) + var(--spacing-6));
+    align-self: start;
+    max-height: calc(100vh - var(--header-h) - var(--spacing-7));
+    overflow-y: auto;
+  }
+}
+
+.dv-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.dv-toc li {
+  margin: var(--spacing-1) 0;
+}
+
+.dv-toc ol ol {
+  padding-left: var(--spacing-4);
+}
+
+.dv-toc a {
+  color: var(--color-text-2);
+  text-decoration-line: none;
+}
+
+.dv-toc a:hover {
+  color: var(--color-accent);
+}
+
+.dv-main {
+  min-width: 0;
+}
+
+.dv-title {
+  margin: 0 0 var(--spacing-3);
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  letter-spacing: var(--text-2xl--letter-spacing);
+}
+
+.dv-lede {
+  max-width: 40rem;
+  margin: 0 0 var(--spacing-6);
+  color: var(--color-text-2);
+  font-size: var(--text-ui);
+  line-height: var(--leading-relaxed);
+}
+
+.dv-section {
+  margin-top: var(--spacing-7);
+  scroll-margin-top: calc(var(--header-h) + var(--spacing-4));
+}
+
+.dv-section__title {
+  margin: 0 0 var(--spacing-4);
+  padding-bottom: var(--spacing-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+}
+
+.dv-group {
+  margin-top: var(--spacing-5);
+  scroll-margin-top: calc(var(--header-h) + var(--spacing-4));
+}
+
+.dv-group__title {
+  margin: 0 0 var(--spacing-2);
+  color: var(--color-text-3);
+}
+
+.dv-group__about {
+  max-width: 40rem;
+  margin: 0 0 var(--spacing-3);
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+}
+
+.dv-example {
+  margin: 0 0 var(--spacing-5);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.dv-example__label {
+  display: block;
+  padding: var(--spacing-2) var(--spacing-4);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-3);
+}
+
+.dv-example__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-5) var(--spacing-4);
+}
+
+/* Block components (fields, lists, panels) take the stage's full width. */
+.dv-example__stage > :is(.field, .flash, .panel, .empty, .item-list, .code-block, .crumbs, .comment-line, .page-head, .site-header, .section-nav, p) {
+  flex-basis: 100%;
+}
+
+/* Shell examples sit in the flow: bars do not stick and the navigation shows
+   at every width. */
+.dv-example__stage > :is(.site-header, .page-head, .update) { position: static; }
+.dv-example__stage > .rail { position: static; display: flex; width: var(--rail-w); height: auto; opacity: 1; pointer-events: auto; }
+
+.dv-example__source {
+  margin: 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  overflow-x: auto;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-compact);
+}
+
+.dv-stat {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+}
+
+.dv-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  background: var(--color-border);
+}
+
+.dv-icon {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3);
+  background: var(--color-surface);
+}
+
+.dv-icon__name {
+  color: var(--color-text-2);
+  font-size: var(--text-xs);
+}
+
+/* token tables */
+.dv-tokens {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.dv-tokens th,
+.dv-tokens td {
+  padding: var(--spacing-2) var(--spacing-3);
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.dv-tokens th {
+  width: 30%;
+  font-weight: var(--font-weight-normal);
+}
+
+.dv-tokens__specimen {
+  width: 35%;
+}
+
+.dv-tokens__value {
+  color: var(--color-text-2);
+  overflow-wrap: anywhere;
+}
+
+.dv-note {
+  display: block;
+  color: var(--color-text-3);
+}
+
+.dv-light {
+  color-scheme: light;
+}
+
+.dv-dark {
+  color-scheme: dark;
+}
+
+.dv-swatch {
+  display: inline-block;
+  width: var(--spacing-8);
+  height: var(--spacing-6);
+  border: 1px solid var(--color-border-strong);
+  /* the checkerboard shows through translucent washes */
+  background:
+    linear-gradient(var(--dv-value), var(--dv-value)),
+    repeating-conic-gradient(var(--color-surface-3) 0 25%, var(--color-surface) 0 50%) 0 0 / var(--spacing-3) var(--spacing-3);
+}
+
+.dv-type {
+  font-size: var(--dv-size);
+  line-height: var(--dv-leading);
+  letter-spacing: var(--dv-tracking);
+}
+
+.dv-font {
+  font-family: var(--dv-font);
+  font-size: var(--text-md);
+}
+
+.dv-weight {
+  font-size: var(--text-md);
+  font-weight: var(--dv-weight);
+}
+
+.dv-tracking {
+  letter-spacing: var(--dv-tracking);
+}
+
+.dv-leading {
+  display: block;
+  font-size: var(--text-ui);
+  line-height: var(--dv-leading);
+  background: var(--color-accent-wash);
+}
+
+.dv-bar {
+  display: block;
+  width: var(--dv-value);
+  max-width: 100%;
+  height: var(--spacing-3);
+  background: var(--color-accent-solid);
+}
+
+.dv-shadow,
+.dv-radius {
+  display: block;
+  width: var(--spacing-8);
+  height: var(--spacing-7);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.dv-shadow {
+  box-shadow: var(--dv-value);
+}
+
+.dv-radius {
+  border-radius: var(--dv-value);
+}
+
+.dv-artifact {
+  display: block;
+  width: 100%;
+  height: calc(var(--component-min-h) * 4);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Controls row: one line of every control, to compare heights. */
+.dv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-2);
+}
+
+.dv-pick-panel {
+  position: static;
+}

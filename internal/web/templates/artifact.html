@@ -1,0 +1,20 @@
+{{define "layout"}}{{$link := print .Site.BaseURL .Path}}<!doctype html>
+<html lang="en">
+<head>
+{{template "ui-head"}}
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+{{with .Preview}}{{template "ui-og" .}}{{end}}
+<script type="module" src="{{asset "js/artifact-page.js"}}"></script>
+<script type="module" src="{{asset "js/source-viewer.js"}}"></script>
+</head>
+<body class="artifact-page" data-artifact-page>
+<a class="skip-link" href="#artifact-options">Skip to artifact options</a>
+<main id="main" class="artifact-page__main">
+  <h1 class="visually-hidden">{{.Heading}}</h1>
+  <iframe class="artifact-page__frame" data-artifact-frame title="{{.Heading}}" src="/_/artifacts/{{.Post.ID}}" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'; payment 'none'; fullscreen 'none'"></iframe>
+</main>
+{{template "artifact-menu" .}}
+{{template "artifact-explanation" .}}
+</body>
+</html>{{end}}

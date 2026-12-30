@@ -1,0 +1,27 @@
+# Local development database (not for production). One shared server for
+# every worktree; scripts/devdb.sh gives each worktree its own database and
+# (devdb.sh config) a server config that reads its URL from ARTO_DATABASE_URL.
+#   mise run db:up | db:down | db:reset | db:psql
+name: arto-dev
+
+services:
+  postgres:
+    platform: ${DOCKER_DEFAULT_PLATFORM:?run mise run db:up}
+    image: postgres:18-alpine # keep in step with storetest.PostgresImage (a test checks)
+    environment:
+      # Dev-only credentials; the server listens on loopback only.
+      POSTGRES_USER: arto
+      POSTGRES_PASSWORD: arto
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:${ARTO_DEV_PG_PORT:-55432}:5432"
+    volumes:
+      - arto-dev-pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arto -d postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  arto-dev-pg:

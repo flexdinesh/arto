@@ -1,0 +1,33 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+{{if .Local}}{{template "ui-head-core"}}{{else}}{{template "ui-head"}}{{end}}
+<title>{{.Title}}</title>
+{{- with .Description}}
+<meta name="description" content="{{.}}">
+{{- end}}
+{{- with .Preview}}
+{{template "ui-og" .}}
+{{- end}}
+<script type="module" src="{{asset "js/site.js"}}"></script>
+{{- template "head" .}}
+</head>
+<body data-component-runtime="{{asset "interactive.html"}}"{{if and .User.ID (not .Local)}} data-signed-in{{end}}{{if .Focus}} data-focus{{end}}>
+<a class="skip-link" href="#main">Skip to content</a>
+{{- if .Focus}}
+{{template "main" .}}
+{{- else}}
+{{template "ui-site-header" (props "site" .Site.Name "signIn" .SignIn)}}
+{{template "main" .}}
+{{if not .Local}}<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p><a class="site-footer__name" href="/">{{.Site.Name}}</a> {{with .Site.Description}}· {{.}}{{end}}</p>
+  </div>
+</footer>{{end}}
+{{- end}}
+</body>
+</html>
+{{end}}
+
+{{define "head"}}{{end}}
+{{define "main"}}{{end}}

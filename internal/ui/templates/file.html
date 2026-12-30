@@ -1,0 +1,154 @@
+{{/* The outer format is known even when an outdated file has no descriptor. */}}
+{{define "ui-stored-file"}}
+{{if eq .format "json"}}{{template "ui-json-file" .file}}
+{{else if eq .format "csv"}}{{template "ui-csv-file" .file}}
+{{else if eq .format "image"}}{{template "ui-image-file" .file}}
+{{else}}{{template "ui-txt-file" .file}}{{end}}
+{{end}}
+
+{{/* ui-txt-file is the shared original toolbar and paged text snapshot reading surface.
+  The caller provides verified metadata, bounded rows, and authorized URLs.
+  Like the JSON, CSV and image files it has no filename or Download: the
+  artifact page's bar and menu have them. */}}
+{{define "ui-txt-file"}}
+{{$log := eq .Descriptor.Format "log"}}
+<section class="text-file text-file--bare" id="file-{{.LineField}}" aria-label="{{if $log}}Log snapshot{{else}}Text file{{end}}" data-file-reader{{if $log}} data-log-reader data-levels="{{.LevelsURL}}" data-lines="{{.Descriptor.Lines}}"{{end}}
+  data-source="{{.OriginalURL}}" data-download="{{.OriginalURL}}" data-page="{{.PageURL}}"
+  data-worker="{{asset "js/file-worker.js"}}" data-size="{{.Descriptor.SizeBytes}}">
+  {{if $log}}<p class="text-file__notice" data-file-metadata>Review logs for sensitive information before sharing.</p>{{end}}
+  {{if .Message}}
+  <div class="text-file__notice" role="status">{{.Message}} {{with .ReloadURL}}<a href="{{.}}">{{if eq $.Status 409}}Reload artifact{{else if eq $.Status 400}}First page{{else}}Try again{{end}}</a>{{end}}</div>
+  {{else if not .Descriptor.Lines}}
+  <p class="text-file__notice" role="status">{{if .Descriptor.SizeBytes}}This file contains only a UTF-8 byte order mark.{{else}}This file is empty.{{end}}</p>
+  {{else}}
+  {{if .Action}}
+  <div class="file-head">
+    <div class="text-file__tools" data-file-controls>
+      <p class="file-tools__facts">{{plural .Descriptor.Lines "line" "lines"}} · {{fileBytes .Descriptor.SizeBytes}}</p>
+      <div class="file-tools">
+        {{if $log}}
+        <details class="pick" data-menu data-file-enhance data-js-only inert>
+          {{template "ui-file-tool" (props "label" "Levels" "icon" "filter")}}
+          <div class="pick__panel file-panel">
+            <form class="file-panel__group" data-log-filters data-menu-submit hidden>
+              <fieldset>
+                <legend class="visually-hidden">Log levels</legend>
+                {{range .Descriptor.LogCounts.Entries}}
+                <label class="text-file__toggle"><input type="checkbox" name="level" value="{{.ID}}" checked> {{.Label}} <span class="file-panel__count">{{thousands .Count}}</span></label>
+                {{end}}
+              </fieldset>
+              {{template "ui-btn" (props "label" "Apply levels" "type" "submit")}}
+            </form>
+          </div>
+        </details>
+        {{end}}
+        <details class="pick" data-menu data-file-enhance data-js-only inert>
+          {{template "ui-file-tool" (props "label" "Find" "icon" "search")}}
+          <div class="pick__panel file-panel file-panel--find">
+            <form class="file-panel__group" data-file-find>
+              <div class="file-panel__row">
+                <label class="text-file__query"><span class="visually-hidden">Find in file</span><input class="input" name="query" type="search" placeholder="Find in file" autocomplete="off" maxlength="512" required data-menu-focus></label>
+                {{template "ui-btn" (props "label" "Find" "type" "submit")}}
+              </div>
+              <div class="file-panel__row">
+                <label class="text-file__toggle"><input type="checkbox" name="case"> Match case</label>
+                {{template "ui-icon-btn" (props "label" "Previous match" "icon" "arrow-up" "attrs" (attrs "data-file-find-prev" true "disabled" true))}}
+                {{template "ui-icon-btn" (props "label" "Next match" "icon" "arrow-down" "attrs" (attrs "data-file-find-next" true "disabled" true))}}
+              </div>
+            </form>
+          </div>
+        </details>
+        <details class="pick" data-menu>
+          {{template "ui-file-tool" (props "label" "More file tools" "icon" "ellipsis" "more" true)}}
+          <div class="pick__panel file-panel menu">
+            <form class="file-panel__group" data-file-jump data-menu-submit method="get" action="{{.Action}}#file-{{.LineField}}">
+              {{range $name, $values := .Params}}{{range $values}}<input type="hidden" name="{{$name}}" value="{{.}}">{{end}}{{end}}
+              <div class="file-panel__row">
+                <label>Go to line <input class="input text-file__line-field" name="{{.LineField}}" type="number" inputmode="numeric" min="1" max="{{.Descriptor.Lines}}" required></label>
+                {{template "ui-btn" (props "label" "Go" "type" "submit")}}
+              </div>
+            </form>
+            {{if $log}}
+            <a class="menu__item" href="{{.StartURL}}" data-file-start data-menu-close>{{icon "arrow-up" "sm"}}Jump to start</a>
+            <a class="menu__item" href="{{.EndURL}}" data-file-end data-menu-close>{{icon "arrow-down" "sm"}}Jump to end</a>
+            {{end}}
+            <div data-file-enhance data-js-only inert>
+              <hr class="menu__rule">
+              <div class="file-panel__group"><label class="text-file__toggle"><input type="checkbox" data-file-wrap checked> Wrap lines</label></div>
+              {{if not $log}}
+              <button class="menu__item" type="button" data-file-copy-selection data-menu-close>{{icon "copy" "sm"}}Copy selection</button>
+              <button class="menu__item" type="button" data-file-copy-all data-menu-close>{{icon "copy" "sm"}}Copy all</button>
+              {{else}}
+              <hr class="menu__rule">
+              <form class="file-panel__group" data-log-copy data-menu-submit hidden>
+                <div class="file-panel__row">
+                  <label>Copy lines <input class="input text-file__line-field" name="first" type="number" inputmode="numeric" min="1" max="{{.Descriptor.Lines}}" required></label>
+                  <label>to <input class="input text-file__line-field" name="last" type="number" inputmode="numeric" min="1" max="{{.Descriptor.Lines}}"></label>
+                  {{template "ui-btn" (props "label" "Copy" "type" "submit")}}
+                </div>
+              </form>
+              <hr class="menu__rule">
+              <button class="menu__item" type="button" data-log-context data-menu-close hidden>{{icon "list" "sm"}}Show context</button>
+              <button class="menu__item" type="button" data-log-reset data-menu-close hidden>{{icon "rotate-cw" "sm"}}Reset view</button>
+              {{end}}
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="text-file__activity">
+      <span data-file-status role="status" aria-live="polite"></span>
+      <progress data-file-progress aria-label="File operation progress" hidden></progress>
+      {{template "ui-btn" (props "label" "Cancel" "variant" "quiet" "type" "button" "attrs" (attrs "data-file-cancel" true "hidden" true))}}
+      {{if $log}}
+      {{template "ui-btn" (props "label" "Expand context" "variant" "quiet" "type" "button" "attrs" (attrs "data-log-expand" true "hidden" true))}}
+      {{template "ui-btn" (props "label" "Return to results" "variant" "quiet" "type" "button" "attrs" (attrs "data-log-return" true "hidden" true))}}
+      {{end}}
+      <a data-file-reload hidden href="{{.ReloadURL}}">Reload artifact</a>
+      <a data-file-copy-download hidden href="{{.OriginalURL}}" download>Download original</a>
+    </div>
+  </div>
+  {{end}}
+  <p class="text-file__notice" data-file-prefix{{if not .StartsInsideLine}} hidden{{end}}>This page starts within a line.</p>
+  <div class="text-file__source" role="region" aria-label="File contents" tabindex="0">
+    <div class="text-file__rows" data-file-rows role="list">
+    {{range .Rows -}}
+    <div class="text-file__row" role="listitem" data-line="{{.Line}}" data-offset="{{.Offset}}"{{if .Continued}} data-continued{{end}}><span class="text-file__number" data-file-number>{{.Line}}</span>{{if $log}}<span class="text-file__level" data-file-level data-level="{{.Level}}">{{.LevelLabel}}</span>{{end}}<bdi class="text-file__text" data-file-text>{{.Text}}</bdi></div>
+    {{- end}}
+    </div>
+  </div>
+  {{if .Action}}
+  <template data-file-row><div class="text-file__row" role="listitem" data-line><span class="text-file__number" data-file-number></span>{{if $log}}<span class="text-file__level" data-file-level></span>{{end}}<bdi class="text-file__text" data-file-text></bdi></div></template>
+  <nav class="text-file__pager" aria-label="Source pages">
+    <span data-file-continuation{{if not .Continues}} hidden{{end}}>Line continues on the next page.</span>
+    <a class="btn btn--quiet" data-file-page-prev href="{{.PreviousURL}}"{{if not .PreviousURL}} hidden{{end}}>Previous page</a>
+    <a class="btn btn--quiet" data-file-page-next href="{{.NextURL}}"{{if not .NextURL}} hidden{{end}}>Next page</a>
+  </nav>
+  {{if $log}}
+  <nav class="text-file__pager text-file__filter-pager" aria-label="Filtered lines" data-file-controls>
+    {{template "ui-btn" (props "label" "Previous results" "variant" "quiet" "type" "button" "attrs" (attrs "data-log-filter-previous" true "hidden" true))}}
+    {{template "ui-btn" (props "label" "Next results" "variant" "quiet" "type" "button" "attrs" (attrs "data-log-filter-next" true "hidden" true))}}
+  </nav>
+  {{end}}
+  <script type="module" src="{{asset "js/file-reader.js"}}"></script>
+  {{end}}
+  {{end}}
+</section>
+{{end}}
+
+{{/* ui-source: source text with line numbers, wrapped, in one scrolling
+  surface. label (accessible name), id, lines (a list with Number and HTML,
+  escaped text with chroma's token spans). Numbers are generated content, so
+  copying a selection leaves them out. */}}
+{{define "ui-source" -}}
+<pre class="text-file__source source-text"{{with .id}} id="{{.}}"{{end}} tabindex="0" role="region" aria-label="{{.label}}"><code class="text-file__rows chroma">
+{{- range .lines}}<span class="text-file__row"><span class="text-file__number" data-n="{{.Number}}"></span><span class="text-file__text">{{.HTML}}{{"\n"}}</span></span>{{end -}}
+</code></pre>
+{{- end}}
+
+{{/* ui-file-tool: the toggle of a file tool's popover. label, icon, more (icon
+  only: the less-used actions). On narrow screens only the icon shows. */}}
+{{define "ui-file-tool" -}}
+{{if .more}}<summary class="icon-btn" aria-label="{{.label}}" title="{{.label}}">{{icon .icon}}</summary>
+{{- else}}<summary class="btn btn--quiet" title="{{.label}}">{{icon .icon "sm"}}<span class="file-tools__label">{{.label}}</span></summary>{{end}}
+{{- end}}

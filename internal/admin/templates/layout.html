@@ -1,0 +1,37 @@
+{{define "layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+{{template "ui-head"}}
+<title>{{.Title}} · {{.Site.Name}} admin</title>
+<meta name="description" content="{{.Site.Name}} admin">
+<script type="module" src="{{asset "js/forms.js"}}"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{{template "ui-auth-shell" (props "page" . "site" .Site.Name "theme" true)}}
+</body>
+</html>
+{{- end}}
+
+{{define "flash"}}
+    {{template "ui-flash" (props "tone" .Kind "body" (render "flash-text" .) "dismissible" true)}}
+{{- end}}
+
+{{/* flash-text is the notice for a flash code; every value is escaped here. */}}
+{{define "flash-text"}}
+        {{- $t := .Title}}
+        {{- if eq .Code "user-disabled"}}Disabled {{$t}}. They’ve been signed out everywhere and can’t sign in until enabled.
+        {{- else if eq .Code "user-enabled"}}Enabled {{$t}}. They can sign in again.
+        {{- else if eq .Code "user-promoted"}}{{$t}} is now an admin. They can open Admin from their account menu.
+        {{- else if eq .Code "user-demoted"}}{{$t}} is now a member. They no longer see Admin; their account and content are unchanged.
+        {{- else if eq .Code "invite-revoked"}}Invite revoked. Its link no longer works.
+        {{- else if eq .Code "setup-done"}}Your admin account and team are ready. Invite people here; your artifacts are under Artifacts.
+        {{- else if eq .Code "settings-saved"}}Settings saved. Every server picks them up within about 15 seconds.
+        {{- else if eq .Code "admin-invite-revoked"}}Admin invitation for {{$t}} cancelled. Its link no longer works.
+        {{- else if eq .Code "team-created"}}Created {{$t}}. Its first team admin already had an account, so they’re in.
+        {{- else if eq .Code "team-saved"}}Saved {{$t}}.
+        {{- end -}}
+{{end}}
+
+{{define "password-hint"}}At least 8 characters. A long phrase is easiest to remember.{{end}}

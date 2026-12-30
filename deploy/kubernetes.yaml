@@ -1,0 +1,170 @@
+# Example deployment for arto. Adjust images, hosts and resources. Every pod
+# migrates the schema on start, and a binary older than the schema refuses
+# to start: run every replica at the same version.
+#
+# SECURITY: libraries and settings require sign-in; link artifacts and image
+# URLs are readable by link. Admin pages (/admin) need an admin session. The first
+# account is created at the one-time /setup?token=... URL (valid 24h) a pod
+# logs on start while no account exists (kubectl logs deployment/arto; lost:
+# restart the deployment for a new one); it becomes the first admin. Web
+# accounts are invite-only: other people sign up only through an invitation
+# (/admin/invites; with [teams] enabled, from /admin/teams and each team's
+# settings), with Google or, unless turned off in Admin > Settings, a
+# password. /mcp requires an OAuth access token (Authorization: Bearer). Each
+# agent acts as its credential's user in the team chosen at consent. Set base_url
+# in the ConfigMap below to the https URL so session cookies are Secure.
+#
+# Settings live in config.toml (ConfigMap arto-config, passed with -config);
+# secrets stay in Secrets and reach the file through ${VAR} expansion.
+# The pods are stateless: data lives in Postgres, images and files in an S3
+# bucket. Create both Secrets yourself, e.g.
+#   kubectl create secret generic arto-db \
+#     --from-literal=url='postgres://arto:...@db.example.com:5432/arto?sslmode=verify-full'
+#   kubectl create secret generic arto-s3 \
+#     --from-literal=access-key-id=... --from-literal=secret-access-key=...
+# The bucket can stay private. Prefer sslmode=verify-full. Every start migrates the schema under an
+# advisory lock, so replicas may start together; the first migration needs a
+# role with CREATE on the database (it creates the trusted unaccent extension).
+# Replicas can scale: push deliveries are leased per job and, with
+# [rate_limit] on, attempts are counted in the database.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: arto-config
+  labels: { app.kubernetes.io/name: arto }
+data:
+  config.toml: |
+    mode = "deployed"
+    # External URL; used for MCP-returned URLs, token setup snippets, Secure cookie.
+    base_url = "https://arto.example.com"
+    log_level = "info"
+
+    [server]
+    addr = ":8080"
+    shutdown_drain = "5s" # keep serving after failing readiness so endpoints drain
+
+    [site]
+    name = "arto"
+
+    [storage.data]
+    backend = "postgres"
+    url = "${ARTO_DATABASE_URL}"
+
+    # Any S3-compatible service. Replicas cannot share the default, a folder
+    # on the pod's own (read-only) disk.
+    [storage.files]
+    backend = "s3"
+    endpoint = "https://s3.us-east-1.amazonaws.com"
+    region = "us-east-1"
+    bucket = "arto"
+    access_key_id = "${ARTO_S3_ACCESS_KEY_ID}"
+    secret_access_key = "${ARTO_S3_SECRET_ACCESS_KEY}"
+
+    # Off by default. Limits sign-in attempts and app registrations. List the
+    # ingress addresses so clients are told apart by X-Forwarded-For.
+    # [rate_limit]
+    # enabled = true
+    # trusted_proxies = ["10.0.0.0/8"]
+
+    # Password signup is set in Admin > Settings, not here. Google sign-in
+    # (redirect https://arto.example.com/auth/google/callback): add the two
+    # variables from a Secret to the Deployment, then uncomment. Without
+    # Google and with password signup off, invited people cannot sign up.
+    # [auth.google]
+    # client_id = "${ARTO_GOOGLE_CLIENT_ID}"
+    # client_secret = "${ARTO_GOOGLE_CLIENT_SECRET}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arto
+  labels: { app.kubernetes.io/name: arto }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels: { app.kubernetes.io/name: arto }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: arto }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: arto
+          image: registry.example.com/arto:latest # build and push your own; pin a tag or digest
+          imagePullPolicy: IfNotPresent
+          args: ["-config", "/etc/arto/config.toml"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Expanded into config.toml's [storage.data] url.
+            - name: ARTO_DATABASE_URL
+              valueFrom:
+                secretKeyRef: { name: arto-db, key: url }
+            # Expanded into config.toml's [storage.files] keys.
+            - name: ARTO_S3_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef: { name: arto-s3, key: access-key-id }
+            - name: ARTO_S3_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: { name: arto-s3, key: secret-access-key }
+          volumeMounts:
+            - name: config
+              mountPath: /etc/arto
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          startupProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 2
+            failureThreshold: 60 # migrations + re-render of stale posts on boot
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: config
+          configMap:
+            name: arto-config
+        - name: tmp # root FS is read-only
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: arto
+  labels: { app.kubernetes.io/name: arto }
+spec:
+  type: ClusterIP
+  selector: { app.kubernetes.io/name: arto }
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

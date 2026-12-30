@@ -1,0 +1,432 @@
+{{/*
+  arto components. Each takes one props map: {{template "ui-btn" (props "label" "Save")}}.
+  Variants are checked with oneOf, so an unknown variant fails the render.
+  Class names stay literal ({{if}} chains) so Tailwind and the class check see them.
+  Shared keys: class (extra literal classes on the root), attrs (extra root
+  attributes from the attrs func: data-*, aria-*, hidden, form, ...).
+*/}}
+
+{{/* ui-btn: a button, or a link when href is set.
+  label, variant ""|primary|quiet|danger-quiet|danger, size ""|sm,
+  href, disabled (a link without href, aria-disabled), type (submit), name, value,
+  icon (registry name), iconSize ""|sm, iconAfter (bool), liveLabel (wrap the
+  label in data-copy-label), labelClass (class on the label), srSuffix (visually hidden text after the label),
+  class, attrs. */}}
+{{define "ui-btn" -}}
+{{- $v := oneOf .variant "" "primary" "quiet" "danger-quiet" "danger" -}}
+{{- $s := oneOf .size "" "sm" -}}
+{{- if or .href .disabled -}}
+<a class="btn{{if eq $v "primary"}} btn--primary{{else if eq $v "quiet"}} btn--quiet{{else if eq $v "danger-quiet"}} btn--danger-quiet{{else if eq $v "danger"}} btn--danger{{end}}{{if eq $s "sm"}} btn--sm{{end}}{{with .class}} {{.}}{{end}}"{{if .href}} href="{{.href}}"{{else}} aria-disabled="true" role="link"{{end}}{{with .attrs}} {{.}}{{end}}>{{template "ui-btn-body" .}}</a>
+{{- else -}}
+<button class="btn{{if eq $v "primary"}} btn--primary{{else if eq $v "quiet"}} btn--quiet{{else if eq $v "danger-quiet"}} btn--danger-quiet{{else if eq $v "danger"}} btn--danger{{end}}{{if eq $s "sm"}} btn--sm{{end}}{{with .class}} {{.}}{{end}}" type="{{or .type "submit"}}"{{with .name}} name="{{.}}"{{end}}{{with .value}} value="{{.}}"{{end}}{{with .attrs}} {{.}}{{end}}>{{template "ui-btn-body" .}}</button>
+{{- end -}}
+{{- end}}
+
+{{define "ui-btn-body" -}}
+{{- if and .icon (not .iconAfter)}}{{icon .icon (or .iconSize "")}}{{if .label}} {{end}}{{end -}}
+{{- if or .liveLabel .labelClass}}<span{{if .liveLabel}} data-copy-label{{end}}{{with .labelClass}} class="{{.}}"{{end}}>{{.label}}</span>{{else}}{{.label}}{{end -}}
+{{- with .srSuffix}}<span class="visually-hidden"> {{.}}</span>{{end -}}
+{{- if and .icon .iconAfter}}{{if .label}} {{end}}{{icon .icon (or .iconSize "")}}{{end -}}
+{{- end}}
+
+{{/* ui-icon-btn: a square icon-only control. icon, label (its accessible
+  name), href, type (button), class, attrs. */}}
+{{define "ui-icon-btn" -}}
+{{- if .href -}}
+<a class="icon-btn{{with .class}} {{.}}{{end}}" href="{{.href}}" aria-label="{{.label}}"{{with .attrs}} {{.}}{{end}}>{{icon .icon}}</a>
+{{- else -}}
+<button class="icon-btn{{with .class}} {{.}}{{end}}" type="{{or .type "button"}}" aria-label="{{.label}}"{{with .attrs}} {{.}}{{end}}>{{icon .icon}}</button>
+{{- end -}}
+{{- end}}
+
+{{/* ui-picker: a menu button on a native <details data-menu> (js/menu.js
+  closes it on Escape or an outside click). The toggle is a control-height
+  button: label, srLabel (visually hidden text before it, e.g. "Status: "),
+  note (quiet text after it), tone ok | info | need | bad | idle (a state marker leads) or icon
+  (a registry icon leads), and a chevron; with iconOnly it is an icon
+  button and label is its accessible name, openIcon replaces the icon while
+  it is open and badge is a count on its corner. align "" | end (the menu opens
+  from the right edge, for controls near the end of a bar), body (HTML slot:
+  menu items), menu (the panel is an action menu
+  of menu__item rows), quiet (use the quiet button style), group (native
+  mutually exclusive disclosures), active (a filter is set), labelClass,
+  class. */}}
+{{define "ui-picker" -}}
+{{- $a := oneOf .align "" "end" -}}
+{{- $t := oneOf .tone "" "ok" "info" "need" "bad" "idle" -}}
+<details class="pick{{if eq $a "end"}} pick--end{{end}}{{with .class}} {{.}}{{end}}"{{with .group}} name="{{.}}"{{end}} data-menu{{with .key}}="{{.}}"{{end}}>
+{{- if .iconOnly}}<summary class="icon-btn{{if .active}} icon-btn--active{{end}}" aria-label="{{.label}}">{{if .openIcon}}{{icon .icon "" "pick__when-closed"}}{{icon .openIcon "" "pick__when-open"}}{{else}}{{icon .icon}}{{end}}{{with .badge}}<span class="badge" aria-hidden="true">{{.}}</span>{{end}}</summary>
+{{- else}}<summary class="btn pick__toggle{{if .quiet}} btn--quiet{{end}}{{if .active}} pick__toggle--active{{end}}">{{with .srLabel}}<span class="visually-hidden">{{.}}</span>{{end}}
+{{- if eq $t "ok"}}<span class="pick__marker pick__marker--ok" aria-hidden="true"></span>{{else if eq $t "info"}}<span class="pick__marker pick__marker--info" aria-hidden="true"></span>{{else if eq $t "need"}}<span class="pick__marker pick__marker--need" aria-hidden="true"></span>{{else if eq $t "bad"}}<span class="pick__marker pick__marker--bad" aria-hidden="true"></span>{{else if eq $t "idle"}}<span class="pick__marker pick__marker--idle" aria-hidden="true"></span>{{else if .icon}}{{icon .icon "sm"}}{{end -}}
+{{if .labelClass}}<span class="{{.labelClass}}">{{.label}}</span>{{else}}{{.label}}{{end}}{{with .note}}<span class="pick__count">{{.}}</span>{{end}}{{icon "chevron-down" "sm" "pick__chevron"}}</summary>{{end}}
+<div class="pick__panel{{if .menu}} menu{{end}}">{{.body}}</div>
+</details>
+{{- end}}
+
+{{/* ui-comment: supporting text with an optional machine value. */}}
+{{define "ui-comment" -}}
+<p class="comment-line{{with .class}} {{.}}{{end}}">{{.text}}{{with .code}} <span class="comment-line__code">{{.}}</span>{{end}}</p>
+{{- end}}
+
+{{/* ui-nav-toggle: the menu button at the start of every bar in the app shell.
+  Below 64rem it opens the navigation (ui-rail) in place of the page, a native
+  popover that needs no JavaScript; from 64rem the app hides and shows
+  the sidebar and remembers it per browser. */}}
+{{define "ui-nav-toggle" -}}
+<button class="icon-btn nav-toggle nav-toggle--page" type="button" popovertarget="nav" aria-label="Navigation">{{icon "menu"}}</button>
+<button class="icon-btn nav-toggle nav-toggle--rail" type="button" aria-label="Navigation" aria-controls="nav" aria-expanded="true" data-rail-toggle data-js-only>{{icon "menu"}}</button>
+{{- end}}
+
+{{/* ui-skeleton: one placeholder block for content that is still loading.
+  shape line (default) | mark | glyph | control | value; width, for a line,
+  xs | s | m | l | xl (default the full width). Decorative: the region around
+  it says what is loading. */}}
+{{define "ui-skeleton" -}}
+{{- $s := oneOf (or .shape "line") "line" "mark" "glyph" "control" "value" -}}
+{{- $w := oneOf (or .width "full") "full" "xs" "s" "m" "l" "xl" -}}
+<span class="skeleton{{if eq $s "mark"}} skeleton--mark{{else if eq $s "glyph"}} skeleton--glyph{{else if eq $s "control"}} skeleton--control{{else if eq $s "value"}} skeleton--value{{end}}{{if eq $w "xs"}} skeleton--xs{{else if eq $w "s"}} skeleton--s{{else if eq $w "m"}} skeleton--m{{else if eq $w "l"}} skeleton--l{{else if eq $w "xl"}} skeleton--xl{{end}}" aria-hidden="true"></span>
+{{- end}}
+
+{{/* ui-library-skeleton: the library list while its rows load. */}}
+{{define "ui-library-skeleton" -}}
+<ul class="lib-list" aria-hidden="true">
+  {{- range list "m" "s" "l" "m" "xl" "s" "m" "l" "m" "s" "l" "m"}}
+  <li class="lib-row lib-row--pending"><span class="lib-tile skeleton-box"></span><div class="cell-title">{{template "ui-skeleton" (props "width" .)}}<div class="lib-facts">{{template "ui-skeleton" (props "shape" "value")}}</div></div></li>
+  {{- end}}
+</ul>
+{{- end}}
+
+{{/* ui-page-skeleton: the library's whole main region while it loads, for the
+  launch page. local (the local app), teams. Its title is a paragraph with a
+  heading's role until the real page brings the h1. */}}
+{{define "ui-page-skeleton" -}}
+<div class="shell-page lib">
+  <header class="page-head lib__heading">{{template "ui-nav-toggle"}}<div class="page-head__text"><p class="page-head__title" role="heading" aria-level="1">Artifacts</p></div><div class="page-head__actions">{{template "ui-icon-btn" (props "icon" "search" "label" "Search artifacts" "class" "bar-search" "attrs" (attrs "popovertarget" "search"))}}{{template "ui-library-tools-skeleton" .}}</div></header>
+  {{template "ui-library-skeleton"}}
+</div>
+{{- end}}
+
+{{/* ui-library-tools-skeleton: the library's controls' places, wide and
+  narrow. */}}
+{{define "ui-library-tools-skeleton"}}
+{{- if .teams}}<div class="lib__team">{{template "ui-skeleton" (props "shape" "control")}}</div>{{end}}
+<div class="lib__filters">{{range list 1 2 3 4}}{{template "ui-skeleton" (props "shape" "control")}}{{end}}</div>
+<span class="lib__sheet icon-btn" aria-hidden="true">{{icon "filter"}}</span>
+{{- end}}
+
+{{/* ui-status shows the state in text with an optional marker or icon.
+  label, tone ok (published, active, used) | info (pending, in flight) |
+  need (wants the owner) | bad (failed, disabled, revoked) | idle (draft,
+  private, archived, expired) | plain (a kind: role, format, visibility;
+  no marker), icon (registry name drawn instead of the marker). Team menus
+  and admin tables can group compact labels with status-group--sm. */}}
+{{define "ui-status" -}}
+{{- $t := oneOf .tone "ok" "info" "need" "bad" "idle" "plain" -}}
+<span class="status{{if eq $t "ok"}} status--ok{{else if eq $t "info"}} status--info{{else if eq $t "need"}} status--need{{else if eq $t "bad"}} status--bad{{else if eq $t "idle"}} status--idle{{else}} status--plain{{end}}{{if .icon}} status--icon{{end}}{{with .class}} {{.}}{{end}}">{{with .icon}}{{icon . "sm"}}{{end}}{{.label}}</span>
+{{- end}}
+
+{{/* ui-format: format page | markdown | txt | log | json | csv | html | design | slides
+  | mermaid | image, variant glyph (default: the format's glyph alone) | file
+  (the large duotone mark for rows, tiles and the picker) | chip (glyph
+  and word) | badge (opaque square for use over pictures), class. label
+  names the mark for screen readers, omitted when decorative. A chip shows
+  the label and defaults it to the format. */}}
+{{define "ui-format" -}}
+{{- $f := oneOf .format "page" "markdown" "txt" "log" "json" "csv" "html" "design" "slides" "mermaid" "image" -}}
+{{- $v := oneOf .variant "" "glyph" "chip" "badge" "file" -}}
+{{- $file := eq $v "file" -}}
+<span class="format{{if eq $f "markdown"}} format--markdown{{else if eq $f "txt"}} format--txt{{else if eq $f "log"}} format--log{{else if eq $f "json"}} format--json{{else if eq $f "csv"}} format--csv{{else if eq $f "html"}} format--html{{else if eq $f "design"}} format--design{{else if eq $f "slides"}} format--slides{{else if eq $f "mermaid"}} format--mermaid{{else if eq $f "image"}} format--image{{else}} format--page{{end}}{{if $file}} format--file{{else if eq $v "chip"}} format--chip{{else if eq $v "badge"}} format--badge{{end}}{{with .class}} {{.}}{{end}}"{{if and (ne $v "chip") (not .label)}} aria-hidden="true"{{end}}>
+<svg class="format__mark" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  {{- if eq $f "markdown"}}
+    <rect x="1.5" y="4.5" width="21" height="15" rx="3.2" fill="currentColor" fill-opacity=".13"/>
+    <path d="M5 15.2V9l3.2 4.1L11.5 9v6.2M17 9v6.2m-2.1-2.4 2.1 2.6 2.1-2.6" stroke-width="1.75"/>
+  {{- else if eq $f "txt"}}
+    <path d="M2.5 8V5.5H15V8M8.75 5.5v13m-3 0h6" stroke-width="2.1"/>
+    <path d="M14 11h7m-3.5 0v7.5" stroke-width="2.1" opacity=".7"/>
+  {{- else if eq $f "log"}}
+    <path d="M4 4v16" stroke-width="2.2" opacity=".4"/>
+    <path d="M9 5h11M9 9.5h8M9 14h11m-11 4.5h7"/>
+  {{- else if eq $f "json"}}
+    <path d="M9 3q-4 0-4 4v2a3 3 0 0 1-3 3 3 3 0 0 1 3 3v2q0 4 4 4M15 3q4 0 4 4v2a3 3 0 0 0 3 3 3 3 0 0 0-3 3v2q0 4-4 4" stroke-width="2.2"/>
+    <path d="M12 10h.1M12 15h.1" stroke-width="2.5" opacity=".6"/>
+  {{- else if eq $f "csv"}}
+    <rect fill="currentColor" fill-opacity=".17" x="2.5" y="3.5" width="19" height="17" rx="3"/>
+    <path d="M3 9h18M3 14.7h18M8.8 9v11m6.4-11v11"/>
+  {{- else if eq $f "html"}}
+    <rect x="1.8" y="3.3" width="20.4" height="17.4" rx="3.3" fill="currentColor" fill-opacity=".12"/>
+    <path d="M2 8h20M5.6 5.7h.2m2.4 0h.2M10 11.6l-3.1 2.7L10 17m4-5.4 3.1 2.7L14 17" stroke-width="1.7"/>
+  {{- else if eq $f "design"}}
+    <path d="M12.2 18.5H4.6a2.4 2.4 0 0 1-2.4-2.4V6a2.4 2.4 0 0 1 2.4-2.4h13.2A2.4 2.4 0 0 1 20.2 6v1.2"/>
+    <rect x="14.2" y="9.6" width="7.8" height="11.8" rx="2" fill="currentColor" fill-opacity=".2"/>
+    <path d="M2.4 8h9.4M17.6 18.4h1"/>
+  {{- else if eq $f "slides"}}
+    <rect fill="currentColor" fill-opacity=".17" x="2.5" y="4.2" width="19" height="12.5" rx="2"/>
+    <path d="M12 17v4M8 21h8m-9-8v-2m4 2V8m4 5v-3.4"/>
+  {{- else if eq $f "mermaid"}}
+    <rect fill="currentColor" fill-opacity=".2" x="8.2" y="2.6" width="7.6" height="5.2" rx="1.4"/>
+    <rect fill="currentColor" fill-opacity=".2" x="1.8" y="15.6" width="6.4" height="5.6" rx="1.6"/>
+    <rect fill="currentColor" fill-opacity=".2" x="15.8" y="15.6" width="6.4" height="5.6" rx="1.6"/>
+    <path d="M12 8v4m-7 3.3v-1.6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1.6"/>
+  {{- else if eq $f "image"}}
+    <rect fill="currentColor" fill-opacity=".17" x="2.5" y="3.5" width="19" height="17" rx="3"/>
+    <path d="m3 16.5 4.6-5a1.8 1.8 0 0 1 2.6 0l5.2 5.7 2.4-2.4c1.3-1.2 2.3.3 3.5 1.5"/>
+    <circle cx="15.5" cy="8.6" r="1.6"/>
+  {{- else}}
+    <path fill="currentColor" opacity=".25" stroke="none" d="M2 4Q7 3 12 6v14q-5-3-10-2Z"/>
+    <path d="M12 6.2C9.6 4.4 6.3 3.6 2.5 4.4v14c3.8-.8 7.1 0 9.5 1.8 2.4-1.8 5.7-2.6 9.5-1.8v-14c-3.8-.8-7.1 0-9.5 1.8ZM12 6.2v14"/>
+    <path d="M5.8 9l2.8.5M5.8 12.6l2.8.5m6.8-3.6 2.8-.5m-2.8 4.1 2.8-.5" stroke-width="1.35"/>
+  {{- end}}
+</svg>
+{{- if eq $v "chip"}}{{or .label $f}}{{else}}{{with .label}}<span class="visually-hidden">{{.}}</span>{{end}}{{end -}}
+</span>
+{{- end}}
+
+{{/* ui-flash: an alert: a tinted callout with a square marker. tone ok |
+  error | info | need (something the owner must do now), text or body (HTML
+  slot from render), dismissible (adds the dismiss button js hooks up). */}}
+{{define "ui-flash" -}}
+{{- $t := oneOf .tone "ok" "error" "info" "need" -}}
+<div class="flash{{if eq $t "error"}} flash--error{{else if eq $t "info"}} flash--info{{else if eq $t "need"}} flash--need{{end}}{{with .class}} {{.}}{{end}}" role="{{if eq $t "error"}}alert{{else}}status{{end}}">
+<p class="flash__text">{{with .body}}{{.}}{{else}}{{.text}}{{end}}</p>
+{{- if .dismissible}}{{template "ui-icon-btn" (props "icon" "x" "label" "Dismiss" "attrs" (attrs "data-flash-dismiss" true "hidden" true))}}{{end -}}
+</div>
+{{- end}}
+
+{{/* ui-field: label, control, hint and error, wired with aria-describedby
+  and aria-invalid. id (required), label, note (quiet text after the label),
+  hint, error, describedby (more ids, e.g. a shared hint), class (wrapper).
+  control input (default) | select. Control keys: type (text), name, value,
+  placeholder, autocomplete, required, maxlength, minlength, readonly, mono,
+  icon (input: a leading registry icon inside the field, e.g. search),
+  options + selected (select), attrs. */}}
+{{define "ui-field" -}}
+{{- $c := oneOf .control "" "input" "select" -}}
+<div class="field{{with .class}} {{.}}{{end}}">
+<label class="field__label" id="{{.id}}-label" for="{{.id}}">{{.label}}{{with .note}} <span class="muted">{{.}}</span>{{end}}</label>
+{{- if eq $c "select"}}
+{{template "ui-combobox" .}}
+{{- else if .icon}}
+<span class="field__box">{{icon .icon "sm"}}{{template "ui-input-body" .}}</span>
+{{- else}}
+{{template "ui-input-body" .}}
+{{- end}}
+{{- with .hint}}
+<p class="field__hint" id="{{$.id}}-hint">{{.}}</p>
+{{- end}}
+{{- with .error}}
+<p class="field__error" id="{{$.id}}-error">{{.}}</p>
+{{- end}}
+</div>
+{{- end}}
+
+{{/* ui-combobox: one choice from options (Value, Label, Hint, Icon), inside
+  ui-field (control select) or beside a label whose id is "{id}-label". The
+  native select holds the value and works alone without JavaScript;
+  js/combobox.js hides it and shows the menu in its place, with a filter
+  field from eight options. id, name, options, selected, required, filter
+  (the filter's placeholder), attrs (on the select) and ui-field's aria keys. */}}
+{{define "ui-combobox" -}}
+{{- $sel := or .selected "" -}}
+<div class="combo" data-combobox>
+<select class="select" id="{{.id}}"{{with .name}} name="{{.}}"{{end}}{{if .required}} required{{end}}{{template "ui-field-aria" .}}{{with .attrs}} {{.}}{{end}}>
+{{- range .options}}<option value="{{.Value}}"{{if eq .Value $sel}} selected{{end}}>{{.Label}}{{with .Hint}} ({{.}}){{end}}</option>{{end -}}
+</select>
+<details class="pick" data-menu hidden>
+<summary class="input combo__toggle" role="button" aria-haspopup="listbox" aria-labelledby="{{.id}}-label {{.id}}-value"><span class="combo__value" id="{{.id}}-value" data-combobox-value></span>{{icon "chevron-down" "sm" "pick__chevron"}}</summary>
+<div class="pick__panel">
+{{- if ge (len .options) 8}}{{template "ui-menu-filter" (props "label" (or .filter "Find"))}}{{end}}
+<div class="pick__list" role="listbox" aria-labelledby="{{.id}}-label">
+{{- range .options}}
+<button class="pick__option" type="button" role="option" aria-selected="{{if eq .Value $sel}}true{{else}}false{{end}}" data-value="{{.Value}}">{{with .Icon}}{{icon . "sm"}}{{end}}<span class="pick__label">{{.Label}}</span>{{with .Hint}}<span class="pick__hint">{{.}}</span>{{end}}{{icon "check" "sm" "pick__check"}}</button>
+{{- end}}
+</div>
+</div>
+</details>
+</div>
+{{- end}}
+
+{{/* ui-menu-filter: narrows a menu's options by their text. It ships hidden;
+  js/menu.js reveals it. label. */}}
+{{define "ui-menu-filter" -}}
+<div class="pick__filter" data-menu-filter hidden>{{icon "search" "sm"}}<input type="search" placeholder="{{.label}}" aria-label="{{.label}}" autocomplete="off"></div>
+{{- end}}
+
+{{define "ui-input-body" -}}
+<input class="input{{if .mono}} mono{{end}}" id="{{.id}}"{{with .name}} name="{{.}}"{{end}} type="{{or .type "text"}}"{{with .value}} value="{{.}}"{{end}}{{with .placeholder}} placeholder="{{.}}"{{end}}{{with .autocomplete}} autocomplete="{{.}}"{{end}}{{if .required}} required{{end}}{{with .maxlength}} maxlength="{{.}}"{{end}}{{with .minlength}} minlength="{{.}}"{{end}}{{if .readonly}} readonly{{end}}{{template "ui-field-aria" .}}{{with .attrs}} {{.}}{{end}}>
+{{- end}}
+
+{{define "ui-field-aria" -}}
+{{- $refs := words .describedby (and .hint (print .id "-hint")) (and .error (print .id "-error")) -}}
+{{- with $refs}} aria-describedby="{{.}}"{{end}}{{if .error}} aria-invalid="true"{{end -}}
+{{- end}}
+
+{{/* ui-panel: a ruled surface. With label it is headed by a bench-gray bar:
+  label (mono caps), format (optional glyph before the label), meta (a quiet count beside it), actions (HTML slot on
+  the right of the bar), id (the bar label's id, for aria-labelledby).
+  body (HTML slot), flush (no body padding: rows, tables, lists), foot (HTML
+  slot for a bar under the body), tag (section | div, default div), class. */}}
+{{define "ui-panel" -}}
+{{- $tag := oneOf .tag "" "div" "section" -}}
+{{- if eq $tag "section"}}<section{{else}}<div{{end}} class="panel{{if and (not .label) (not .flush)}} panel--pad{{end}}{{with .class}} {{.}}{{end}}"{{if and .label .id}} aria-labelledby="{{.id}}"{{end}}>
+{{- with .label}}<div class="panel__head">{{with $.format}}{{template "ui-format" (props "format" .)}}{{end}}<h2 class="panel__label"{{with $.id}} id="{{.}}"{{end}}>{{.}}</h2>{{with $.meta}}<span class="panel__meta">{{.}}</span>{{end}}{{with $.actions}}<div class="panel__actions">{{.}}</div>{{end}}</div>{{end -}}
+{{- if and .label (not .flush)}}<div class="panel__body">{{.body}}</div>{{else}}{{.body}}{{end -}}
+{{- with .foot}}<div class="panel__foot">{{.}}</div>{{end -}}
+{{- if eq $tag "section"}}</section>{{else}}</div>{{end -}}
+{{- end}}
+
+{{/* ui-markdown-file: a rendered Markdown file. preview (sanitized HTML).
+  Phones disclose its front matter properties. */}}
+{{define "ui-markdown-file" -}}
+{{- $preview := markdownPreview .preview}}
+<div class="md-file__body prose prose--md" data-zoomable>
+  {{- with $preview.Properties}}
+  <div class="md-file__properties-wide">{{.}}</div>
+  <details class="md-file__properties">
+    <summary>Document properties{{icon "chevron-down" "sm"}}</summary>
+    {{.}}
+  </details>
+  {{- end}}
+  {{$preview.Body}}
+</div>
+{{- end}}
+
+{{/* ui-diagram: a standalone diagram with zoom controls (js/diagrams.js shows
+  them). heading (accessible name), svg (sanitized HTML). */}}
+{{define "ui-diagram" -}}
+<div class="md-diagram">
+  <div class="diagram-tools" role="group" aria-label="Diagram zoom" hidden>
+    {{template "ui-icon-btn" (props "label" "Zoom out" "icon" "minus" "attrs" (attrs "data-zoom-out" true "title" "Zoom out"))}}
+    <output aria-label="Zoom level"></output>
+    {{template "ui-icon-btn" (props "label" "Zoom in" "icon" "plus" "attrs" (attrs "data-zoom-in" true "title" "Zoom in"))}}
+    {{template "ui-btn" (props "label" "Fit" "type" "button" "variant" "quiet" "attrs" (attrs "data-fit" true "title" "Fit diagram"))}}
+  </div>
+  <div class="diagram-view" role="region" aria-label="{{.heading}} diagram" tabindex="0">{{.svg}}</div>
+</div>
+{{- end}}
+
+{{/* ui-empty: an empty or error state. title, text, level 2 (default) | 1,
+  tone "" | error (a page-level error) | compact (inside a table or panel),
+  comment + code (context below the title), body (HTML slot after the text),
+  actions (a list of ui-btn props), class (e.g. "panel"). */}}
+{{define "ui-empty" -}}
+{{- $t := oneOf .tone "" "error" "compact" -}}
+{{- $l := oneOf .level "" "1" "2" -}}
+<div class="empty{{if eq $t "error"}} empty--error{{else if eq $t "compact"}} empty--compact{{end}}{{with .class}} {{.}}{{end}}">
+{{- if eq $l "1"}}<h1 class="empty__title">{{.title}}</h1>{{else}}<h2 class="empty__title">{{.title}}</h2>{{end -}}
+{{- with .comment}}{{template "ui-comment" (props "text" . "code" $.code)}}{{end -}}
+{{- with .text}}<p class="empty__text">{{.}}</p>{{end -}}
+{{- with .body}}{{.}}{{end -}}
+{{- with .actions}}<p class="empty__actions">{{range .}}{{template "ui-btn" .}}{{end}}</p>{{end -}}
+</div>
+{{- end}}
+
+{{/* ui-theme-switch: system, light, dark. Hidden until js/theme.js shows it. */}}
+{{define "ui-theme-switch" -}}
+<div class="theme-switch" role="group" aria-label="Color theme" data-theme-switch hidden>
+<button class="theme-switch__btn" type="button" data-theme-set="system" aria-pressed="false" title="Match system">{{icon "monitor"}}<span class="visually-hidden">System</span></button>
+<button class="theme-switch__btn" type="button" data-theme-set="light" aria-pressed="false" title="Light">{{icon "sun"}}<span class="visually-hidden">Light</span></button>
+<button class="theme-switch__btn" type="button" data-theme-set="dark" aria-pressed="false" title="Dark">{{icon "moon"}}<span class="visually-hidden">Dark</span></button>
+</div>
+{{- end}}
+
+{{/* ui-site-header: the sticky 48px bar of the Go pages outside the app:
+  wordmark and theme switch. site (site name), signIn (the login link for a
+  signed-out reader: a Sign in button, as tall as the theme switch). */}}
+{{define "ui-site-header" -}}
+<header class="site-header" id="top">
+  <div class="site-header__inner">
+    <a class="wordmark" href="/" aria-label="{{.site}}, home">{{template "ui-mark"}}<span class="wordmark__name" aria-hidden="true">{{.site}}</span></a>
+    <div class="site-header__end">
+      {{template "ui-theme-switch"}}
+      {{- with .signIn}}
+      {{template "ui-btn" (props "label" "Sign in" "href" .)}}
+      {{- end}}
+    </div>
+  </div>
+</header>
+{{- end}}
+
+{{/* ui-update: the prompt to reload a page the server has outgrown, once per
+  app shell. js/update.js compares build (the build that made this page) with
+  the server's and shows the panel; without it nothing shows. site, build,
+  open (shown from the start, in the catalog). */}}
+{{define "ui-update" -}}
+<div class="update" role="status" data-update="{{.build}}">
+  <div class="update__panel" data-update-panel{{if not .open}} hidden{{end}}>
+    <div class="update__text">
+      <p class="update__title">A new version of {{.site}} is ready</p>
+      <p class="update__hint">Reload when you’re done here.</p>
+    </div>
+    {{template "ui-btn" (props "label" "Reload" "variant" "primary" "type" "button" "attrs" (attrs "data-update-reload" true))}}
+    {{template "ui-icon-btn" (props "icon" "x" "label" "Close" "attrs" (attrs "data-update-close" true))}}
+  </div>
+</div>
+{{- end}}
+
+{{/* ui-auth-shell: focused standalone pages. The adapter supplies content.
+  theme opts in to the switch, e.g. login and setup, but never consent. */}}
+{{define "ui-auth-shell" -}}
+<div class="auth">
+  <header class="auth__head">
+    <a class="wordmark" href="/">{{template "ui-mark"}}<span class="wordmark__name">{{.site}}</span></a>
+    {{- if .theme}}{{template "ui-theme-switch"}}{{end}}
+  </header>
+  <main id="main" class="auth__card{{with .class}} {{.}}{{end}}">{{template "content" .page}}</main>
+</div>
+{{- end}}
+
+{{/* ui-rail: the app's navigation before React has drawn it, on the launch
+  page and in a React document: skeletons stand in for the recent artifacts
+  (pending), the team (pendingTeam) and the account (pendingUser). The rest
+  matches frontend/src/components/shell.tsx. site (site name), search (show
+  its field), groups (a list of props: label (the nav's name), items (webNav
+  or appNav)), id (default "nav"). */}}
+{{define "ui-rail" -}}
+<aside class="rail" id="{{or .id "nav"}}" popover aria-label="Navigation" data-rail>
+  <div class="rail__top">
+    <button class="icon-btn nav-toggle rail__close" type="button" popovertarget="{{or .id "nav"}}" popovertargetaction="hide" aria-label="Close navigation">{{icon "menu"}}</button>
+    <a class="wordmark" href="/" aria-label="{{.site}}, home">{{template "ui-mark"}}<span class="wordmark__name" aria-hidden="true">{{.site}}</span></a>
+  </div>
+  {{- if .pendingTeam}}
+  <div class="rail__team"><span class="team-switch"><span class="team-switch__toggle">{{template "ui-skeleton" (props "shape" "glyph")}}{{template "ui-skeleton" (props "width" "l")}}</span></span></div>
+  {{- end}}
+  {{- if .search}}
+  {{template "ui-search-box"}}
+  <button class="rail__search" type="button" popovertarget="search">{{icon "search"}}Search artifacts</button>
+  {{- end}}
+  {{- range .groups}}
+  <nav class="rail__group" aria-label="{{.label}}">
+    {{- template "ui-rail-list" .items}}
+  </nav>
+  {{- end}}
+  {{- if .pending}}
+  <section class="rail__group rail__recent" aria-hidden="true">
+    <span class="rail__title">Recent</span>
+    <ul class="rail__list">
+      {{- range list "xl" "l" "xl" "m" "l" "xl" "l" "m"}}<li><span class="rail__recent-link"><span class="format">{{template "ui-skeleton" (props "shape" "glyph")}}</span><span class="rail__recent-label">{{template "ui-skeleton" (props "width" .)}}</span></span></li>{{end}}
+    </ul>
+  </section>
+  {{- end}}
+  {{- if .pendingUser}}
+  <div class="rail__foot" aria-hidden="true"><span class="user-menu__toggle">{{template "ui-skeleton" (props "shape" "glyph")}}{{template "ui-skeleton" (props "width" "m")}}</span></div>
+  {{- end}}
+</aside>
+{{- end}}
+
+{{define "ui-rail-list" -}}
+<ul class="rail__list">
+  {{- range .}}{{if .}}<li><a class="rail__link" href="{{.href}}"{{if .current}} aria-current="{{if .sub}}true{{else}}page{{end}}"{{end}}{{if .label}} title="{{.label}}"{{end}}>{{with .icon}}{{icon .}}{{end}}<span class="rail__text">{{.label}}</span>{{with .count}}<span class="rail__count">{{.}}</span>{{end}}</a></li>{{end}}{{end -}}
+</ul>
+{{- end}}
+
+{{/* ui-search-box: the rail's search field before the app is ready. It
+  submits q to the library. */}}
+{{define "ui-search-box" -}}
+<form class="search-box" role="search" action="/" method="get">
+  <label class="search-box__field">{{icon "search" "sm"}}<span class="visually-hidden">Search artifacts</span><input id="rail-q" name="q" type="search" placeholder="Search artifacts" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></label>
+</form>
+{{- end}}
+
+{{/* ui-image: src, alt, width, height; optional loading, fetchpriority.
+     Uploaded SVGs have a native reduced-motion source, including without JS. */}}
+{{define "ui-image"}}<picture>{{with staticSVG .src}}<source media="(prefers-reduced-motion: reduce)" srcset="{{.}}">{{end}}<img src="{{.src}}" alt="{{.alt}}"{{with .width}} width="{{.}}"{{end}}{{with .height}} height="{{.}}"{{end}}{{with .loading}} loading="{{.}}"{{end}}{{with .fetchpriority}} fetchpriority="{{.}}"{{end}} decoding="async"></picture>{{end}}

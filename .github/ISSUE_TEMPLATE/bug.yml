@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in arto doesn't work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        For a security problem, use
+        [a private report](https://github.com/flexdinesh/arto/security/advisories/new)
+        instead. Remove private content, tokens and addresses from anything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Version and system
+      description: The output of `arto version`, your operating system, and whether arto runs on your machine or on a server.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      render: text

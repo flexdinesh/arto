@@ -1,0 +1,23 @@
+{{define "content"}}
+    <h1 class="auth__title">Log in</h1>
+    <p class="auth__lede">Welcome back to {{.Site.Name}}.</p>
+    {{template "google-button" .GoogleURL}}
+    {{- if and .GoogleURL .PasswordForm}}
+    <p class="auth__or"><span>or</span></p>
+    {{- end}}
+    {{- if .PasswordForm}}
+    {{with .Alert}}{{template "ui-flash" (props "tone" "error" "text" .)}}{{end}}
+    <form class="auth__form" method="post" action="/login">
+      {{with .Next}}<input type="hidden" name="next" value="{{.}}">{{end}}
+      {{template "ui-field" (props "id" "email" "label" "Email" "name" "email" "type" "email" "autocomplete" "email" "required" true "value" .Email "attrs" (attrs "autofocus" (and (not .GoogleURL) (not .Email))))}}
+      {{template "ui-field" (props "id" "password" "label" "Password" "name" "password" "type" "password" "autocomplete" "current-password" "required" true "attrs" (attrs "autofocus" (ne .Email "")))}}
+      {{template "ui-btn" (props "label" "Log in" "variant" .FormVariant "class" "auth__submit")}}
+    </form>
+    {{- end}}
+    {{- if .None}}
+    {{template "ui-flash" (props "tone" "error" "text" "Sign-in isn’t available on this server yet. Try again later.")}}
+    {{- else}}
+    <p class="auth__alt">New here? Accounts are by invitation only: open the invitation link a team admin sent you.</p>
+    {{- end}}
+    <p class="auth__alt"><a href="https://github.com/flexdinesh/arto">What is arto?</a></p>
+{{end}}

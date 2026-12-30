@@ -1,0 +1,401 @@
+{{define "main"}}
+<nav class="dv-toc" aria-label="Components">
+  <ol>
+    {{- range .Sections}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}
+    <li><a href="#icons">Icons</a></li>
+    <li><a href="#post-sections">Post sections</a></li>
+    <li><a href="#html-artifacts">HTML artifacts</a></li>
+  </ol>
+</nav>
+<main class="dv-main" id="main">
+  {{template "ui-comment" (props "text" "internal/ui/templates/components.html")}}
+  <h1 class="dv-title">Components</h1>
+  <p class="dv-lede">Every partial and variant, rendered by the real templates and app.css. Switch the theme in the header to check both schemes. Copy and dismiss buttons stay hidden: the adapter scripts reveal them.</p>
+  {{- range .Sections}}
+  <section class="dv-section" id="{{.ID}}" aria-labelledby="{{.ID}}-title">
+    <h2 class="dv-section__title" id="{{.ID}}-title">{{.Title}}</h2>
+    {{- range .Examples}}
+    <figure class="dv-example">
+      <figcaption class="dv-example__label ui-label">{{.Label}}</figcaption>
+      <div class="dv-example__stage">{{render .Template $}}</div>
+      <pre class="dv-example__source"><code>{{.Source}}</code></pre>
+    </figure>
+    {{- end}}
+  </section>
+  {{- end}}
+  <section class="dv-section" id="post-sections" aria-labelledby="post-sections-title">
+    <h2 class="dv-section__title" id="post-sections-title">Post sections</h2>
+    <p class="dv-lede">Sample content using the production Markdown renderer. Interactive sections initialize automatically; SVG motion follows the reader’s preference.</p>
+    <div class="prose">{{.PostSections}}</div>
+  </section>
+  <section class="dv-section" id="icons" aria-labelledby="icons-title">
+    <h2 class="dv-section__title" id="icons-title">Icons</h2>
+    <p class="dv-lede">{{len .Icons}} icons, arto line icons plus the Google mark (internal/ui/icons), called by name: <code>{{"{{"}}icon "name"{{"}}"}}</code>, <code>{{"{{"}}icon "name" "sm"{{"}}"}}</code>.</p>
+    <ul class="dv-icons">
+      {{- range .Icons}}<li class="dv-icon">{{icon .}}{{icon . "sm"}}<span class="dv-icon__name">{{.}}</span></li>{{end}}
+    </ul>
+  </section>
+  <section class="dv-section" id="html-artifacts" aria-labelledby="html-artifacts-title">
+    <h2 class="dv-section__title" id="html-artifacts-title">HTML artifacts</h2>
+    <p class="dv-lede">The optional v1 CSS kit inside the production sandbox. Native HTML, custom CSS and agent-authored scripts work together. The source below is a complete document.</p>
+    <iframe class="dv-artifact" src="/artifacts/kit-v1" title="Release estimate artifact kit example" sandbox="allow-scripts" referrerpolicy="no-referrer" data-artifact-frame></iframe>
+    <pre class="dv-example__source"><code>{{.ArtifactSource}}</code></pre>
+  </section>
+</main>
+{{end}}
+
+{{define "ex/Markdown file/Rendered"}}
+{{template "ui-markdown-file" (props "preview" .Markdown)}}
+{{end}}
+
+{{define "ex/Source/Markdown with line numbers"}}
+{{template "ui-source" (props "label" "Markdown source" "lines" .MarkdownSource)}}
+{{end}}
+
+{{define "ex/Diagram/Zoom controls"}}
+{{template "ui-diagram" (props "heading" "Request flow" "svg" .Diagram)}}
+{{end}}
+
+{{define "ex/TXT file/Line-numbered original"}}
+{{template "ui-txt-file" .TXT}}
+{{end}}
+
+{{define "ex/Log snapshot/Original lines and levels"}}
+{{template "ui-txt-file" .Log}}
+{{end}}
+
+{{define "ex/JSON file/Foldable JSON and representations"}}
+{{template "ui-json-file" .JSON}}
+{{end}}
+
+{{define "ex/CSV file/Sample deployments"}}
+{{template "ui-csv-file" .CSV}}
+{{end}}
+
+{{define "ex/Image viewer/Sample packet route"}}
+{{template "ui-image-file" .Image}}
+{{end}}
+
+{{/* Examples: templates named ex/Section/Label, listed in source order. */}}
+
+{{define "ex/Image/Reduced motion source"}}
+{{template "ui-image" (props "src" (asset "favicon.svg") "alt" "Arto mark" "width" 48 "height" 48)}}
+{{end}}
+
+{{define "ex/Library/List rows"}}
+<div class="lib">
+  <ul class="lib-list" role="list">
+    <li class="lib-row">
+      <span class="lib-tile">{{template "ui-format" (props "format" "markdown" "variant" "file")}}</span>
+      <div class="cell-title"><a href="#library">Retry budgets under load</a>
+        <div class="lib-facts"><span>Markdown</span><span class="lib-metric">6 min read</span><span>2h ago</span>
+          <div class="lib-in"><details class="pick lib-in__menu" name="library-in" data-menu>
+            <summary aria-label="In 2 collections" title="In 2 collections">{{icon "folder"}}<span class="lib-in__long">In 2 collections</span><span class="lib-in__count">2</span></summary>
+            <div class="pick__panel">
+              <p class="lib-in__title">In 2 collections</p>
+              <a class="pick__option" href="#library">{{icon "folder" "sm"}}<span class="pick__label">Database notes</span></a>
+              <a class="pick__option" href="#library">{{icon "folder" "sm"}}<span class="pick__label">Reliability reading list</span></a>
+            </div>
+          </details></div>
+          <span class="lib-access" title="Anyone with the link">{{icon "link"}}<span class="visually-hidden">Unlisted</span></span>
+        </div>
+      </div>
+    </li>
+    <li class="lib-row">
+      <span class="lib-tile">{{template "ui-format" (props "format" "slides" "variant" "file")}}</span>
+      <div class="cell-title"><a href="#library">Launch review for the January release</a>
+        <div class="lib-facts"><span>Slides</span><span class="lib-metric">14 slides</span><span>3h ago</span><span class="lib-draft">{{template "ui-status" (props "label" "Draft" "tone" "idle")}}</span></div>
+      </div>
+    </li>
+  </ul>
+</div>
+{{end}}
+
+{{define "ex/Buttons/Variants"}}
+{{template "ui-btn" (props "label" "Default" "type" "button")}}
+{{template "ui-btn" (props "label" "Primary" "variant" "primary" "type" "button")}}
+{{template "ui-btn" (props "label" "Quiet" "variant" "quiet" "type" "button")}}
+{{template "ui-btn" (props "label" "Danger quiet" "variant" "danger-quiet" "type" "button")}}
+{{template "ui-btn" (props "label" "Danger" "variant" "danger" "type" "button")}}
+{{end}}
+
+{{define "ex/Buttons/Small"}}
+{{template "ui-btn" (props "label" "Default" "size" "sm" "type" "button")}}
+{{template "ui-btn" (props "label" "Primary" "variant" "primary" "size" "sm" "type" "button")}}
+{{template "ui-btn" (props "label" "Quiet" "variant" "quiet" "size" "sm" "type" "button")}}
+{{template "ui-btn" (props "label" "Revoke" "variant" "danger-quiet" "size" "sm" "type" "button" "srSuffix" "token laptop")}}
+{{end}}
+
+{{define "ex/Buttons/Icons"}}
+{{template "ui-btn" (props "label" "Back" "icon" "arrow-left" "variant" "quiet" "href" "#buttons")}}
+{{template "ui-btn" (props "label" "Older posts" "icon" "arrow-right" "iconAfter" true "href" "#buttons")}}
+{{template "ui-btn" (props "label" "Copy" "icon" "copy" "iconSize" "sm" "type" "button")}}
+{{template "ui-btn" (props "label" "Delete" "icon" "trash-2" "variant" "danger" "type" "button")}}
+{{end}}
+
+{{define "ex/Buttons/Links"}}
+{{template "ui-btn" (props "label" "New post" "variant" "primary" "href" "#buttons")}}
+{{template "ui-btn" (props "label" "Newer" "disabled" true)}}
+{{end}}
+
+{{define "ex/Buttons/Icon buttons"}}
+{{template "ui-icon-btn" (props "icon" "search" "label" "Search" "href" "#buttons")}}
+{{template "ui-icon-btn" (props "icon" "x" "label" "Close")}}
+{{template "ui-icon-btn" (props "icon" "maximize-2" "label" "Focus")}}
+{{end}}
+
+{{define "ex/Skeletons/Lines"}}
+{{template "ui-skeleton" (props "width" "xl")}}
+{{template "ui-skeleton" (props)}}
+{{template "ui-skeleton" (props "width" "l")}}
+{{template "ui-skeleton" (props "width" "m")}}
+{{template "ui-skeleton" (props "width" "s")}}
+{{template "ui-skeleton" (props "width" "xs")}}
+{{end}}
+
+{{define "ex/Skeletons/Shapes"}}
+{{template "ui-skeleton" (props "shape" "mark")}}
+{{template "ui-skeleton" (props "shape" "glyph")}}
+{{template "ui-skeleton" (props "shape" "control")}}
+{{template "ui-skeleton" (props "shape" "value")}}
+{{end}}
+
+{{define "ex/Skeletons/Library list"}}
+{{template "ui-library-skeleton"}}
+{{end}}
+
+{{define "ex/Skeletons/Library controls"}}
+{{template "ui-library-tools-skeleton" (props "teams" true)}}
+{{end}}
+
+{{define "ex/Skeletons/Library page"}}
+{{template "ui-page-skeleton" (props "kind" "library")}}
+{{end}}
+
+{{define "ex/Comment line/Text"}}
+{{template "ui-comment" (props "text" "settings")}}
+{{end}}
+
+{{define "ex/Comment line/With code"}}
+{{template "ui-comment" (props "text" "error" "code" "404")}}
+{{end}}
+
+{{define "ex/Status/Tones"}}
+{{template "ui-status" (props "label" "published" "tone" "ok")}}
+{{template "ui-status" (props "label" "active" "tone" "info")}}
+{{template "ui-status" (props "label" "expires soon" "tone" "need")}}
+{{template "ui-status" (props "label" "disabled" "tone" "bad")}}
+{{template "ui-status" (props "label" "draft" "tone" "idle")}}
+{{template "ui-status" (props "label" "page" "tone" "plain")}}
+{{end}}
+
+{{define "ex/Status/With icon"}}
+{{template "ui-status" (props "label" "Link" "tone" "plain" "icon" "link")}}
+{{template "ui-status" (props "label" "Private" "tone" "plain" "icon" "lock")}}
+{{end}}
+
+{{define "ex/Status/Compact group"}}
+<div class="status-group--sm">{{template "ui-status" (props "label" "Draft" "tone" "idle")}}{{template "ui-status" (props "label" "Published" "tone" "ok")}}{{template "ui-status" (props "label" "Link" "tone" "plain" "icon" "link")}}</div>
+{{end}}
+
+{{define "ex/Format/File"}}
+{{template "ui-format" (props "format" "page" "variant" "file" "label" "Page")}}
+{{template "ui-format" (props "format" "markdown" "variant" "file" "label" "Markdown")}}
+{{template "ui-format" (props "format" "txt" "variant" "file" "label" "TXT")}}
+{{template "ui-format" (props "format" "log" "variant" "file" "label" "Log")}}
+{{template "ui-format" (props "format" "json" "variant" "file" "label" "JSON")}}
+{{template "ui-format" (props "format" "csv" "variant" "file" "label" "CSV")}}
+{{template "ui-format" (props "format" "html" "variant" "file" "label" "HTML")}}
+{{template "ui-format" (props "format" "design" "variant" "file" "label" "Design preview")}}
+{{template "ui-format" (props "format" "slides" "variant" "file" "label" "Slides")}}
+{{template "ui-format" (props "format" "mermaid" "variant" "file" "label" "Mermaid")}}
+{{template "ui-format" (props "format" "image" "variant" "file" "label" "Image")}}
+{{end}}
+
+{{define "ex/Format/Glyph"}}
+{{template "ui-format" (props "format" "page" "label" "page")}}
+{{template "ui-format" (props "format" "markdown" "label" "markdown")}}
+{{template "ui-format" (props "format" "txt" "label" "txt")}}
+{{template "ui-format" (props "format" "log" "label" "log")}}
+{{template "ui-format" (props "format" "json" "label" "json")}}
+{{template "ui-format" (props "format" "csv" "label" "csv")}}
+{{template "ui-format" (props "format" "html" "label" "html")}}
+{{template "ui-format" (props "format" "design" "label" "design preview")}}
+{{template "ui-format" (props "format" "slides" "label" "slides")}}
+{{template "ui-format" (props "format" "mermaid" "label" "mermaid")}}
+{{template "ui-format" (props "format" "image" "label" "image")}}
+{{end}}
+
+{{define "ex/Format/Chip"}}
+{{template "ui-format" (props "format" "page" "variant" "chip" "label" "Page")}}
+{{template "ui-format" (props "format" "markdown" "variant" "chip" "label" "Markdown")}}
+{{template "ui-format" (props "format" "txt" "variant" "chip" "label" "TXT")}}
+{{template "ui-format" (props "format" "log" "variant" "chip" "label" "Log")}}
+{{template "ui-format" (props "format" "json" "variant" "chip" "label" "JSON")}}
+{{template "ui-format" (props "format" "csv" "variant" "chip" "label" "CSV")}}
+{{template "ui-format" (props "format" "html" "variant" "chip" "label" "HTML")}}
+{{template "ui-format" (props "format" "design" "variant" "chip" "label" "Design preview")}}
+{{template "ui-format" (props "format" "slides" "variant" "chip" "label" "Slides")}}
+{{template "ui-format" (props "format" "mermaid" "variant" "chip" "label" "Mermaid")}}
+{{template "ui-format" (props "format" "image" "variant" "chip" "label" "Image")}}
+{{end}}
+
+{{define "ex/Format/Badge"}}
+{{template "ui-format" (props "format" "page" "variant" "badge" "label" "Page")}}
+{{template "ui-format" (props "format" "markdown" "variant" "badge" "label" "Markdown")}}
+{{template "ui-format" (props "format" "txt" "variant" "badge" "label" "TXT")}}
+{{template "ui-format" (props "format" "log" "variant" "badge" "label" "Log")}}
+{{template "ui-format" (props "format" "json" "variant" "badge" "label" "JSON")}}
+{{template "ui-format" (props "format" "csv" "variant" "badge" "label" "CSV")}}
+{{template "ui-format" (props "format" "html" "variant" "badge" "label" "HTML")}}
+{{template "ui-format" (props "format" "design" "variant" "badge" "label" "Design preview")}}
+{{template "ui-format" (props "format" "slides" "variant" "badge" "label" "Slides")}}
+{{template "ui-format" (props "format" "mermaid" "variant" "badge" "label" "Mermaid")}}
+{{template "ui-format" (props "format" "image" "variant" "badge" "label" "Image")}}
+{{end}}
+
+{{define "ex/Layouts/Standalone examples"}}
+{{template "ui-btn" (props "label" "Sign-in shell" "href" "/examples/auth-shell")}}
+{{end}}
+
+{{define "ex/Flash/Ok"}}
+{{template "ui-flash" (props "tone" "ok" "text" "Saved. Your post is live.")}}
+{{end}}
+
+{{define "ex/Flash/Error"}}
+{{template "ui-flash" (props "tone" "error" "text" "Title is required (at most 200 characters).")}}
+{{end}}
+
+{{define "ex/Flash/Info"}}
+{{template "ui-flash" (props "tone" "info" "text" "Signups are invite-only. Invite members from the console.")}}
+{{end}}
+
+{{define "ex/Flash/Need"}}
+{{template "ui-flash" (props "tone" "need" "text" "Your token expires in 3 days. Create a new one before then.")}}
+{{end}}
+
+{{define "ex/Flash/Body slot, dismissible"}}
+{{template "ui-flash" (props "tone" "ok" "dismissible" true "body" (render "dv-flash-body" .))}}
+{{end}}
+
+{{define "ex/Update prompt/Shown"}}
+{{template "ui-update" (props "site" "arto" "build" "example" "open" true)}}
+{{end}}
+
+{{define "dv-flash-body"}}Published <a href="#flash">a new post</a>.{{end}}
+
+{{define "ex/Fields/Input with hint"}}
+{{template "ui-field" (props "id" "ex-name" "label" "Display name" "name" "name" "value" "Dev" "hint" "Shown on your posts.")}}
+{{end}}
+
+{{define "ex/Fields/Error"}}
+{{template "ui-field" (props "id" "ex-handle" "label" "Handle" "note" "(a-z, 0-9, -)" "name" "handle" "value" "Not A Handle" "error" "Use lowercase letters, digits and hyphens (3 to 32 characters).")}}
+{{end}}
+
+{{define "ex/Fields/Select (a combobox over the native select)"}}
+{{template "ui-field" (props "id" "ex-sort" "label" "Sort" "control" "select" "name" "sort" "options" (options "new" "Newest first" "old" "Oldest first") "selected" "old")}}
+{{template "ui-field" (props "id" "ex-team" "label" "Team" "control" "select" "name" "team" "filter" "Find a team" "options" (options "platform" "Platform" "design" "Design" "infra" "Infrastructure" "mobile" "Mobile" "growth" "Growth" "data" "Data" "security" "Security" "support" "Support" "research" "Research") "hint" "A filter field appears from eight options.")}}
+{{end}}
+
+{{define "ex/Combobox/Beside its own label"}}
+<div class="csv-file__choice"><label id="ex-order-label" for="ex-order">Order</label>{{template "ui-combobox" (props "id" "ex-order" "name" "order" "options" (options "asc" "Ascending" "desc" "Descending"))}}</div>
+{{end}}
+
+{{define "ex/Fields/Search (leading icon)"}}
+{{template "ui-field" (props "id" "ex-q" "label" "Search" "name" "q" "type" "search" "placeholder" "Search titles, text and ids" "icon" "search")}}
+{{end}}
+
+{{define "ex/Controls/One height (field, select, picker, button, icon button)"}}
+<div class="dv-controls">
+{{template "ui-field" (props "id" "ex-row-q" "label" "Search" "type" "search" "placeholder" "Search" "icon" "search")}}
+{{template "ui-field" (props "id" "ex-row-s" "label" "Status" "control" "select" "options" (options "" "Status" "published" "Published"))}}
+{{template "ui-picker" (props "label" "Published" "srLabel" "Status: " "tone" "ok" "body" (render "dv-picker-menu" .))}}
+{{template "ui-btn" (props "label" "Copy link" "icon" "copy" "iconSize" "sm" "type" "button")}}
+{{template "ui-icon-btn" (props "icon" "maximize-2" "label" "Focus")}}
+</div>
+{{end}}
+
+{{define "ex/Search box/In the rail"}}
+<div class="rail__group">{{template "ui-search-box"}}</div>
+{{end}}
+
+{{define "ex/Picker/Marker, icon and icon-only menu"}}
+{{template "ui-picker" (props "label" "Published" "srLabel" "Status: " "tone" "ok" "body" (render "dv-picker-menu" .))}}
+{{template "ui-picker" (props "label" "Private" "srLabel" "Visibility: " "icon" "lock" "quiet" true "body" (render "dv-picker-menu" .))}}
+{{template "ui-picker" (props "label" "More actions" "icon" "ellipsis" "iconOnly" true "menu" true "body" (render "dv-picker-menu" .))}}
+{{template "ui-picker" (props "label" "Filters, 3 on" "icon" "filter" "openIcon" "x" "iconOnly" true "badge" 3 "active" true "body" (render "dv-picker-menu" .))}}
+{{end}}
+
+{{define "ex/Picker/A long label and a note"}}
+{{template "ui-picker" (props "label" "Durable jobs from first principles" "labelClass" "pick__name" "note" "2 of 4" "srLabel" "Series: " "icon" "series" "quiet" true "body" (render "dv-picker-menu" .))}}
+{{end}}
+
+{{define "ex/Picker/Filter field"}}
+<div class="pick__panel dv-pick-panel">
+{{template "ui-menu-filter" (props "label" "Find a type")}}
+</div>
+{{end}}
+
+{{define "dv-picker-menu"}}<a class="menu__item" href="#picker">{{icon "maximize-2" "sm"}}Open in focus<kbd>F</kbd></a><a class="menu__item" href="#picker">{{icon "history" "sm"}}Revisions<kbd>v3</kbd></a>{{end}}
+
+{{define "ex/Panel/Body slot"}}
+{{template "ui-panel" (props "body" (render "dv-panel-body" .))}}
+{{end}}
+
+{{define "dv-panel-body"}}<p class="ui-label">Posts</p><p class="dv-stat num">128</p>{{end}}
+
+{{define "ex/Panel/Labelled, with meta"}}
+{{template "ui-panel" (props "tag" "section" "id" "ex-panel" "label" "Recent posts" "meta" "last 7 days" "body" (render "dv-panel-labelled" .))}}
+{{end}}
+
+{{define "dv-panel-labelled"}}<p>Five posts published, two from agents.</p>{{end}}
+
+{{define "ex/Empty state/Default"}}
+{{template "ui-empty" (props "title" "No posts yet" "text" "Write one here or through an MCP client." "actions" (list (props "label" "New post" "variant" "primary" "href" "#empty-state")))}}
+{{end}}
+
+{{define "ex/Empty state/Compact"}}
+{{template "ui-empty" (props "tone" "compact" "title" "No images" "text" "Images you upload show here.")}}
+{{end}}
+
+{{define "ex/Empty state/Error"}}
+{{template "ui-empty" (props "tone" "error" "comment" "error" "code" "404" "title" "Not found" "text" "This page does not exist, or it is not yours." "actions" (list (props "label" "Home" "icon" "arrow-left" "href" "#empty-state")))}}
+{{end}}
+
+{{define "ex/Theme switch/Switch"}}
+{{template "ui-theme-switch"}}
+{{end}}
+
+{{define "ex/Nav toggle/Opens the navigation, or hides the sidebar from 64rem"}}
+{{template "ui-nav-toggle"}}
+{{end}}
+
+{{define "ex/Rail/While a page loads"}}
+{{template "ui-rail" (props "site" "arto" "id" "ex-rail" "search" true "pending" true "pendingTeam" true "pendingUser" true
+  "groups" (list (props "label" "Primary" "items" (webNav "library"))))}}
+{{end}}
+
+{{define "ex/Rail list/Links"}}
+{{template "ui-rail-list" (list (props "label" "Artifacts" "href" "#rail-list" "icon" "layers" "count" "12" "current" true) (props "label" "Media" "href" "#rail-list" "icon" "images"))}}
+{{end}}
+
+{{define "ex/Site header/Signed out"}}
+{{template "ui-site-header" (props "site" "arto" "signIn" "#site-header")}}
+{{end}}
+
+{{define "ex/Basics/Wordmark"}}
+<span class="wordmark">{{template "ui-mark"}}<span class="wordmark__name">arto</span></span>
+{{end}}
+
+{{define "ex/Basics/Label, muted, mono"}}
+<p class="ui-label">Label</p>
+<p class="muted">Muted text</p>
+<p class="mono num">1,234 · 12:05</p>
+{{end}}
+
+{{define "ex/Basics/Avatars"}}
+<span class="avatar avatar--sm" data-initials="CO" aria-hidden="true"></span>
+<span class="avatar" data-initials="RB" aria-hidden="true"></span>
+<span class="avatar avatar--lg" data-initials="DV" aria-hidden="true"></span>
+<span class="avatar avatar--xl" data-initials="DV" aria-hidden="true"></span>
+{{end}}

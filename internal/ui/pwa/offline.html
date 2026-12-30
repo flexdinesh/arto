@@ -1,0 +1,22 @@
+{{/* The offline page, a whole document: the service worker's fallback for
+  a navigation that cannot reach the server. It renders from the precache
+  alone (the ui-head assets: app.css, its upright Geist faces, theme.js).
+  Try again is a plain link home, so it works without JS. */}}
+{{define "layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+{{template "ui-head"}}
+<title>Offline · {{.Name}}</title>
+</head>
+<body>
+{{template "ui-auth-shell" (props "page" . "site" .Name)}}
+</body>
+</html>
+{{- end}}
+
+{{define "content"}}
+<h1 class="auth__title">You’re offline</h1>
+<p class="auth__lede">{{.Name}} needs a connection to load artifacts. Reconnect, then try again.</p>
+<p class="auth__actions">{{template "ui-btn" (props "label" "Try again" "variant" "primary" "icon" "rotate-cw" "href" "/")}}</p>
+{{end}}

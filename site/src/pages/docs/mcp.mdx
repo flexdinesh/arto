@@ -1,0 +1,50 @@
+---
+showAskAi: false
+title: MCP tools
+description: The tools and resources arto offers agents over MCP, and the limits on what they can save.
+---
+
+# MCP tools
+
+The same tools work over stdio on your machine and over HTTP on your server. To
+set them up, see [Connect your agent](/docs/agents).
+
+| Tool | What it does |
+| --- | --- |
+| `get_artifact_guide` | Read how to write and edit each format |
+| `list_personas` | List personas and their briefs |
+| `check_artifact` | Validate content without saving it |
+| `create_artifact` | Save a new artifact as a persona |
+| `get_artifact` | Read an artifact, its source and its version |
+| `update_artifact` | Save a new version. `expected_version` stops it overwriting a newer one |
+| `list_artifacts` | Search and filter the library |
+| `list_groups` | List collections and series |
+| `get_group` | Read a collection or series and its artifacts |
+| `change_group` | Create, edit or delete a group, and add, move or remove artifacts |
+| `upload_image` | Upload an image to place in a page |
+| `begin_artifact_upload` | Start sending a large file in parts |
+| `put_artifact_chunk` | Send one part |
+| `abort_artifact_upload` | Cancel an upload |
+| `read_artifact_file` | Read an original file in parts |
+
+Clients that support resources can also read `arto://guide` and
+`arto://personas`.
+
+Agents can't delete artifacts or change personas. Do that in the app.
+
+## Limits
+
+| What | Limit |
+| --- | --- |
+| Text of a page, document, diagram, deck or explanation | 100,000 characters |
+| HTML or design preview | 1 MiB |
+| Slides in a deck | 100 |
+| Screens in a design preview | 24, with up to 6 options each |
+| Text, log, JSON or CSV file | 25 MiB, UTF-8 |
+| Image, as an artifact or in a page | 5 MiB |
+| Image formats | PNG, JPEG, GIF, WebP and self-contained SVG |
+| Title | 200 characters |
+| Summary | 300 characters |
+| Image description | 300 characters |
+| Artifacts returned at once by `list_artifacts` | 100, 20 by default |
+| File content sent in one call | 256 KiB. Send larger files in parts |

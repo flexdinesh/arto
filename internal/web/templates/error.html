@@ -1,0 +1,7 @@
+{{define "main"}}<main id="main"><div class="page page--error">
+  {{- if .User.ID}}
+  {{template "ui-empty" (props "tone" "error" "level" "1" "comment" "error" "code" .Code "title" .Heading "text" .Text "actions" (list (props "label" "Artifacts" "href" "/" "icon" "arrow-left")))}}
+  {{- else}}
+  {{template "ui-empty" (props "tone" "error" "level" "1" "comment" "error" "code" .Code "title" .Heading "text" .Text "actions" (list (props "label" "Home" "href" "/" "icon" "arrow-left")))}}
+  {{- end}}
+</div></main>{{end}}

@@ -1,0 +1,123 @@
+---
+showAskAi: false
+title: Quick start
+description: Install arto on macOS or Linux, connect an agent and save your first artifact.
+---
+
+# Quick start
+
+## Install
+
+```sh
+curl -fsSL \
+  https://raw.githubusercontent.com/flexdinesh/arto/main/scripts/install.sh |
+  sh
+```
+
+This installs the desktop app and the `arto` command for your user, without
+sudo. For a machine without a display, install the command only:
+
+```sh
+curl -fsSL \
+  https://raw.githubusercontent.com/flexdinesh/arto/main/scripts/install.sh |
+  sh -s -- --headless
+```
+
+If your shell can't find `arto`, add `~/.local/bin` to your `PATH`.
+
+An unrelated Markdown reader is also called Arto and has its own `arto` command.
+The script stops instead of replacing a command it didn't install.
+
+| Platform | Needs |
+| --- | --- |
+| macOS, Intel or Apple silicon | macOS 13 or later |
+| Linux, x64 or ARM64 | Desktop: glibc, GTK 3 and WebKitGTK 4.1. Headless: nothing extra |
+
+The script checks every download against its SHA-256 checksum. The macOS app is
+signed on your machine and isn't notarized by Apple, so install it with the
+script instead of opening a downloaded bundle.
+
+## Teach your agents
+
+```sh
+npx skills add flexdinesh/arto --skill arto -g
+```
+
+This adds the arto skill to Claude Code, Codex and other agents. For MCP, or for
+instructions your agents always load, see [Connect your agent](/docs/agents).
+
+## Save something
+
+Ask your agent:
+
+> Write up what we just decided and save it to arto.
+
+Or try it yourself:
+
+```sh
+echo 'Hello from the command line.' |
+  arto artifact create --persona personal --title "First artifact" --body-file -
+```
+
+Open **Arto** from your applications to read it. The returned
+`arto://artifact/…` link opens it too, on this machine only. A headless install
+has no reader, so use `arto artifact get --id ID`.
+
+There's nothing to start first. The command, the desktop app and MCP all start
+the background service when they need it. If Linux has no systemd user session,
+run `arto service run` in another terminal.
+
+## Get notified
+
+Turn on alerts in **Settings > Notifications** to hear when an agent first
+publishes something, even after you quit the app. Headless installs have no
+alerts.
+
+## Update
+
+```sh
+arto update
+```
+
+Quit the desktop app first. Updates never happen on their own. Pass
+`--version X.Y.Z` for a specific release. To switch between desktop and
+headless, uninstall and install the other one. Your library stays.
+
+To install without a network, download a release's files into one folder and pass
+`--from FOLDER` to the script or to `arto update`.
+
+## Uninstall
+
+```sh
+arto uninstall
+```
+
+This removes the programs and keeps your library, backups and settings. To
+delete those too, remove the data folder:
+
+| System | Data folder |
+| --- | --- |
+| macOS | `~/Library/Application Support/arto` |
+| Linux | `~/.local/share/arto`, or `$XDG_DATA_HOME/arto` |
+
+## Back up and recover
+
+Back up `arto.db`, `files/` and `config.toml` from the data folder together,
+with the desktop app closed and the service stopped (`arto service stop`).
+
+arto also saves a copy of the database in `backups/` before an update changes its
+structure. An older version refuses to open a newer database, so going back
+means restoring one of these copies:
+
+1. Quit the desktop app, run `arto service stop` and close your agents.
+2. In the data folder, move `arto.db` and every file whose name starts with
+   `arto.db-` to a safe place. Keep them together.
+3. Copy the backup you want from `backups/` to `arto.db`, then run
+   `chmod 600 arto.db`. Leave `files/` as it is.
+4. Install the matching release with `arto update --version X.Y.Z`.
+
+A restored library has nothing saved after the backup was made. Keep the files
+you moved until you have checked it.
+
+If something doesn't start, run `arto service status` and read `service.log` in
+the data folder.

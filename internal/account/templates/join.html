@@ -1,0 +1,51 @@
+{{define "content"}}
+    {{- if eq .State "member"}}
+    <h1 class="auth__title">You’re already in {{.TeamName}}</h1>
+    <p class="auth__lede">Signed in as <strong>{{.SignedInAs}}</strong>, a team <strong>{{.RoleWord}}</strong>. There’s nothing to accept.</p>
+    <p class="auth__actions">{{template "ui-btn" (props "label" (print "Open " .TeamName) "variant" "primary" "href" .TeamHome "class" "auth__submit")}}</p>
+    {{- else}}
+    <h1 class="auth__title">Join {{.TeamName}}</h1>
+    {{- if eq .State "signin"}}
+    <p class="auth__lede">You’re invited as <strong>{{.Email}}</strong>. Log in to the account for that address, or create one, then confirm.</p>
+    {{- else if eq .State "mismatch"}}
+    {{template "ui-flash" (props "tone" "need" "text" (print "This invitation is for " .Email ". You’re signed in as " .SignedInAs "."))}}
+    {{- else}}
+    <p class="auth__lede">Signed in as <strong>{{.SignedInAs}}</strong>.</p>
+    {{- end}}
+    {{with .Alert}}{{template "ui-flash" (props "tone" "error" "text" .)}}{{end}}
+    <dl class="auth__facts">
+      <div class="auth__fact">
+        <dt>Team</dt>
+        <dd><strong>{{.TeamName}}</strong></dd>
+      </div>
+      <div class="auth__fact">
+        <dt>Role</dt>
+        <dd><strong>{{.RoleName}}.</strong> {{.RoleText}}</dd>
+      </div>
+      <div class="auth__fact">
+        <dt>Invitation for</dt>
+        <dd><strong>{{.Email}}</strong>, until <time datetime="{{isoTime .ExpiresAt}}">{{dateTime .ExpiresAt}}</time></dd>
+      </div>
+    </dl>
+    {{- if eq .State "signin"}}
+    <div class="auth__form">
+      {{- with .GoogleURL}}{{template "ui-btn" (props "label" "Continue with Google" "variant" "primary" "icon" "google" "href" . "class" "auth__submit")}}{{end}}
+      {{template "ui-btn" (props "label" "Log in" "variant" .LoginVariant "href" .LoginURL "class" "auth__submit")}}
+      {{- with .SignupURL}}
+      {{template "ui-btn" (props "label" "Create an account" "href" . "class" "auth__submit")}}
+      {{- end}}
+    </div>
+    {{- else if eq .State "mismatch"}}
+    <form class="auth__form" method="post" action="/logout">
+      <input type="hidden" name="next" value="{{.SwitchNext}}">
+      {{template "ui-btn" (props "label" "Switch account" "variant" "primary" "class" "auth__submit")}}
+      {{template "ui-btn" (props "label" "Not now" "href" "/" "class" "auth__submit")}}
+    </form>
+    {{- else}}
+    <form class="auth__form" method="post">
+      {{template "ui-btn" (props "label" (print "Join " .TeamName) "variant" "primary" "class" "auth__submit")}}
+      {{template "ui-btn" (props "label" "Not now" "href" "/" "class" "auth__submit")}}
+    </form>
+    {{- end}}
+    {{- end}}
+{{end}}

@@ -1,0 +1,22 @@
+{{define "content"}}
+    <h1 class="auth__title">Create your account</h1>
+    <p class="auth__lede">Create an account for <strong>{{.Email}}</strong>{{if .GoogleURL}} with its Google account{{if .PasswordForm}} or a password{{end}}{{end}} to join <strong>{{.Team}}</strong>.</p>
+    {{template "google-button" .GoogleURL}}
+    {{- if and .GoogleURL .PasswordForm}}
+    <p class="auth__or"><span>or</span></p>
+    {{- end}}
+    {{- if .PasswordForm}}
+    {{with .Alert}}{{template "ui-flash" (props "tone" "error" "text" .)}}{{end}}
+    <form class="auth__form" method="post">
+      {{template "ui-field" (props "id" "email" "label" "Email" "name" "email" "type" "email" "autocomplete" "email" "readonly" true "value" .Email "error" (index .Fields "email"))}}
+      {{template "ui-field" (props "id" "display_name" "label" "Display name" "name" "display_name" "autocomplete" "name" "required" true "maxlength" 64 "value" .DisplayName "error" (index .Fields "display_name"))}}
+      {{template "ui-field" (props "id" "password" "label" "Password" "name" "password" "type" "password" "autocomplete" "new-password" "required" true "minlength" 8 "maxlength" 256 "hint" (render "password-hint" .) "error" (index .Fields "password"))}}
+      {{template "ui-btn" (props "label" "Create account" "variant" .FormVariant "class" "auth__submit")}}
+    </form>
+    {{- end}}
+    {{- if .None}}
+    {{template "ui-flash" (props "tone" "error" "text" "Sign-up isn’t available on this server yet. Try again later.")}}
+    {{- else}}
+    <p class="auth__alt">Already have an account? <a href="{{.LoginURL}}">Log in</a></p>
+    {{- end}}
+{{end}}

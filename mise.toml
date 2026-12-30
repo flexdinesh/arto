@@ -1,0 +1,194 @@
+[tools]
+go = "1.27.5"
+node = "26.4.0"
+pnpm = "11.24.0"
+"aqua:tailwindlabs/tailwindcss" = "4.3.3"
+svu = "3.4.4" # next release patch (scripts/release.sh next, docs/release.md#versions)
+
+[tasks.css]
+description = "Build internal/ui/static/css/app.css from internal/ui/css with the Tailwind CLI"
+sources = ["internal/ui/css/*.css", "internal/**/templates/*.html"]
+outputs = ["internal/ui/static/css/app.css"]
+run = "tailwindcss --input internal/ui/css/app.css --output internal/ui/static/css/app.css --minify"
+
+[tasks.frontend]
+description = "Build the embedded React app with locked dependencies"
+run = "bash scripts/frontend.sh"
+
+[tasks."frontend:dev"]
+description = "Serve React with Vite HMR on localhost:5183 alongside mise run dev"
+run = "pnpm --dir frontend exec vite --config vite.dev.config.ts"
+
+[tasks."frontend:generate"]
+description = "Regenerate TypeScript API types from the OpenAPI document"
+run = "bash scripts/frontend.sh generate"
+
+[tasks."site:dev"]
+description = "Serve the public website and docs (site/) with live reload"
+run = "bash scripts/site.sh dev"
+
+[tasks."site:build"]
+description = "Typecheck and build the public website and docs into site/dist (SITE_URL sets the public origin)"
+run = "bash scripts/site.sh build"
+
+[tasks."test:frontend"]
+description = "Check generated API types, build, typecheck, lint and test the React app in isolation"
+run = "python3 scripts/validation/run.py group frontend"
+
+[tasks.dev]
+description = "Run from source against this worktree's dev database"
+depends = ["css", "frontend"]
+run = "bash scripts/dev.sh dev"
+
+[tasks.ui]
+description = "Serve the design system catalog (cmd/devui) on :8081: every component, icon and token"
+depends = ["css"]
+run = "go run ./cmd/devui"
+
+[tasks.build]
+description = "Build the binary to bin/arto"
+depends = ["css", "frontend"]
+run = "go build -o bin/arto ./cmd/arto"
+
+[tasks.dist]
+description = "Build and verify Arto Dev desktop and headless distributions for this host"
+run = "bash scripts/release.sh dist"
+
+[tasks.release]
+description = "Assemble and verify every stable release asset from clean HEAD: the next version (release:next), or an explicit X.Y.Z for fixtures"
+run = "bash scripts/release.sh release"
+
+[tasks."release:next"]
+description = "Print the next release version: MAJOR.MINOR from VERSION, the patch from vX.Y.* tags (svu)"
+run = "bash scripts/release.sh next"
+
+[tasks."release:verify"]
+description = "Verify a release directory, optionally running native smoke (-smoke)"
+run = "bash scripts/release.sh verify"
+
+[tasks.start]
+description = "Build, then run bin/arto against this worktree's dev database"
+depends = ["build"]
+run = "bash scripts/dev.sh start"
+
+[tasks."test"]
+description = "Run isolated race tests against committed HEAD; optional packages and filters"
+run = "python3 scripts/validation/run.py test"
+
+[tasks."lint"]
+description = "Run go vet and staticcheck in an isolated Compose runner"
+run = "python3 scripts/validation/run.py group lint"
+
+[tasks."format"]
+description = "Format Go files in this worktree on the host"
+run = "python3 scripts/validation/format.py"
+
+[tasks."format:check"]
+description = "Verify Go formatting in this worktree on the host"
+run = "python3 scripts/validation/format.py --check"
+
+[tasks."check:pr"]
+description = "Validate committed HEAD locally before PR creation or update"
+run = "python3 scripts/validation/run.py check"
+
+[tasks."check:extended"]
+description = "Run optional rendering/diff benchmarks, SVG fuzzing and concurrency stress in Compose"
+run = "python3 scripts/validation/run.py extended"
+
+[tasks."check"]
+description = "Compatibility alias for check:pr"
+run = "python3 scripts/validation/run.py check"
+
+[tasks."test:workflow"]
+run = "python3 scripts/validation/run.py group workflow"
+
+[tasks.seed]
+description = "Seed this worktree's dev database: dev admin dev@example.com / devpassword123, 2 personas, 60 sample posts (dev only)"
+run = ["bash scripts/devdb.sh ensure", 'go run ./cmd/devseed -database-url "$(bash scripts/devdb.sh url)" -files-dir "$(bash scripts/devdb.sh files)" -count 60']
+
+[tasks."db:up"]
+description = "Start the shared dev Postgres (compose.dev.yml) on 127.0.0.1:${ARTO_DEV_PG_PORT:-55432}"
+run = "bash scripts/devdb.sh up"
+
+[tasks."db:down"]
+description = "Stop the shared dev Postgres (keeps every worktree's data)"
+run = "bash scripts/devdb.sh down"
+
+[tasks."db:reset"]
+description = "Drop and recreate this worktree's dev database (only this one)"
+run = "bash scripts/devdb.sh reset"
+
+[tasks."db:psql"]
+description = "Open psql on this worktree's dev database"
+run = "bash scripts/devdb.sh psql"
+
+[tasks."docker:build"]
+description = "Build the container image arto:dev including its embedded UI"
+run = 'platform=$(python3 scripts/validation/native.py) && docker build --platform "$platform" --target arto -t arto:dev .'
+
+[tasks."docker:run"]
+description = "Run arto:dev on localhost:8080 from this worktree's generated dev config and database (--port PORT)"
+run = "bash scripts/dev.sh docker"
+
+[tasks."internal:validation:workflow"]
+hide = true
+run = "bash scripts/validation/execute.sh workflow"
+
+[tasks."internal:validation:installer"]
+hide = true
+run = "bash scripts/validation/execute.sh installer"
+
+[tasks."internal:validation:frontend"]
+hide = true
+run = "bash scripts/validation/execute.sh frontend"
+
+[tasks."internal:validation:lint"]
+hide = true
+run = "bash scripts/validation/execute.sh lint"
+
+[tasks."internal:validation:core"]
+hide = true
+run = "bash scripts/validation/execute.sh core"
+
+[tasks."internal:validation:application"]
+hide = true
+run = "bash scripts/validation/execute.sh application"
+
+[tasks."internal:validation:e2e"]
+hide = true
+run = "bash scripts/validation/execute.sh e2e"
+
+[tasks."internal:validation:test"]
+hide = true
+run = "bash scripts/validation/execute.sh test"
+
+[tasks."internal:validation:extended"]
+hide = true
+run = "bash scripts/validation/execute.sh extended"
+
+[tasks."internal:validation:css"]
+hide = true
+run = "bash scripts/validation/execute.sh css"
+
+[tasks."internal:validation:binaries"]
+hide = true
+run = "bash scripts/validation/execute.sh binaries"
+
+[tasks."internal:validation:prepare"]
+hide = true
+run = "bash scripts/validation/execute.sh prepare"
+
+[tasks."check:setup"]
+description = "Provision or verify the CPU-limited Arto BuildKit builder"
+run = "python3 scripts/validation/run.py setup"
+
+[tasks."check:group"]
+run = "python3 scripts/validation/run.py group"
+
+[tasks."check:status"]
+description = "Verify current HEAD has complete matching validation evidence without starting containers"
+run = "python3 scripts/validation/run.py status"
+
+[tasks."check:prune"]
+description = "Apply retention limits to inactive validation artifacts and receipts"
+run = "python3 scripts/validation/run.py prune"

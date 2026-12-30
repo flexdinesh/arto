@@ -1,0 +1,15 @@
+/* arto stylesheet entry. `mise run css` builds it with the Tailwind v4
+   standalone CLI into ../static/css/app.css (gitignored, embedded by
+   internal/ui). See DESIGN.md for the system and docs/adr/0009 for why. */
+
+@import "tailwindcss" source(none);
+
+/* Utilities are generated only from classes found in templates. */
+@source "../../**/templates/*.html";
+
+@import "./tokens.css";
+@import "./base.css" layer(base);
+@import "./components.css" layer(components);
+@import "./site.css" layer(components);
+@import "./admin.css" layer(components);
+@import "./account.css" layer(components);

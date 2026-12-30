@@ -1,0 +1,59 @@
+{{define "content"}}
+    <h1 class="auth__title">Connect an app?</h1>
+    <p class="auth__lede">Signed in as <strong>{{.Email}}</strong>.</p>
+    <dl class="auth__facts">
+      <div class="auth__fact">
+        <dt>App</dt>
+        <dd><strong>{{.ClientName}}</strong> is the app-provided name. Its identity is unverified.</dd>
+      </div>
+      <div class="auth__fact">
+        <dt>App identity</dt>
+        <dd class="mono oauth-client-identity">{{.ClientID}}</dd>
+      </div>
+      <div class="auth__fact">
+        <dt>Sends access to</dt>
+        {{if .Loopback}}
+        <dd>An app on this computer (<strong class="mono">{{.Callback}}</strong>)</dd>
+        {{else}}
+        <dd><strong class="mono oauth-client-identity">{{.Callback}}</strong></dd>
+        {{end}}
+      </div>
+      {{if and .ShowTeam .Team.ID}}
+      <div class="auth__fact">
+        <dt>Team</dt>
+        <dd><strong>{{.Team.Name}}</strong></dd>
+      </div>
+      {{end}}
+      {{if not .NoTeam}}
+      <div class="auth__fact">
+        <dt>Permission</dt>
+        {{if .ShowTeam}}
+        <dd><strong>Read and write.</strong> In this team, the app can read your artifacts and your teammates’ published team and link artifacts, create, edit and publish your own artifacts, upload images, and read your personas through MCP. It cannot reach other teams or other members’ private artifacts or drafts.</dd>
+        {{else}}
+        <dd><strong>Read and write.</strong> This app can read, create, edit and publish your artifacts, upload images, and read your personas through MCP. It cannot access another account’s content.</dd>
+        {{end}}
+      </div>
+      {{end}}
+    </dl>
+    {{if .NoTeam}}
+    <p class="auth__text">Your account isn’t in a team, so there is nothing to connect. Ask a team admin for an invite.</p>
+    {{else}}
+    {{if .SelfRegistered}}
+    <p class="auth__text"><strong>Allow this only if you started it.</strong> Anyone can register an app under any name, so check where access is sent.</p>
+    {{end}}
+    <p class="auth__text">You can revoke access in Settings → Connected apps. Access can continue while you are signed out.</p>
+    {{end}}
+    <form class="auth__form" method="post" action="/oauth/authorize">
+      <input type="hidden" name="request" value="{{.RequestID}}">
+      <input type="hidden" name="nonce" value="{{.Nonce}}">
+      {{if .Teams}}
+      {{template "ui-field" (props "control" "select" "id" "oauth-team" "name" "team" "label" "Team" "options" .Teams "required" true "hint" "The app reads and writes in this team only. To use another team later, connect the app again.")}}
+      {{else if .Team.ID}}
+      <input type="hidden" name="team" value="{{.Team.ID}}">
+      {{end}}
+      {{if not .NoTeam}}
+      {{template "ui-btn" (props "label" "Allow access" "variant" "primary" "name" "decision" "value" "allow" "class" "auth__submit")}}
+      {{end}}
+      {{template "ui-btn" (props "label" "Deny access" "name" "decision" "value" "deny" "class" "auth__submit" "attrs" (attrs "formnovalidate" true))}}
+    </form>
+{{end}}
