@@ -61,8 +61,18 @@ exact commit (full inventory, verification, Linux amd64 smoke), checks
 `checksums.txt`, then runs `gh release create vX.Y.Z --latest --target <sha>`
 with generated notes and every asset. Creating the release creates the tag.
 The build job has a read-only token; a separate job that runs no repo code
-publishes. While the repository is public, it also signs where each file was
-built, which anyone can check:
+publishes.
+
+The publish job runs in the `release` environment and waits for approval
+before it starts. The gate is a repository setting: the environment needs a
+required reviewer and only `main` as a deployment branch. Without it, GitHub
+creates the environment unprotected and publishes with no approval. Leave
+"Prevent self-review" off while there is one maintainer. Approve within 7 days,
+before the built files expire. A waiting run holds back the next one; reject it
+to drop the release.
+
+While the repository is public, that job also signs where each file was built,
+which anyone can check:
 
 ```sh
 gh attestation verify arto-<v>-linux-amd64.tar.gz --repo flexdinesh/arto

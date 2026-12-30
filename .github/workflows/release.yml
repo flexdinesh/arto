@@ -93,6 +93,8 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # Waits for the reviewer set on this environment (docs/release.md#publish).
+    environment: release
     permissions:
       contents: write
       id-token: write
