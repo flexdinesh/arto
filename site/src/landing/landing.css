@@ -3,9 +3,11 @@
  * follow internal/ui/css/tokens.css.
  */
 
-/* Vocs pads its blank layout and shows the site footer below the page. */
+/* Vocs pads its blank layout and adds the docs footer. The page has its own. */
 main:has(> article > .landing) {
   --gutter: clamp(16px, 3.4vw, 48px);
+  --side: 0px;
+  --pad: var(--gutter);
   max-width: none;
 }
 
@@ -14,17 +16,55 @@ article:has(> .landing) {
 }
 
 article:has(> .landing) + footer {
-  max-width: 1680px;
-  margin: 0 auto;
-  padding: 0 var(--gutter) 28px;
+  display: none;
 }
 
+/*
+ * A 1264px frame. Lines between sections cross the whole screen, and the frame's
+ * sides are drawn from 901px. --side is the space outside it, --pad inside it.
+ */
 .landing {
-  max-width: 1680px;
-  margin: 0 auto;
+  position: relative;
   color: var(--site-text);
   font: 400 16px/1.55 var(--site-sans);
   overflow-x: clip;
+}
+
+.landing-nav,
+.landing-top,
+.landing-sample,
+.landing-formats > h2,
+.landing-footer {
+  padding-inline: calc(var(--side) + var(--pad));
+}
+
+.landing-band {
+  border-top: 1px solid var(--site-line);
+}
+
+/* Cells share 1px lines: the gaps show the grid's own background. */
+.landing-cells {
+  display: grid;
+  gap: 1px;
+  margin-inline: var(--side);
+  background: var(--site-line);
+}
+
+.landing-cells > * {
+  padding: 20px var(--pad);
+  background: var(--site-bg);
+}
+
+.landing-cells a {
+  color: var(--site-text);
+  font-weight: 500;
+  text-decoration: underline 1px var(--site-line-strong);
+  text-underline-offset: 0.24em;
+}
+
+.landing-cells a:hover {
+  color: var(--site-accent);
+  text-decoration-color: currentColor;
 }
 
 .landing *,
@@ -34,7 +74,7 @@ article:has(> .landing) + footer {
   min-width: 0;
 }
 
-.landing :where(h1, h2, p, ol, ul) {
+:where(.landing) :where(h1, h2, p, ol, ul) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -63,7 +103,6 @@ article:has(> .landing) + footer {
   align-items: center;
   gap: 24px;
   height: 56px;
-  padding: 0 var(--gutter);
   font-size: 14px;
 }
 
@@ -76,7 +115,7 @@ article:has(> .landing) + footer {
   color: var(--site-text);
 }
 
-.landing-nav .landing-logo {
+.landing .landing-logo {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -96,11 +135,12 @@ article:has(> .landing) + footer {
   fill: light-dark(#65a30d, #c6f135);
 }
 
-/* Heading, one line of what it is, and the install command. */
+/* Heading, what it is and the install command, down one left edge. */
 .landing-top {
   display: grid;
   gap: 16px;
-  padding: 20px var(--gutter) 36px;
+  padding-block: 28px 36px;
+  border-top: 1px solid var(--site-line);
 }
 
 .landing .landing-top h1 {
@@ -117,7 +157,8 @@ article:has(> .landing) + footer {
 
 .landing-install {
   display: flex;
-  max-width: 560px;
+  width: fit-content;
+  max-width: 100%;
   margin-top: 8px;
   border: 1px solid var(--site-line-strong);
   border-radius: 4px;
@@ -201,16 +242,15 @@ article:has(> .landing) + footer {
 
 /* One artifact passed from agent to agent to you, then the real reader. */
 .landing-relay {
-  border: 1px solid var(--site-line-strong);
-  border-width: 1px 0;
-  background: var(--site-well);
-  overflow: hidden;
+  padding-inline: var(--side);
+  border-block: 1px solid var(--site-line);
 }
 
 .landing-relay ol {
   display: flex;
   flex-direction: column;
-  padding: 28px var(--gutter) 18px;
+  padding: 28px var(--pad) 18px;
+  background: var(--site-well);
 }
 
 .landing-relay li {
@@ -274,7 +314,7 @@ article:has(> .landing) + footer {
 
 .landing-relay picture {
   display: block;
-  border-top: 1px solid var(--site-line-strong);
+  border-top: 1px solid var(--site-line);
 }
 
 .landing-relay img {
@@ -289,42 +329,61 @@ html:not([data-vocs-theme="dark"]) .landing-relay [data-theme="dark"] {
 }
 
 .landing-sample {
-  padding: 12px var(--gutter) 0;
+  padding-block: 10px;
   color: var(--site-text-3);
   font-size: 13px;
 }
 
-/* Format marks. */
-.landing-formats {
-  padding: 56px var(--gutter) 0;
+/* The two ways to run it. */
+.landing .landing-places h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
-.landing .landing-formats h2 {
-  max-width: 16ch;
+.landing-places p {
+  max-width: 52ch;
+  margin: 4px 0 12px;
+  color: var(--site-text-2);
+}
+
+/* Each format, and what its reader does. */
+.landing-formats > h2 {
+  padding-block: 40px 24px;
+}
+
+.landing .landing-formats > h2 {
   font-size: 28px;
   letter-spacing: -0.028em;
   line-height: 1.15;
 }
 
-.landing-formats ul {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px 10px;
-  margin-top: 24px;
+.landing .landing-formats ul {
+  padding-top: 1px;
 }
 
 .landing-formats li {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: var(--site-text-2);
-  font-size: 13px;
-  line-height: 1.3;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding-block: 12px;
+}
+
+.landing-formats b {
+  font-weight: 500;
+}
+
+.landing-formats p {
+  color: var(--site-text-3);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .landing-formats svg {
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 28px;
+  height: 28px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
@@ -344,45 +403,46 @@ html:not([data-vocs-theme="dark"]) .landing-relay [data-theme="dark"] {
 .landing-formats [data-format="image"] { color: light-dark(#107890, #6acdf1); }
 .landing-formats [data-format="txt"] { color: light-dark(#5c5f76, #adb6f4); }
 
-/* Where it runs, who can write, what it costs. */
-.landing-facts {
-  display: grid;
-  gap: 24px;
-  padding: 56px var(--gutter) 64px;
-  color: var(--site-text-3);
-  font-size: 23px;
-  font-weight: 500;
-  letter-spacing: -0.016em;
-  line-height: 1.42;
+/* Who can write, what is kept, what it costs. */
+.landing-more p {
+  color: var(--site-text-2);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-.landing-facts p {
-  max-width: 26em;
+.landing-more a {
+  display: block;
+  width: fit-content;
+  margin-bottom: 4px;
+  font-size: 16px;
 }
 
-.landing-facts a {
-  color: var(--site-text);
-  font-weight: 600;
-  text-decoration: underline 1px var(--site-line-strong);
-  text-underline-offset: 0.18em;
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding-block: 20px 32px;
 }
 
-.landing-facts a:hover {
-  color: var(--site-accent);
-  text-decoration-color: currentColor;
+.landing-footer .site-footer {
+  padding: 0;
+  border: 0;
 }
 
 @media (min-width: 600px) {
+  .landing-top {
+    gap: 20px;
+    padding-block: 40px;
+  }
+
   .landing-relay {
     display: grid;
     grid-template-columns: 1fr minmax(0, 390px);
-    margin: 0 var(--gutter);
-    border-width: 1px;
-    border-radius: 4px;
   }
 
   .landing-relay ol {
-    padding: 28px 24px;
+    padding-block: 28px;
   }
 
   .landing-relay li:last-child::after {
@@ -391,40 +451,46 @@ html:not([data-vocs-theme="dark"]) .landing-relay [data-theme="dark"] {
 
   .landing-relay picture {
     border-top: 0;
-    border-left: 1px solid var(--site-line-strong);
+    border-left: 1px solid var(--site-line);
   }
 
-  .landing .landing-formats h2 {
-    max-width: none;
-  }
-
-  .landing-formats ul {
-    grid-template-columns: repeat(6, 1fr);
-    gap: 28px 12px;
-    margin-top: 36px;
-  }
-
-  .landing-formats li {
-    gap: 12px;
-    font-size: 14px;
-  }
-
-  .landing-formats svg {
-    width: 36px;
-    height: 36px;
+  .landing-places,
+  .landing-formats ul,
+  .landing-more {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (min-width: 901px) {
+  main:has(> article > .landing) {
+    --side: max(var(--gutter), (100% - 1264px) / 2);
+    --pad: 32px;
+  }
+
+  .landing::before,
+  .landing::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    left: var(--side);
+    width: 1px;
+    background: var(--site-line);
+    pointer-events: none;
+  }
+
+  .landing::after {
+    right: var(--side);
+    left: auto;
+  }
+
   .landing-top {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
-    gap: 24px 64px;
-    padding: 40px var(--gutter) 48px;
+    padding-block: 56px 48px;
   }
 
   .landing .landing-top h1 {
-    grid-column: 1 / -1;
-    font-size: clamp(40px, 4.85vw, 76px);
+    max-width: 11em;
+    font-size: clamp(60px, 5.3vw, 76px);
   }
 
   .landing-dek {
@@ -432,7 +498,7 @@ html:not([data-vocs-theme="dark"]) .landing-relay [data-theme="dark"] {
   }
 
   .landing-install {
-    margin-top: 0;
+    margin-top: 12px;
   }
 
   .landing-install code {
@@ -445,35 +511,39 @@ html:not([data-vocs-theme="dark"]) .landing-relay [data-theme="dark"] {
     padding: 0 18px;
   }
 
-  .landing-formats {
-    padding-top: 88px;
+  .landing-cells > * {
+    padding-block: 28px;
   }
 
-  .landing-facts {
-    grid-template-columns: 1fr 1fr;
-    gap: 44px 64px;
-    padding: 88px var(--gutter) 120px;
-    font-size: 28px;
-    letter-spacing: -0.022em;
-    line-height: 1.36;
+  .landing-formats > h2 {
+    padding-block: 64px 32px;
+  }
+
+  .landing-formats ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .landing-formats li {
+    min-height: 84px;
+    padding: 16px 16px 16px var(--pad);
+  }
+
+  .landing-more {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
 @media (min-width: 1101px) {
   .landing-relay {
-    grid-template-columns: minmax(260px, 340px) 1fr;
+    grid-template-columns: minmax(260px, 320px) 1fr;
   }
 
   .landing-relay ol {
-    padding: 28px 28px 28px 24px;
+    padding-right: 24px;
   }
 
   .landing-relay li:not(:last-child) {
     flex: 1;
     padding-bottom: 36px;
-  }
-
-  .landing-formats ul {
-    grid-template-columns: repeat(11, 1fr);
   }
 }

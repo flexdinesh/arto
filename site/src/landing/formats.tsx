@@ -1,8 +1,10 @@
-// The app's format marks (internal/ui/templates/components.html, ui-format).
+// The app's format marks (internal/ui/templates/components.html, ui-format) and
+// what each reader does (docs/formats).
 export const formats = [
   {
     id: 'page',
     name: 'Page',
+    reader: 'Code, charts and zoomable images in the text',
     mark: (
       <>
         <path fill="currentColor" opacity=".25" stroke="none" d="M2 4Q7 3 12 6v14q-5-3-10-2Z" />
@@ -14,6 +16,7 @@ export const formats = [
   {
     id: 'design',
     name: 'Design preview',
+    reader: 'Compare screens, options and device widths',
     mark: (
       <>
         <path d="M12.2 18.5H4.6a2.4 2.4 0 0 1-2.4-2.4V6a2.4 2.4 0 0 1 2.4-2.4h13.2A2.4 2.4 0 0 1 20.2 6v1.2" />
@@ -25,6 +28,7 @@ export const formats = [
   {
     id: 'html',
     name: 'HTML',
+    reader: 'Runs in a sandbox, full page',
     mark: (
       <>
         <rect x="1.8" y="3.3" width="20.4" height="17.4" rx="3.3" fill="currentColor" fillOpacity=".12" />
@@ -35,6 +39,7 @@ export const formats = [
   {
     id: 'slides',
     name: 'Slides',
+    reader: 'Read as one page, or present full screen',
     mark: (
       <>
         <rect fill="currentColor" fillOpacity=".17" x="2.5" y="4.2" width="19" height="12.5" rx="2" />
@@ -45,6 +50,7 @@ export const formats = [
   {
     id: 'mermaid',
     name: 'Mermaid',
+    reader: 'Zoom, pan and copy the source',
     mark: (
       <>
         <rect fill="currentColor" fillOpacity=".2" x="8.2" y="2.6" width="7.6" height="5.2" rx="1.4" />
@@ -57,6 +63,7 @@ export const formats = [
   {
     id: 'markdown',
     name: 'Markdown',
+    reader: 'The rendered document, or its source',
     mark: (
       <>
         <rect x="1.5" y="4.5" width="21" height="15" rx="3.2" fill="currentColor" fillOpacity=".13" />
@@ -67,6 +74,7 @@ export const formats = [
   {
     id: 'log',
     name: 'Log',
+    reader: 'Filter by level, with the lines around a match',
     mark: (
       <>
         <path d="M4 4v16" strokeWidth="2.2" opacity=".4" />
@@ -77,6 +85,7 @@ export const formats = [
   {
     id: 'csv',
     name: 'CSV',
+    reader: 'Filter, sort, find and inspect cells',
     mark: (
       <>
         <rect fill="currentColor" fillOpacity=".17" x="2.5" y="3.5" width="19" height="17" rx="3" />
@@ -87,6 +96,7 @@ export const formats = [
   {
     id: 'json',
     name: 'JSON',
+    reader: 'Fold, find, copy a path or a value',
     mark: (
       <>
         <path d="M9 3q-4 0-4 4v2a3 3 0 0 1-3 3 3 3 0 0 1 3 3v2q0 4 4 4M15 3q4 0 4 4v2a3 3 0 0 0 3 3 3 3 0 0 0-3 3v2q0 4-4 4" strokeWidth="2.2" />
@@ -97,6 +107,7 @@ export const formats = [
   {
     id: 'image',
     name: 'Image',
+    reader: 'Zoom and pan',
     mark: (
       <>
         <rect fill="currentColor" fillOpacity=".17" x="2.5" y="3.5" width="19" height="17" rx="3" />
@@ -108,6 +119,7 @@ export const formats = [
   {
     id: 'txt',
     name: 'Text',
+    reader: 'Numbered lines, and find in the whole file',
     mark: (
       <>
         <path d="M2.5 8V5.5H15V8M8.75 5.5v13m-3 0h6" strokeWidth="2.1" />
