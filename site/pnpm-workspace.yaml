@@ -5,6 +5,7 @@ allowBuilds:
   es5-ext: false
   esbuild: false
   vue-demi: false
+  workerd: false
 # vocs reads frontmatter through a toml release with open advisories.
 overrides:
   toml: 5.0.1

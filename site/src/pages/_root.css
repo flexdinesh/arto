@@ -4,18 +4,7 @@
  * Vocs loads this file on every page, after its own styles. Its ramp runs dark
  * to light: gray2 and gray14 are the page, gray6 and gray12 borders and text.
  */
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
-
-/* Arial at Geist's size, so text keeps its lines when Geist loads. */
-@font-face {
-  font-family: "Geist Fallback";
-  src: local("Arial"), local("Liberation Sans");
-  size-adjust: 104.76%;
-  ascent-override: 95.94%;
-  descent-override: 28.16%;
-  line-gap-override: 0%;
-}
+@import "../fonts.css";
 
 :root {
   --vocs-color-gray1: #1a1b1e;
@@ -44,7 +33,7 @@
   --site-accent-ink: light-dark(#ffffff, #10201b);
   --site-selection: light-dark(#c0e2c8, #32554e);
   --site-sans: "Geist Variable", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
-  --site-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --site-mono: "Geist Mono Variable", "Geist Mono Fallback", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --vocs-font-family-sans: var(--site-sans);
   --vocs-font-family-mono: var(--site-mono);

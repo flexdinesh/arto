@@ -28,8 +28,12 @@ description = "Serve the public website and docs (site/) with live reload"
 run = "bash scripts/site.sh dev"
 
 [tasks."site:build"]
-description = "Typecheck and build the public website and docs into site/dist (SITE_URL sets the public origin)"
+description = "Typecheck, build and check the public website and docs into site/dist"
 run = "bash scripts/site.sh build"
+
+[tasks."site:preview"]
+description = "Build the public website and docs and serve them the way Cloudflare does (:8787)"
+run = "bash scripts/site.sh preview"
 
 [tasks."test:frontend"]
 description = "Check generated API types, build, typecheck, lint and test the React app in isolation"

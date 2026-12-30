@@ -9,7 +9,8 @@
   "scripts": {
     "build": "vocs build",
     "dev": "vocs dev",
-    "preview": "vocs preview",
+    "check:output": "node scripts/check-output.mjs",
+    "preview": "wrangler dev",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -18,13 +19,14 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "vocs": "2.14.1",
-    "waku": "1.0.0-rc.3"
+    "waku": "1.0.0-rc.5"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "5.9.3",
-    "vite": "8.4.6"
+    "vite": "8.4.6",
+    "wrangler": "4.160.0"
   }
 }

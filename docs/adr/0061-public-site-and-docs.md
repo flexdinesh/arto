@@ -13,10 +13,11 @@ signed-out `/` of every deployed instance, tied to app releases and `noindex`.
 - **A separate static site in `site/`.** Vocs builds the landing page and the
   user docs to plain files, hosted on Cloudflare. It has its own pnpm package and
   is never part of the binary, the image or their validation.
-- **No domain in the repository.** `SITE_URL` in the host's build settings sets
-  the public origin, and the route is set at the host. Examples use
-  `arto.example.com`. The README links to the docs' source files and installs
-  from the raw GitHub URL. Error messages keep naming files under `docs/`.
+- **The site is `https://getarto.app`** (amended: it had no domain in the
+  repository, and its origin came from `SITE_URL`). `site/src/links.ts` names it,
+  and the README links to its docs. The route is set at the host. Examples of an
+  instance still use `arto.example.com`. The README installs from the raw GitHub
+  URL. Error messages keep naming files under `docs/`.
 - **One page per fact.** User docs live in `site/src/pages/docs`: Start (2),
   Guides (6) and Reference (4). `docs/` keeps architecture, decisions and
   contributor and maintainer notes.
@@ -32,8 +33,12 @@ signed-out `/` of every deployed instance, tied to app releases and `noindex`.
 
 - Text can change without an app release. The docs describe `main`, so a change
   to a command, setting or limit updates its page in the same pull request.
-- `mise run site:build` checks links and types on the host. Required validation
-  covers only the agent setup text.
+- `mise run site:build` checks links, types and the built output
+  (`site/scripts/check-output.mjs`: head tags, headings, redirects, cache rules)
+  on the host. Required validation covers only the agent setup text.
+- Page URLs have no trailing slash. Files with a content hash in their name are
+  cached for a year (`site/public/_headers`); pages are revalidated.
+- `waku` is pinned to 1.0.0-rc.5: Vocs 2.14.1 does not build with rc.6 to rc.8.
 
 ## Alternatives
 
