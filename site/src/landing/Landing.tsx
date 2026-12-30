@@ -1,5 +1,6 @@
 import './landing.css'
 import { repo } from '../links'
+import { Footer } from '../pages/_slots'
 import { Copy } from './Copy'
 import { formats } from './formats'
 
@@ -11,10 +12,7 @@ export function Landing() {
     <div className="landing">
       <nav className="landing-nav" aria-label="Main">
         <a className="landing-logo" href="/">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <rect x="21" y="5" width="9" height="22" />
-            <circle cx="13" cy="16" r="11" />
-          </svg>
+          <Mark />
           arto
         </a>
         <a href="/docs">Docs</a>
@@ -69,38 +67,81 @@ export function Landing() {
         </div>
         <p className="landing-sample">Sample content.</p>
 
-        <section className="landing-formats">
+        <div className="landing-band">
+          <div className="landing-cells landing-places">
+            <section>
+              <h2>On your machine</h2>
+              <p>A desktop app and a private library, with no account, token or open port.</p>
+              <a href="/docs/quick-start">Quick start</a>
+            </section>
+            <section>
+              <h2>On your server</h2>
+              <p>
+                Read on your phone and share with your team or by link. It is a separate library.
+              </p>
+              <a href="/docs/self-host">Self-host</a>
+            </section>
+          </div>
+        </div>
+
+        <section className="landing-band landing-formats">
           <h2>Every format opens in a reader made for it.</h2>
-          <ul>
+          <ul className="landing-cells">
             {formats.map((format) => (
               <li key={format.id}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" data-format={format.id}>
                   {format.mark}
                 </svg>
-                {format.name}
+                <div>
+                  <b>{format.name}</b>
+                  <p>{format.reader}</p>
+                </div>
               </li>
             ))}
+            <li>
+              <a href="/docs/formats">When to use each format</a>
+            </li>
           </ul>
         </section>
 
-        <div className="landing-facts">
-          <p>
-            Keep your library <a href="/docs/quick-start">on your machine</a>, private, with no
-            account, token or open port.
-          </p>
-          <p>
-            Or <a href="/docs/self-host">on your server</a>, to read on your phone and share with
-            your team or by link. It is a separate library.
-          </p>
-          <p>
-            <a href="/docs/agents">Any agent</a> can use arto if it can run a command or speak MCP.
-          </p>
-          <p>
-            <a href={repo}>Open source</a> under MIT. Arto sends nothing home.
-          </p>
+        <div className="landing-band">
+          <div className="landing-cells landing-more">
+            <p>
+              <a href="/docs/agents">Any agent</a>
+              It can use arto if it can run a command or speak MCP.
+            </p>
+            <p>
+              <a href="/docs/artifacts">Every version</a>
+              One agent can continue what another started.
+            </p>
+            <p>
+              <a href="/docs/library">Find it later</a>
+              Search, collections and ordered series.
+            </p>
+            <p>
+              <a href={repo}>Open source</a>
+              Under MIT. Arto sends nothing home.
+            </p>
+          </div>
         </div>
       </main>
+      <footer className="landing-band landing-footer">
+        <span className="landing-logo">
+          <Mark />
+          arto
+        </span>
+        <Footer />
+      </footer>
     </div>
+  )
+}
+
+function Mark() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="21" y="5" width="9" height="22" />
+      <circle cx="13" cy="16" r="11" />
+    </svg>
   )
 }
 

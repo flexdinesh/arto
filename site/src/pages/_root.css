@@ -7,6 +7,16 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
+/* Arial at Geist's size, so text keeps its lines when Geist loads. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 104.76%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+
 :root {
   --vocs-color-gray1: #1a1b1e;
   --vocs-color-gray2: #202226;
@@ -33,7 +43,7 @@
   --site-accent: light-dark(#12664f, #94dcc8);
   --site-accent-ink: light-dark(#ffffff, #10201b);
   --site-selection: light-dark(#c0e2c8, #32554e);
-  --site-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --site-sans: "Geist Variable", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
   --site-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --vocs-font-family-sans: var(--site-sans);
@@ -61,6 +71,44 @@ html [data-v-content] :where(h1, h2, h3) {
 
 html [data-v-content] h1 {
   letter-spacing: -0.032em;
+}
+
+/*
+ * Vocs sizes the docs column in ch, so the whole layout moves when Geist loads.
+ * This is the same width in rem.
+ */
+:root {
+  --vocs-spacing-content: calc(46.5rem + (var(--vocs-spacing-content-px) * 2));
+}
+
+/*
+ * Below 1376px Vocs adds the "On this page" bar once the page is interactive,
+ * which pushes the text down. This stands in its place, at the same height, until then.
+ */
+@media (width < 1376px) {
+  [data-v-main]:not(:has(> [data-v-outline-mobile])):has(> [data-v-content] :is(h2, h3)[id])::before {
+    content: "On this page";
+    display: block;
+    padding: 0.75rem var(--vocs-spacing-content-px);
+    padding-left: calc(var(--vocs-spacing-content-px) + 1.125rem);
+    border-bottom: 1px solid var(--vocs-border-color-primary);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+}
+
+@media (1080px <= width < 1376px) {
+  [data-v-main]:not(:has(> [data-v-outline-mobile])):has(> [data-v-content] :is(h2, h3)[id])::before {
+    border-top: 1px solid transparent;
+  }
+}
+
+/* End the docs links level with the page, not at the edge of a wide screen. */
+@media (width >= 1080px) {
+  [data-v-sidebar] > [data-v-gutter-top] {
+    padding-right: calc(var(--vocs-spacing-gutter) - var(--vocs-spacing-sidebar) + 1rem);
+  }
 }
 
 .site-footer {
