@@ -721,6 +721,46 @@ func (s *Service) setVisibilityTx(ctx context.Context, tx *store.WriteTx, a Acto
 	return out, s.insertRevision(ctx, tx, out, "visibility: "+string(visibility), via, now)
 }
 
+// SetArchived archives or restores a post the actor can read in its team
+// (ADR 0065), for its author or an admin of the team. Anyone else gets
+// ErrNotFound. It changes neither the version nor the update time and records
+// no revision, so a restored post returns to its place. Repeating it is a
+// no-op.
+func (s *Service) SetArchived(ctx context.Context, a Actor, id string, archived bool) (Post, error) {
+	if err := requireActor(a); err != nil {
+		return Post{}, err
+	}
+	now := s.clock()
+	var out Post
+	err := s.db.Tx(ctx, func(tx *store.WriteTx) error {
+		p, err := s.getReadable(ctx, tx, a.UserID, id)
+		if err != nil {
+			return err
+		}
+		if p.TeamID != a.TeamID {
+			return ErrNotFound
+		}
+		if p.AuthorID != a.UserID {
+			if err := s.requireTeamAdmin(ctx, tx, a); err != nil {
+				return err
+			}
+		}
+		if p.IsArchived() != archived {
+			var at any
+			p.ArchivedAt = time.Time{}
+			if archived {
+				at, p.ArchivedAt = s.db.TimeArg(now), now
+			}
+			if _, err := tx.ExecContext(ctx, `UPDATE posts SET archived_at = $1 WHERE id = $2`, at, p.ID); err != nil {
+				return fmt.Errorf("posts: set archived: %w", err)
+			}
+		}
+		out = p
+		return nil
+	})
+	return out, err
+}
+
 // Delete removes a post in the actor's team, with its revisions and search
 // document, when the actor wrote it or is an admin of the team. Anyone else
 // gets ErrNotFound.

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"mime"
 	"net/http"
@@ -42,6 +43,7 @@ type spaEntry struct {
 	Metric     string       `json:"metric"`
 	UpdatedAt  time.Time    `json:"updatedAt"`
 	Status     posts.Status `json:"status"`
+	Archived   bool         `json:"archived"`
 	Visibility string       `json:"visibility"`
 	Author     string       `json:"author"`
 	Summary    string       `json:"summary"`
@@ -74,12 +76,16 @@ type spaLibrary struct {
 	Offset  int               `json:"offset"`
 	Limit   int               `json:"limit"`
 	Formats []spaFormatOption `json:"formats"`
+	// ArchivedTotal counts the archived matches an empty result left out.
+	ArchivedTotal int `json:"archivedTotal"`
 }
 
 type spaSearch struct {
 	Items  []spaEntry `json:"items"`
 	Groups []spaGroup `json:"groups"`
 	Total  int        `json:"total"`
+	// ArchivedTotal counts the archived matches an empty result left out.
+	ArchivedTotal int `json:"archivedTotal"`
 }
 
 type spaRecent struct {
@@ -95,22 +101,24 @@ type spaReadingOrder struct {
 
 type spaArtifact struct {
 	spaReader
-	Order      *spaReadingOrder `json:"order,omitempty"`
-	ID         string           `json:"id"`
-	Title      string           `json:"title"`
-	Path       string           `json:"path"`
-	Format     string           `json:"format"`
-	BodyHTML   string           `json:"bodyHtml"`
-	Byline     string           `json:"byline"`
-	UpdatedAt  time.Time        `json:"updatedAt"`
-	Status     posts.Status     `json:"status"`
-	Visibility string           `json:"visibility"`
-	CanEdit    bool             `json:"canEdit"`
-	CanDelete  bool             `json:"canDelete"`
-	Home       string           `json:"home"`
-	Version    int              `json:"version"`
-	CopyURL    string           `json:"copyUrl"`
-	Summary    string           `json:"summary"`
+	Order     *spaReadingOrder `json:"order,omitempty"`
+	ID        string           `json:"id"`
+	Title     string           `json:"title"`
+	Path      string           `json:"path"`
+	Format    string           `json:"format"`
+	BodyHTML  string           `json:"bodyHtml"`
+	Byline    string           `json:"byline"`
+	UpdatedAt time.Time        `json:"updatedAt"`
+	Status    posts.Status     `json:"status"`
+	// ArchivedAt is absent for link readers, who are not told.
+	ArchivedAt *time.Time `json:"archivedAt,omitempty"`
+	Visibility string     `json:"visibility"`
+	CanEdit    bool       `json:"canEdit"`
+	CanDelete  bool       `json:"canDelete"`
+	Home       string     `json:"home"`
+	Version    int        `json:"version"`
+	CopyURL    string     `json:"copyUrl"`
+	Summary    string     `json:"summary"`
 }
 
 type spaError struct {
@@ -244,7 +252,7 @@ func (h *Handler) spaEntries(list []posts.Post, viewer string, in map[string][]p
 	for _, p := range list {
 		e := spaEntry{
 			ID: p.ID, Title: label(p), Path: postURL(p), Format: formatName(p.Format),
-			Metric: artifactMetric(p), UpdatedAt: p.UpdatedAt, Status: p.Status,
+			Metric: artifactMetric(p), UpdatedAt: p.UpdatedAt, Status: p.Status, Archived: p.IsArchived(),
 			Visibility: b.Vis(p.Visibility, "").Kind, Summary: artifactSummary(p),
 			Cover: gridCover(p.CoverImageURL), Groups: []spaPlace{},
 		}
@@ -262,6 +270,18 @@ func (h *Handler) spaEntries(list []posts.Post, viewer string, in map[string][]p
 		out = append(out, e)
 	}
 	return out
+}
+
+// listArtifacts returns q's page. When nothing matches and q leaves archived
+// artifacts out, it also counts the archived matches so the reader can be told.
+func (h *Handler) listArtifacts(ctx context.Context, q posts.AdminQuery) (posts.AdminPage, int, error) {
+	page, err := h.posts.ListMetadata(ctx, q)
+	if err != nil || page.Total > 0 || q.Archived != "" {
+		return page, 0, err
+	}
+	q.Archived, q.Offset, q.Limit = posts.ArchivedOnly, 0, 1
+	archived, err := h.posts.ListMetadata(ctx, q)
+	return page, archived.Total, err
 }
 
 func (h *Handler) spaLibrary(w http.ResponseWriter, r *http.Request, a posts.Actor) {
@@ -283,9 +303,9 @@ func (h *Handler) spaLibrary(w http.ResponseWriter, r *http.Request, a posts.Act
 		h.spaFail(w, r, err)
 		return
 	}
-	page, err := h.posts.ListMetadata(ctx, posts.AdminQuery{
+	page, archived, err := h.listArtifacts(ctx, posts.AdminQuery{
 		Actor: a, Scope: scope, Q: f.Q, Formats: f.Types, Status: f.Status, Visibility: f.Visibility,
-		Sort: f.Sort, Offset: f.Offset, Limit: libraryPageSize,
+		Archived: f.Archived, Sort: f.Sort, Offset: f.Offset, Limit: libraryPageSize,
 	})
 	if err != nil {
 		h.spaFail(w, r, err)
@@ -296,7 +316,7 @@ func (h *Handler) spaLibrary(w http.ResponseWriter, r *http.Request, a posts.Act
 		h.spaFail(w, r, err)
 		return
 	}
-	v := spaLibrary{Items: h.spaEntries(page.Posts, a.UserID, in), Total: page.Total, Offset: f.Offset, Limit: libraryPageSize, Formats: libraryFormats(stats)}
+	v := spaLibrary{Items: h.spaEntries(page.Posts, a.UserID, in), Total: page.Total, Offset: f.Offset, Limit: libraryPageSize, Formats: libraryFormats(stats), ArchivedTotal: archived}
 	_ = json.NewEncoder(w).Encode(v)
 }
 
@@ -317,18 +337,18 @@ func (h *Handler) spaSearch(w http.ResponseWriter, r *http.Request, a posts.Acto
 	if r.URL.Query().Get("limit") != "" {
 		limit = searchPageLimit
 	}
-	if f.Q == "" && f.Status == "" && len(f.Types) == 0 && f.Visibility == "" && !f.Mine {
+	if f.Q == "" && f.Status == "" && len(f.Types) == 0 && f.Visibility == "" && f.Archived == "" && !f.Mine {
 		limit = recentLimit
 	}
-	page, err := h.posts.ListMetadata(r.Context(), posts.AdminQuery{
+	page, archived, err := h.listArtifacts(r.Context(), posts.AdminQuery{
 		Actor: a, Scope: scope, Q: f.Q, Formats: f.Types, Status: f.Status,
-		Visibility: f.Visibility, Sort: "updated", Limit: limit,
+		Visibility: f.Visibility, Archived: f.Archived, Sort: "updated", Limit: limit,
 	})
 	if err != nil {
 		h.spaFail(w, r, err)
 		return
 	}
-	v := spaSearch{Items: h.spaEntries(page.Posts, a.UserID, nil), Total: page.Total, Groups: []spaGroup{}}
+	v := spaSearch{Items: h.spaEntries(page.Posts, a.UserID, nil), Total: page.Total, Groups: []spaGroup{}, ArchivedTotal: archived}
 	if f.Q != "" {
 		groups, _, err := h.posts.ListGroups(r.Context(), posts.GroupQuery{
 			Actor: a, Scope: scope, Q: f.Q, Visibility: posts.Visibility(f.Visibility), Limit: groupLimit,
@@ -390,6 +410,9 @@ func (h *Handler) spaArtifact(w http.ResponseWriter, r *http.Request, u identity
 		Visibility: base{Teams: h.teamsOn()}.Vis(p.Visibility, "").Kind,
 		CanEdit:    rd.Author, CanDelete: !rd.Public && h.canDelete(u.ID, p, team), Home: home, Version: p.Version,
 		Summary: artifactSummary(p),
+	}
+	if !rd.Public && p.IsArchived() {
+		v.ArchivedAt = &p.ArchivedAt
 	}
 	if !rd.Public || validID(r.URL.Query().Get("group")) {
 		// Link readers can follow an explicit readable group. Never discover

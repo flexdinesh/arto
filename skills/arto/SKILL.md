@@ -143,6 +143,16 @@ from Details. If you are changing metadata only, omit source flags. Read the
 latest metadata before updating so you keep the owner's edits. An empty
 summary, cover or canonical URL clears it. An empty slug regenerates it.
 
+Archive an artifact only when the user asks. It leaves the library, search and
+`artifact list`, and its links and collections keep working. `--archived only` or
+`include` finds it again.
+
+```sh
+arto artifact archive --id "$artifact_id" --json
+arto artifact list --archived only --json
+arto artifact unarchive --id "$artifact_id" --json
+```
+
 Report the returned `url` as a local artifact link (`arto://artifact/…`) and include the `id`. The link opens Arto on this machine. Terminal-only agents can use IDs and JSON throughout, including reading `body_markdown` and `artifact_html` with `artifact get`. `arto guide --json` returns the guide in `markdown`.
 
 ## Collections and series

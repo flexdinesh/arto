@@ -355,7 +355,7 @@ linkpreview) → store`.
   `*ValidationError{Field: "user"|"team"}`. Another team's row, another member's private post or
   draft, persona or image is `ErrNotFound`, never "forbidden". Lists take a `Scope`: `ScopeMine`
   (the actor's own posts) or `ScopeTeam` (plus published `team`/`link` posts of the team; with
-  teams off, own posts only). Writes are the author's; delete is the author's or a team admin's.
+  teams off, own posts only). Writes are the author's; delete and archive are the author's or a team admin's.
   Adapters pass `authn.User(ctx).ID` with `authn.Team(ctx)` (web, account) or the token's user
   and team (MCP). Admins see only
   their own content; `/admin` shows instance totals from `InstanceStats` and per-team counts from `posts.TeamCounts`, never content. The only ops not scoped to an owner are `RerenderStale`, `posts.GetPublic`
@@ -601,12 +601,12 @@ paths, bare IDs for artifacts with a slug, and stale slugs to the canonical path
 the query string. Signed in → `posts.GetReadable(user, id)` (own posts of any status, published
 `team`/`link` posts of the user's teams) → the author gets the owner view in the app shell: a bar with Preview / Markdown (/ HTML) views, status and
 visibility pickers (`POST /p/{id}/status|visibility`), copy link, focus, the Details / Revisions
-panel (`?panel=`) and a menu with delete (`POST /p/{id}/delete`); mutations check same-origin, pass
+panel (`?panel=`) and a menu with archive (`POST /p/{id}/archive`) and delete (`POST /p/{id}/delete`); mutations check same-origin, pass
 `via: "web"` and redirect back keeping view and panel (PRG). Revisions and diffs are
 `/p/{id}/revisions/{v}[/diff]`. `?focus=1` renders only the artifact and a dock. A teammate gets
 the reader view (author byline, no owner controls, revisions, description or preview tags; the
 page acts in the post's team for a member, a back arrow to its library; an admin of that team also gets
-Delete); `web.readablePost` makes the same checks for the
+Archive and Delete); `web.readablePost` makes the same checks for the
 page, focus, `/_/artifacts/{id}` and `/_/md/{id}`. On a miss (deployed) → `posts.GetPublic(id)` (published, link, owner not disabled) → non-owner view; anonymous
 visitors get the clean reader (site bar with "Sign in", no trail). Still not found → anonymous 303 `/login?next=…`
 (for every id, so existence never leaks), signed in 404. Both views serve the stored HTML plus a
@@ -910,7 +910,7 @@ close DB pools → flush and stop telemetry → exit
 
 | Table | Notes |
 | --- | --- |
-| `posts` | `id` (12-char base32), `user_id` (owner), `persona_id`, `slug`, title, summary, `body_markdown`, `body_html`, `body_text`, `artifact_html`, status, `visibility` (`private` / `team` / `link`), `team_id` (the post's team for life), active `format` (`page` / `slides` / `html` / `design` / `markdown` / `mermaid` / `txt` / `log` / `json` / `csv` / `image`), alt text, `version`, `render_version`, word count, `screen_count` (design previews only), cover/canonical URL, created/updated/published timestamps; indexes lead with `user_id` or `team_id` |
+| `posts` | `id` (12-char base32), `user_id` (owner), `persona_id`, `slug`, title, summary, `body_markdown`, `body_html`, `body_text`, `artifact_html`, status, `visibility` (`private` / `team` / `link`), `team_id` (the post's team for life), active `format` (`page` / `slides` / `html` / `design` / `markdown` / `mermaid` / `txt` / `log` / `json` / `csv` / `image`), alt text, `version`, `render_version`, word count, `screen_count` (design previews only), cover/canonical URL, created/updated/published/archived timestamps; indexes lead with `user_id` or `team_id` |
 | `personas` | `user_id`, `handle` (unique per user), name, `brief`, `archived_at` |
 | `post_revisions` | `(post_id, version)` snapshot of every create/update/status/visibility change (incl. `visibility`, `format` and, for a `team` post, the team's id and name at the time in `audience_team_id`/`audience_team_name`) + edit note + `via` (e.g. `web`, `oauth:<connection ID>`) |
 | `team_post_preferences` | `(team_id, user_id)` → `default_visibility` (`private` / `team` / `link`), the member's override; no row, or one not settable in this mode, = the team's default |

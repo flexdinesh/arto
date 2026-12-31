@@ -61,6 +61,18 @@
             }
           },
           {
+            "name": "archived",
+            "in": "query",
+            "description": "Archived artifacts are left out by default.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "include",
+                "only"
+              ]
+            }
+          },
+          {
             "name": "scope",
             "in": "query",
             "schema": {
@@ -154,6 +166,18 @@
             }
           },
           {
+            "name": "archived",
+            "in": "query",
+            "description": "Archived artifacts are left out by default.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "include",
+                "only"
+              ]
+            }
+          },
+          {
             "name": "scope",
             "in": "query",
             "schema": {
@@ -237,6 +261,18 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Archived artifacts are left out by default.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "include",
+                "only"
+              ]
             }
           },
           {
@@ -338,6 +374,18 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Archived artifacts are left out by default.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "include",
+                "only"
+              ]
             }
           },
           {
@@ -2510,6 +2558,7 @@
           "metric",
           "updatedAt",
           "status",
+          "archived",
           "visibility",
           "author",
           "summary",
@@ -2538,6 +2587,9 @@
           },
           "status": {
             "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
           },
           "visibility": {
             "type": "string"
@@ -2609,7 +2661,8 @@
           "total",
           "offset",
           "limit",
-          "formats"
+          "formats",
+          "archivedTotal"
         ],
         "properties": {
           "items": {
@@ -2632,6 +2685,10 @@
             "items": {
               "$ref": "#/components/schemas/FormatOption"
             }
+          },
+          "archivedTotal": {
+            "type": "integer",
+            "description": "Archived matches left out of an empty result."
           }
         }
       },
@@ -2661,7 +2718,8 @@
         "required": [
           "items",
           "groups",
-          "total"
+          "total",
+          "archivedTotal"
         ],
         "properties": {
           "items": {
@@ -2678,6 +2736,10 @@
           },
           "total": {
             "type": "integer"
+          },
+          "archivedTotal": {
+            "type": "integer",
+            "description": "Archived matches left out of an empty result."
           }
         }
       },
@@ -2805,6 +2867,11 @@
           },
           "status": {
             "type": "string"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Absent unless archived, and always for link readers."
           },
           "visibility": {
             "type": "string"

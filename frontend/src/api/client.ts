@@ -30,7 +30,14 @@ const common = {
   summary: text,
 }
 const items = z.array(
-  z.object({ ...common, metric: text, author: text, cover: text, groups: z.array(place) }),
+  z.object({
+    ...common,
+    archived: z.boolean(),
+    metric: text,
+    author: text,
+    cover: text,
+    groups: z.array(place),
+  }),
 )
 
 const designScreen = z.object({
@@ -56,10 +63,14 @@ export const responses = {
     offset: count,
     limit: count.positive(),
     formats: z.array(z.object({ value: text, label: text, count })),
+    archivedTotal: count,
   }) satisfies z.ZodType<Library>,
-  search: z.object({ items, total: count, groups: z.array(group) }) satisfies z.ZodType<
-    Schema["Search"]
-  >,
+  search: z.object({
+    items,
+    total: count,
+    groups: z.array(group),
+    archivedTotal: count,
+  }) satisfies z.ZodType<Schema["Search"]>,
   recent: z.object({ items }) satisfies z.ZodType<Schema["Recent"]>,
   source: sourceSchema satisfies z.ZodType<Schema["Source"]>,
   artifact: z
@@ -92,6 +103,7 @@ export const responses = {
       home,
       version: count.positive(),
       copyUrl: text,
+      archivedAt: z.iso.datetime({ offset: true }).optional(),
       order: z
         .object({
           groups: z.array(group).min(1),

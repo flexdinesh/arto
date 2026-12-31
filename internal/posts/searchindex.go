@@ -35,7 +35,8 @@ type SearchIndex interface {
 // IndexQuery asks a SearchIndex for one actor's matches under Scope (see
 // scopeWhere); Teams is set by Service from Options.Teams. Text is free text:
 // each word is an AND-joined prefix term and no index syntax gets through.
-// Empty Status, Format or Persona (a normalized handle) match any.
+// Empty Status, Format or Persona (a normalized handle) match any. Archived
+// posts match only when Archived asks for them.
 // A nonempty Formats restricts matches to any of those active formats. Limit
 // <= 0 returns every match from Offset on. Snippets asks for body snippets.
 type IndexQuery struct {
@@ -47,6 +48,7 @@ type IndexQuery struct {
 	Format   Format
 	Formats  []Format
 	Persona  string
+	Archived Archived
 	Limit    int
 	Offset   int
 	Snippets bool
@@ -99,7 +101,7 @@ func formatFilter(a *args, p string, formats []Format) string {
 // indexFilters returns q's scope and filter conditions on the posts table
 // aliased p, for both indexes.
 func indexFilters(a *args, q IndexQuery, p string) []string {
-	where := activeScopeWhere(a, q.Actor, q.Scope, q.Teams, p)
+	where := archivedWhere(activeScopeWhere(a, q.Actor, q.Scope, q.Teams, p), q.Archived, p)
 	if q.Status != "" {
 		where = append(where, p+".status = "+a.add(string(q.Status)))
 	}

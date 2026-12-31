@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"unicode/utf8"
 
 	"github.com/flexdinesh/arto/internal/posts"
@@ -27,6 +28,8 @@ const (
 	noticeLink              = "post-link"
 	noticePrivate           = "post-private"
 	noticeTeam              = "post-team"
+	noticeArchived          = "post-archived"
+	noticeUnarchived        = "post-unarchived"
 	noticePostDeleted       = "post-deleted"
 	noticePostGone          = "post-gone"
 	noticeMetadataSaved     = "metadata-saved"
@@ -43,6 +46,8 @@ var noticeKinds = map[string]string{
 	noticeLink:              "ok",
 	noticePrivate:           "ok",
 	noticeTeam:              "ok",
+	noticeArchived:          "ok",
+	noticeUnarchived:        "ok",
 	noticePostDeleted:       "ok",
 	noticePostGone:          "error",
 	noticeMetadataSaved:     "ok",
@@ -62,12 +67,23 @@ type flash struct {
 	Team  string `json:"m,omitempty"` // the team's name, for post-team
 	Teams bool   `json:"e,omitempty"` // teams on: link posts are listed in the team
 	Local bool   `json:"-"`
+	From  string `json:"-"` // the library view's query, for an undo to return to
 }
 
 // Kind is the ui-flash tone: "ok" or "error".
 func (f flash) Kind() string { return noticeKinds[f.Code] }
 
 func (f flash) PostPath() string { return postURL(posts.Post{ID: f.ID, Slug: f.Slug}) }
+
+// UndoPath restores the artifact an archive notice names and returns to the
+// library view it left.
+func (f flash) UndoPath() string {
+	path := "/p/" + url.PathEscape(f.ID) + "/archive"
+	if f.From != "" {
+		path += "?from=" + url.QueryEscape(f.From)
+	}
+	return path
+}
 
 func (h *Handler) setFlash(w http.ResponseWriter, f flash) {
 	if utf8.RuneCountInString(f.Title) > flashTitle {

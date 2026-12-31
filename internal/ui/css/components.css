@@ -1549,6 +1549,8 @@ summary.team-switch__toggle:hover, .team-switch[open] > .team-switch__toggle { b
 .flash:has(> [data-flash-dismiss]) { padding: var(--spacing-1) var(--spacing-1) var(--spacing-1) var(--spacing-3); }
 .flash:has(> [data-flash-dismiss])::before { margin-top: 0.8125rem; }
 .flash:has(> [data-flash-dismiss]) .flash__text { padding-block: 0.4375rem; }
+.flash__action { display: flex; flex: none; align-items: center; }
+.flash:has(> [data-flash-dismiss]) .flash__action { min-height: var(--control-h); }
 .flash .icon-btn { color: var(--color-text-3); }
 .flash .icon-btn:hover { background: color-mix(in srgb, var(--color-text) 8%, transparent); color: var(--color-text); }
 .flash.is-leaving { opacity: 0; transition: opacity var(--duration-leave) var(--ease-out); }

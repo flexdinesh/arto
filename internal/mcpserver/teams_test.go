@@ -208,7 +208,17 @@ func TestTeamScopedTokens(t *testing.T) {
 			}
 		}
 		mustContain(t, fails(t, on, "update_artifact", map[string]any{"id": teamPost, "title": "mine now"}),
-			"was written by Author; only its author can update it")
+			"was written by Author; only its author can change it")
+		mustContain(t, fails(t, on, "archive_artifact", map[string]any{"id": teamPost, "archived": true}), "only its author can change it")
+		mustContain(t, fails(t, on, "archive_artifact", map[string]any{"id": elsewhere, "archived": true}), "not found")
+		ok[agentops.ArchivePostResult](t, on, "archive_artifact", map[string]any{"id": own, "archived": true})
+		if got := ids(ok[teamList](t, on, "list_artifacts", map[string]any{"archived": "only"})); !slices.Equal(got, []string{own}) {
+			t.Errorf("archived list = %v, want %s", got, own)
+		}
+		if got := ids(ok[teamList](t, on, "list_artifacts", map[string]any{"scope": "mine"})); len(got) != 0 {
+			t.Errorf("default list has the archived artifact: %v", got)
+		}
+		ok[agentops.ArchivePostResult](t, on, "archive_artifact", map[string]any{"id": own, "archived": false})
 		mustContain(t, fails(t, on, "update_artifact", map[string]any{"id": privatePost, "title": "x"}), "not found")
 		mustContain(t, fails(t, off, "get_artifact", map[string]any{"id": linkPost}), "not found")
 		if p := ok[teamPersonas](t, on, "list_personas", nil); p.Team == nil || p.Team.Name != testkit.InstallationTeamName {

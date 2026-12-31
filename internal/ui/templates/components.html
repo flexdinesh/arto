@@ -183,11 +183,13 @@
 
 {{/* ui-flash: an alert: a tinted callout with a square marker. tone ok |
   error | info | need (something the owner must do now), text or body (HTML
-  slot from render), dismissible (adds the dismiss button js hooks up). */}}
+  slot from render), action (HTML slot: a form that
+  answers the notice, e.g. Undo), dismissible (adds the dismiss button js hooks up). */}}
 {{define "ui-flash" -}}
 {{- $t := oneOf .tone "ok" "error" "info" "need" -}}
 <div class="flash{{if eq $t "error"}} flash--error{{else if eq $t "info"}} flash--info{{else if eq $t "need"}} flash--need{{end}}{{with .class}} {{.}}{{end}}" role="{{if eq $t "error"}}alert{{else}}status{{end}}">
 <p class="flash__text">{{with .body}}{{.}}{{else}}{{.text}}{{end}}</p>
+{{- with .action}}{{.}}{{end}}
 {{- if .dismissible}}{{template "ui-icon-btn" (props "icon" "x" "label" "Dismiss" "attrs" (attrs "data-flash-dismiss" true "hidden" true))}}{{end -}}
 </div>
 {{- end}}

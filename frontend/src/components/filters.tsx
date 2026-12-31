@@ -4,6 +4,7 @@ import type { Library, Session } from "@/api/client"
 import type { Filters } from "@/urls"
 import { cn } from "@/lib/utils"
 import { useMedia, MOBILE_QUERY } from "@/lib/responsive"
+import { archivedLabels } from "./common"
 import { Format, Icon } from "./icons"
 import { Navigation } from "./shell"
 import { SearchButton } from "./search"
@@ -24,8 +25,13 @@ export function Toolbar({ session, filters: f, data }: Props) {
   const change = (patch: Filters) => ({ ...f, offset: undefined, ...patch })
   const reset = { sort: f.sort, view: f.view, scope: f.scope }
   const types = f.type ?? []
-  const active = !!(types.length || f.q || f.status || f.visibility)
-  const count = types.length + Number(!!f.status) + Number(!!f.visibility) + Number(!!f.scope)
+  const active = !!(types.length || f.q || f.status || f.visibility || f.archived)
+  const count =
+    types.length +
+    Number(!!f.status) +
+    Number(!!f.visibility) +
+    Number(!!f.archived) +
+    Number(!!f.scope)
   function choice<K extends keyof Filters>(
     label: string,
     key: K,
@@ -45,6 +51,14 @@ export function Toolbar({ session, filters: f, data }: Props) {
     ...(teamsEnabled ? [choice("Team", "visibility", "team")] : []),
     choice("Unlisted", "visibility", "link"),
   ]
+  const archived = [
+    choice("Hide", "archived", undefined),
+    choice("Include", "archived", "include"),
+    choice("Only", "archived", "only"),
+  ]
+  // The library never lists archived artifacts. Its search results can.
+  const searching = !!(f.q || f.archived)
+  const archivedLabel = f.archived && archivedLabels[f.archived]
   const statusLabel = f.status && statuses.find((c) => c.current)?.label
   const accessLabel = !local && f.visibility && access.find((c) => c.current)?.label
   const sorts = [
@@ -53,10 +67,12 @@ export function Toolbar({ session, filters: f, data }: Props) {
     choice("Published", "sort", "published"),
     choice("Title", "sort", "title"),
   ]
+  const sortLabel = sorts.find((c) => c.current)?.label ?? "Updated"
   const groups = [
-    { name: "Status", choices: statuses },
-    ...(!local ? [{ name: "Access", choices: access }] : []),
-    { name: "Sort by", choices: sorts },
+    { name: "Status", choices: statuses, title: statusLabel },
+    ...(!local ? [{ name: "Access", choices: access, title: accessLabel }] : []),
+    ...(searching ? [{ name: "Archived", choices: archived, title: archivedLabel }] : []),
+    { name: "Sort by", choices: sorts, title: sortLabel },
   ]
   function segments(name: string, choices: Choice[]) {
     return (
@@ -187,7 +203,6 @@ export function Toolbar({ session, filters: f, data }: Props) {
     </div>
   )
   const totalLabel = `${data.total.toLocaleString()} ${data.total === 1 ? "artifact" : "artifacts"}`
-  const sortLabel = sorts.find((c) => c.current)?.label ?? "Updated"
   const resetFilter = () => setFiltersOpen(false)
   const mobileHead = (
     <header className="lib-mobile">
@@ -249,11 +264,10 @@ export function Toolbar({ session, filters: f, data }: Props) {
             typeList,
             !!types.length,
           )}
-          {groups.map(({ name, choices }) => {
-            const current = choices.find((c) => c.current)?.label
-            return picker(
+          {groups.map(({ name, choices, title }) =>
+            picker(
               name,
-              current && current !== "All" ? current : name,
+              title || name,
               <nav className="pick__list" aria-label={name}>
                 {choices.map((c) => (
                   <PopoverClose
@@ -274,9 +288,9 @@ export function Toolbar({ session, filters: f, data }: Props) {
                   </PopoverClose>
                 ))}
               </nav>,
-              name !== "Sort by" && current !== "All",
-            )
-          })}
+              name !== "Sort by" && !!title,
+            ),
+          )}
         </div>
         <LayoutToggle home={home} filters={f} />
         <div className="pick pick--end lib__sheet">
@@ -308,7 +322,7 @@ export function Toolbar({ session, filters: f, data }: Props) {
       {(active || f.scope) && (
         <nav className="lib__chips" aria-label="Filters in effect">
           {f.scope && chip("Mine", { scope: undefined })}
-          {f.q && chip("“" + f.q + "”", { q: undefined })}
+          {f.q && chip("“" + f.q + "”", { q: undefined, archived: undefined })}
           {types.map((type) =>
             chip(data.formats.find((option) => option.value === type)?.label ?? type, {
               type: types.filter((t) => t !== type),
@@ -316,6 +330,7 @@ export function Toolbar({ session, filters: f, data }: Props) {
           )}
           {statusLabel && chip(statusLabel, { status: undefined })}
           {accessLabel && chip(accessLabel, { visibility: undefined })}
+          {archivedLabel && chip(archivedLabel, { archived: undefined })}
           {active && (
             <Link className="lib__clear" to={home} search={reset}>
               Clear

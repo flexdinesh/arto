@@ -197,6 +197,10 @@ func checkIndexFilters(t *testing.T, f fixture) {
 	slides := f.create(t, posts.CreateInput{Persona: "bob", Title: "Quokka deck", Format: posts.FormatSlides,
 		BodyMarkdown: "# One\n\n---\n\n# Two"})
 	f.create(t, posts.CreateInput{Title: "Unrelated"})
+	archived := f.create(t, posts.CreateInput{Title: "Quokka archive", Format: posts.FormatMarkdown})
+	if _, err := f.svc.SetArchived(t.Context(), f.act(f.owner), archived.ID, true); err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
 		name string
@@ -212,6 +216,8 @@ func checkIndexFilters(t *testing.T, f fixture) {
 		{"persona", posts.IndexQuery{Persona: "bob"}, []posts.Post{slides}},
 		{"persona and status", posts.IndexQuery{Persona: "alice", Status: posts.StatusDraft}, []posts.Post{draft}},
 		{"unknown persona", posts.IndexQuery{Persona: "nobody"}, nil},
+		{"with archived", posts.IndexQuery{Archived: posts.ArchivedInclude}, []posts.Post{published, draft, slides, archived}},
+		{"only archived", posts.IndexQuery{Archived: posts.ArchivedOnly}, []posts.Post{archived}},
 	}
 	for _, tc := range cases {
 		tc.q.Text = "quokka"

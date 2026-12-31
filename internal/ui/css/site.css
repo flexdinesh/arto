@@ -1064,6 +1064,8 @@ html:has(.lib, .media-grid) { scroll-padding-block: calc(var(--top-h) + var(--sp
 .lib-facts > * + *::before { content: "·"; margin-inline-end: var(--spacing-1); }
 .lib-author { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; }
 .lib-in, .lib-draft { display: inline-flex; align-items: center; }
+.lib-archived { display: inline-flex; align-items: center; white-space: nowrap; }
+.lib-archived .icon { width: 1em; height: 1em; margin-inline-end: var(--spacing-1); }
 .lib-draft .status { color: var(--color-text); font-size: inherit; font-weight: var(--font-weight-medium); }
 /* The menu of an artifact's groups stays its own control over the row's link,
    and open it covers the rows after it. */
@@ -1079,7 +1081,7 @@ html:has(.lib, .media-grid) { scroll-padding-block: calc(var(--top-h) + var(--sp
 @container library (width < 36rem) {
   .lib-in__long { display: none; }
   .lib-in__count { display: inline; }
-  .lib-facts:has(.lib-in):has(.lib-draft, .lib-author) > .lib-metric { display: none; }
+  .lib-facts:has(.lib-in):has(.lib-draft, .lib-archived, .lib-author) > .lib-metric { display: none; }
   .lib-updated__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lib-author { max-width: 6rem; }
   .lib-row .lib-facts { position: relative; }
@@ -1151,6 +1153,21 @@ html:has(.art-page) {
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
+/* Under the bar of an archived artifact: when, what it means and the way back. */
+.art-archived {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--gutter);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-compact);
+}
+.art-archived > .icon { flex: none; }
+.art-archived__text { flex: 1; min-width: 0; }
+.art-archived__text strong { margin-inline-end: var(--spacing-1); color: var(--color-text); font-weight: var(--font-weight-medium); }
 .art-bar__back { flex: none; margin-inline-start: calc(-1 * var(--spacing-2)); color: var(--color-text-2); }
 .art-bar__title { display: flex; flex: 1 1 0; align-items: center; gap: var(--spacing-2); min-width: 0; }
 .art-bar__title .format__mark { width: var(--rail-icon); height: var(--rail-icon); }
@@ -1522,7 +1539,7 @@ html:has(.art-page) {
 @container library (width < 46rem) {
   .lib-summary--wide, .lib-row--preview .lib-kind .format { display: none; }
   /* One line of facts: who and in which state come before how long. */
-  .lib-facts:has(.lib-draft, .lib-author, .lib-groups) > .lib-metric { display: none; }
+  .lib-facts:has(.lib-draft, .lib-archived, .lib-author, .lib-groups) > .lib-metric { display: none; }
 }
 @container library (width < 36rem) {
   .lib-row--preview { --library-pic: var(--library-pic-phone); }

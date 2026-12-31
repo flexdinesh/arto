@@ -20,7 +20,7 @@ type querier interface {
 
 const postSelect = `SELECT p.id, p.slug, p.title, p.summary, p.body_markdown, p.body_html, p.body_text,
 	p.cover_image_url, p.canonical_url, p.status, p.visibility, p.format, p.version, p.word_count,
-	p.created_at, p.updated_at, p.published_at,
+	p.created_at, p.updated_at, p.published_at, p.archived_at,
     CASE WHEN p.format IN ('html', 'design') THEN octet_length(p.artifact_html) WHEN p.format = 'json' THEN COALESCE(f.size_bytes, 0) ELSE 0 END,
     CASE WHEN p.format = 'mermaid' THEN ` + mermaidLineCount + ` ELSE COALESCE(f.lines, 0) END,
     CASE WHEN p.format = 'slides' THEN (length(p.body_html) - length(replace(p.body_html, '<section class="slide" ', ''))) / length('<section class="slide" ') ELSE 0 END, p.screen_count,
@@ -57,7 +57,7 @@ func scanPost(s scanner, extra ...any) (Post, error) {
 	dest := []any{
 		&p.ID, &p.Slug, &p.Title, &p.Summary, &p.BodyMarkdown, &p.BodyHTML, &p.BodyText,
 		&p.CoverImageURL, &p.CanonicalURL, &status, &visibility, &format, &p.Version, &p.WordCount,
-		store.ScanTime(&p.CreatedAt), store.ScanTime(&p.UpdatedAt), store.ScanTime(&p.PublishedAt),
+		store.ScanTime(&p.CreatedAt), store.ScanTime(&p.UpdatedAt), store.ScanTime(&p.PublishedAt), store.ScanTime(&p.ArchivedAt),
 		&p.ArtifactBytes, &p.sourceLineCount, &p.slideCount, &p.screenCount,
 		&p.Persona.Handle, &p.Persona.Name, &p.Persona.Archived, store.ScanTime(&p.Persona.CreatedAt), store.ScanTime(&p.Persona.UpdatedAt),
 		&p.AuthorID, &p.AuthorName, &p.TeamID,

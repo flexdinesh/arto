@@ -72,6 +72,7 @@ export function Search({
   const items = query ? (result.data?.items ?? []) : recent
   const groups = query ? (result.data?.groups ?? []) : []
   const count = items.length + groups.length
+  const archived = result.data?.archivedTotal ?? 0
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(value.trim()), 150)
@@ -325,10 +326,12 @@ export function Search({
           <ShellLink
             className="search__all"
             to={session.home}
-            search={{ q: query }}
+            search={{ q: query, archived: archived && !groups.length ? "include" : undefined }}
             onClick={close}
           >
-            Search all artifacts
+            {archived && !groups.length
+              ? `Show ${archived.toLocaleString()} archived ${archived === 1 ? "match" : "matches"}`
+              : "Search all artifacts"}
             <Icon name="arrow-right" small />
           </ShellLink>
         )}

@@ -817,6 +817,9 @@ Prefer text over screenshots of text: put code, logs and config in code blocks.
 - Keep the artifact's persona and voice. Fix what was asked; never rewrite an artifact wholesale or
   change its argument unless the user asked for that.
 - Changing the title regenerates the slug; old links still resolve by artifact ID.
+- To put away an artifact the user is done with, call `archive_artifact`, only when they ask.
+  It leaves the library, search and `list_artifacts`, while its links, collections and
+  version stay as they are. Find it with `archived: "only"` and restore it with `archived: false`.
 - To unpublish, set `status: "draft"`. {{if .Local}}The owner can delete artifacts in the library.{{else}}Deleting is admin-only.{{end}}
 
 ## Style

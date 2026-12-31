@@ -25,7 +25,7 @@ import (
 const agentUsage = `Agent commands:
   arto guide [--json]
   arto persona list [--json]
-  arto artifact check|create|get|list|update [flags]
+  arto artifact check|create|get|list|update|archive|unarchive [flags]
   arto group list|get|create|edit|add|remove|move|access|remove-unavailable|delete [flags]
   arto image upload --file PATH --alt TEXT [--json]
   arto mcp
@@ -174,11 +174,17 @@ func agentFlags(name string, flags *flag.FlagSet, files *artifactCLI) (string, f
 		flags.StringVar(&in.Visibility, "visibility", "", "link, private or all (default all; local: private or all); hosted Arto with teams also accepts team")
 		flags.StringVar(&in.Scope, "scope", "", "mine or team (default team: everything you can read)")
 		flags.StringVar(&in.Persona, "persona", "", "filter by persona handle")
+		flags.StringVar(&in.Archived, "archived", "", "exclude, include or only (default exclude)")
 		flags.IntVar(&in.Limit, "limit", 0, "page size (default 20, max 100)")
 		flags.IntVar(&in.Offset, "offset", 0, "number of matches to skip")
 		return "list_artifacts", func() (any, error) { return in, nil }
 	case "artifact update":
 		return "update_artifact", updateFlags(flags, files)
+	case "artifact archive", "artifact unarchive":
+		id := flags.String("id", "", "artifact ID (required)")
+		return "archive_artifact", func() (any, error) {
+			return agentops.ArchivePostInput{ID: *id, Archived: name == "artifact archive"}, required("--id", *id)
+		}
 	case "group list":
 		var in agentops.ListGroupsInput
 		flags.StringVar(&in.Kind, "kind", "", "collection or series (default both)")

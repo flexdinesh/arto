@@ -361,6 +361,60 @@ func returnTo(r *http.Request, p posts.Post, home string) string {
 	return v.URL(panel)
 }
 
+// archivePost archives a post or, with archived=0, restores it: its author or
+// (teams on) an admin of its team, as for delete. Archiving leaves for the
+// library, whose notice can undo it; restoring stays on the artifact unless it
+// is that undo.
+func (h *Handler) archivePost(w http.ResponseWriter, r *http.Request, userID string) {
+	id := r.PathValue("id")
+	if !validID(id) {
+		h.renderError(w, r, http.StatusNotFound)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
+	if err := r.ParseForm(); err != nil {
+		h.renderError(w, r, http.StatusBadRequest)
+		return
+	}
+	value := r.PostForm.Get("archived")
+	if value != "0" && value != "1" {
+		h.renderError(w, r, http.StatusBadRequest)
+		return
+	}
+	archived := value == "1"
+	p, err := h.posts.GetReadable(r.Context(), userID, id)
+	home := h.currentHome(r)
+	if err == nil {
+		team := h.postTeam(r.Context(), userID, p)
+		if !h.canDelete(userID, p, team) {
+			h.renderError(w, r, http.StatusNotFound)
+			return
+		}
+		home = h.homePath(team)
+		p, err = h.posts.SetArchived(r.Context(), posts.Actor{UserID: userID, TeamID: p.TeamID}, id, archived)
+	}
+	library := libraryReturn(r, home)
+	if errors.Is(err, posts.ErrNotFound) {
+		h.setFlash(w, flash{Code: noticePostGone})
+		redirect(w, r, library)
+		return
+	}
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	f := flash{Code: noticeUnarchived, Title: label(p), ID: p.ID, Slug: p.Slug}
+	target := returnTo(r, p, home)
+	if archived {
+		f.Code = noticeArchived
+	}
+	if archived || r.PostForm.Get("undo") == "1" {
+		target = library
+	}
+	h.setFlash(w, f)
+	redirect(w, r, target)
+}
+
 // deletePost is idempotent: deleting a missing post redirects with an
 // "already deleted" notice. Either way the library comes next. Its author
 // or (teams on) an admin of its team may delete a post they can read; any

@@ -221,7 +221,7 @@ func TestMethodNotAllowed(t *testing.T) {
 	t.Parallel()
 	f := newOwnerFixture(t)
 	p := f.create(t, posts.CreateInput{Title: "x"})
-	for _, path := range []string{"/p/" + p.ID + "/status", "/p/" + p.ID + "/visibility", "/p/" + p.ID + "/delete", "/media/abc/delete"} {
+	for _, path := range []string{"/p/" + p.ID + "/status", "/p/" + p.ID + "/visibility", "/p/" + p.ID + "/delete", "/p/" + p.ID + "/archive", "/media/abc/delete"} {
 		r := f.get(t, path)
 		if r.Code != http.StatusMethodNotAllowed || r.Header().Get("Allow") != "POST" {
 			t.Errorf("GET %s: status = %d allow = %q, want 405 POST", path, r.Code, r.Header().Get("Allow"))
