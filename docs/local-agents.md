@@ -78,6 +78,9 @@ arto artifact create --persona personal --format image --status draft --file dia
 arto artifact get --id "$artifact_id" --json
 arto artifact update --id "$artifact_id" --expected-version "$version" --body-file notes-v2.md --edit-note "Clarify the rollout" --json
 arto artifact list --query rollout --format page --status draft --visibility private --persona personal --limit 20 --offset 0 --json
+arto artifact archive --id "$artifact_id" --json
+arto artifact list --archived only --json
+arto artifact unarchive --id "$artifact_id" --json
 ```
 
 `artifact check` validates the proposed content without saving it. Inspect the JSON
@@ -145,7 +148,7 @@ executable's absolute path if the agent client lacks it on PATH.
 
 The process uses stdout for MCP messages only. It exposes the tools
 `get_artifact_guide`, `list_personas`, `check_artifact`, `create_artifact`, `get_artifact`, `list_artifacts`,
-`update_artifact`, `list_groups`, `get_group`, `change_group`, `begin_artifact_upload`, `put_artifact_chunk`,
+`update_artifact`, `archive_artifact`, `list_groups`, `get_group`, `change_group`, `begin_artifact_upload`, `put_artifact_chunk`,
 `abort_artifact_upload`, `read_artifact_file` and `upload_image`, plus the Markdown resources `arto://guide`
 and `arto://personas`. Use base64 image bytes in MCP and local files or stdin
 in the CLI. Both apply the same domain limits, validation and version checks.
@@ -182,6 +185,7 @@ URL of the form `/p/{slug}--{id}`. Use the stable `admin_url` (`/p/{id}`) for dr
 | `get_artifact` | `arto artifact get` |
 | `list_artifacts` | `arto artifact list` |
 | `update_artifact` | `arto artifact update` |
+| `archive_artifact` | `arto artifact archive`, `arto artifact unarchive` |
 | `list_groups` | `arto group list` |
 | `get_group` | `arto group get` |
 | `change_group` | `arto group create`, `edit`, `add`, `remove`, `move`, `access`, `remove-unavailable`, `delete` |

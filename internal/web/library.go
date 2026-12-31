@@ -19,8 +19,9 @@ type libraryFilter struct {
 	Home                        string
 	Q, Status, Visibility, Sort string
 	Types                       []posts.Format
-	Mine                        bool // scope=mine: only the viewer's own artifacts (teams on)
-	Grid                        bool // an old link that opens preview rows; only kept in addresses
+	Archived                    posts.Archived // search results only; the plain library never lists archived artifacts
+	Mine                        bool           // scope=mine: only the viewer's own artifacts (teams on)
+	Grid                        bool           // an old link that opens preview rows; only kept in addresses
 	Offset                      int
 }
 
@@ -56,6 +57,10 @@ func parseLibraryFilter(q url.Values) (libraryFilter, bool) {
 	default:
 		f.Visibility = ""
 	}
+	switch v := posts.Archived(q.Get("archived")); v {
+	case posts.ArchivedInclude, posts.ArchivedOnly:
+		f.Archived = v
+	}
 	if !slices.Contains(sorts, f.Sort) {
 		f.Sort = "updated"
 	}
@@ -66,7 +71,7 @@ func parseLibraryFilter(q url.Values) (libraryFilter, bool) {
 		f.Kind = posts.Series
 	}
 	if f.Kind != "" {
-		f.Q, f.Status, f.Types = "", "", nil
+		f.Q, f.Status, f.Types, f.Archived = "", "", nil, ""
 		if f.Sort == "published" {
 			f.Sort = "updated"
 		}
@@ -141,6 +146,7 @@ func (f libraryFilter) url() string {
 	}
 	for _, kv := range [][2]string{
 		{"q", f.Q}, {"status", f.Status}, {"visibility", f.Visibility},
+		{"archived", string(f.Archived)},
 	} {
 		if kv[1] != "" {
 			v.Set(kv[0], kv[1])
@@ -240,6 +246,8 @@ func (h *Handler) library(w http.ResponseWriter, r *http.Request, a posts.Actor,
 		title = "“" + f.Q + "” · Artifacts"
 	}
 	b := h.documentBase(title, "")
-	b.Flash = h.takeFlash(w, r)
+	if b.Flash = h.takeFlash(w, r); b.Flash != nil {
+		_, b.Flash.From, _ = strings.Cut(f.url(), "?")
+	}
 	h.renderReact(w, r, b)
 }

@@ -20,6 +20,7 @@ const chapter = {
   title: "Install",
   path: "/p/install--first",
   id: "first",
+  archived: false,
   metric: "",
   author: "",
   format: "page",

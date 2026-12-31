@@ -35,6 +35,7 @@ export const filters = z.object({
   offset: z.string().regex(/^\d+$/).optional().catch(undefined),
   status: z.enum(["draft", "published"]).optional().catch(undefined),
   visibility: z.enum(["team", "private", "link"]).optional().catch(undefined),
+  archived: z.enum(["include", "only"]).optional().catch(undefined),
   origin: z.literal("search").optional().catch(undefined),
 })
 export type Filters = z.infer<typeof filters>
@@ -44,6 +45,7 @@ export const searchFilters = filters.pick({
   scope: true,
   status: true,
   visibility: true,
+  archived: true,
 })
 export type SearchFilters = z.infer<typeof searchFilters>
 // Keep file cursors as strings. Go validates each cursor against the original.

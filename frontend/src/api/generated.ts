@@ -625,6 +625,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             status: string;
+            archived: boolean;
             visibility: string;
             author: string;
             summary: string;
@@ -649,6 +650,8 @@ export interface components {
             offset: number;
             limit: number;
             formats: components["schemas"]["FormatOption"][];
+            /** @description Archived matches left out of an empty result. */
+            archivedTotal: number;
         };
         FormatOption: {
             value: string;
@@ -659,6 +662,8 @@ export interface components {
             items: components["schemas"]["Entry"][];
             groups: components["schemas"]["Group"][];
             total: number;
+            /** @description Archived matches left out of an empty result. */
+            archivedTotal: number;
         };
         Recent: {
             items: components["schemas"]["Entry"][];
@@ -686,6 +691,11 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             status: string;
+            /**
+             * Format: date-time
+             * @description Absent unless archived, and always for link readers.
+             */
+            archivedAt?: string;
             visibility: string;
             canEdit: boolean;
             canDelete: boolean;
@@ -1387,6 +1397,8 @@ export interface operations {
                 q?: string;
                 status?: string;
                 visibility?: string;
+                /** @description Archived artifacts are left out by default. */
+                archived?: "include" | "only";
                 scope?: string;
                 sort?: string;
                 view?: string;
@@ -1418,6 +1430,8 @@ export interface operations {
                 type?: string[];
                 status?: string;
                 visibility?: string;
+                /** @description Archived artifacts are left out by default. */
+                archived?: "include" | "only";
                 scope?: string;
                 limit?: string;
             };
@@ -1466,6 +1480,8 @@ export interface operations {
                 q?: string;
                 status?: string;
                 visibility?: string;
+                /** @description Archived artifacts are left out by default. */
+                archived?: "include" | "only";
                 scope?: string;
                 sort?: string;
                 view?: string;
@@ -1499,6 +1515,8 @@ export interface operations {
                 type?: string[];
                 status?: string;
                 visibility?: string;
+                /** @description Archived artifacts are left out by default. */
+                archived?: "include" | "only";
                 scope?: string;
                 limit?: string;
             };

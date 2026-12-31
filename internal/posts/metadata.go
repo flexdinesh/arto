@@ -97,6 +97,7 @@ type Metadata struct {
 	CreatedAt      string        `json:"created_at"`
 	UpdatedAt      string        `json:"updated_at"`
 	PublishedAt    string        `json:"published_at,omitempty" jsonschema:"Time of first publication; absent if never published."`
+	ArchivedAt     string        `json:"archived_at,omitempty" jsonschema:"Time it was archived; absent unless archived. Archived artifacts stay out of the library and search."`
 	WordCount      int           `json:"word_count"`
 	ReadingMinutes int           `json:"reading_minutes"`
 	Metric         *Metric       `json:"metric,omitempty"`
@@ -111,7 +112,8 @@ func (p Post) Metadata(userID, visibility string) Metadata {
 		Persona: PersonaRef{Handle: p.Persona.Handle, Name: p.Persona.Name},
 		Status:  string(p.Status), Visibility: visibility, Version: p.Version,
 		CreatedAt: metadataTime(p.CreatedAt), UpdatedAt: metadataTime(p.UpdatedAt), PublishedAt: metadataTime(p.PublishedAt),
-		WordCount: p.WordCount, ReadingMinutes: p.ReadingMinutes,
+		ArchivedAt: metadataTime(p.ArchivedAt),
+		WordCount:  p.WordCount, ReadingMinutes: p.ReadingMinutes,
 		Metric: p.primaryMetric(),
 		File:   p.File,
 	}

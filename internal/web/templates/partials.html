@@ -68,7 +68,7 @@
 {{define "at"}}<time datetime="{{isoTime .}}">{{dateTime .}}</time>{{end}}
 
 {{define "flash"}}
-    {{template "ui-flash" (props "tone" .Kind "body" (render "flash-text" .) "dismissible" true "class" "app-flash")}}
+    {{template "ui-flash" (props "tone" .Kind "body" (render "flash-text" .) "action" (render "flash-action" .) "dismissible" true "class" "app-flash")}}
 {{- end}}
 
 {{/* flash-text is the notice for a flash code; every value is escaped here. */}}
@@ -80,6 +80,8 @@
         {{- else if eq .Code "post-link"}}“{{.Title}}” now opens for anyone with the link while it’s published.{{if .Teams}} Also listed in your team’s library.{{else}} Not listed or searchable.{{end}}
         {{- else if eq .Code "post-team"}}“{{.Title}}” is now visible to {{.Team}}. Members can open it while it’s published.
         {{- else if eq .Code "post-private"}}“{{.Title}}” is now private. Only you can open it.
+        {{- else if eq .Code "post-archived"}}Archived “{{.Title}}”.
+        {{- else if eq .Code "post-unarchived"}}“{{.Title}}” is back in the library and search.
         {{- else if eq .Code "post-deleted"}}Deleted “{{.Title}}” and its {{plural .N "revision" "revisions"}}.
         {{- else if eq .Code "post-gone"}}That artifact was already deleted. The list below is current.
         {{- else if eq .Code "group-saved"}}Details saved.
@@ -88,6 +90,9 @@
         {{- else if eq .Code "media-gone"}}Couldn’t delete <span class="mono">{{.ID}}</span>: it no longer exists. The list below is current.
         {{- end -}}
 {{end}}
+
+{{/* flash-action undoes the change a notice reports, where one click can. */}}
+{{define "flash-action"}}{{if and (eq .Code "post-archived") .ID}}<form class="flash__action" method="post" action="{{.UndoPath}}"><input type="hidden" name="archived" value="0"><input type="hidden" name="undo" value="1">{{template "ui-btn" (props "label" "Undo" "type" "submit" "size" "sm")}}</form>{{end}}{{end}}
 
 {{/* toc-list: a post's contents entries. The rail's links (spy true) are
   the ones site.js marks while reading. */}}

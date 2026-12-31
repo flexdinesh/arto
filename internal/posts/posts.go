@@ -100,6 +100,15 @@ const (
 	ScopeTeam Scope = "team"
 )
 
+// Archived selects archived posts in a list or search (ADR 0065). The zero
+// value leaves them out.
+type Archived string
+
+const (
+	ArchivedInclude Archived = "include"
+	ArchivedOnly    Archived = "only"
+)
+
 // ValidationError reports an invalid input field. Use errors.As to detect it.
 type ValidationError struct {
 	Field   string
@@ -166,6 +175,7 @@ type Post struct {
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	PublishedAt    time.Time // zero if never published
+	ArchivedAt     time.Time // zero unless archived
 	// Findings and FindingCount describe the submitted source on create or
 	// update. They are transient and omitted from reads.
 	Findings     []markdown.Finding
@@ -236,6 +246,9 @@ func (p Post) Slides() int {
 
 // IsPublished reports whether the post is published.
 func (p Post) IsPublished() bool { return p.Status == StatusPublished }
+
+// IsArchived reports whether the post is left out of the library and search.
+func (p Post) IsArchived() bool { return !p.ArchivedAt.IsZero() }
 
 // IsLink reports whether anyone with the link may read the post once it is
 // published.
@@ -354,11 +367,12 @@ type FeedQuery struct {
 
 // SearchQuery searches published posts in the actor's team under Scope.
 type SearchQuery struct {
-	Actor  Actor
-	Scope  Scope
-	Q      string
-	Cursor string
-	Limit  int
+	Actor    Actor
+	Scope    Scope
+	Archived Archived
+	Q        string
+	Cursor   string
+	Limit    int
 }
 
 // SearchHit is a search result. Snippet is HTML-escaped text with matches
@@ -390,6 +404,7 @@ type AdminQuery struct {
 	Format     string
 	Formats    []Format
 	Persona    string
+	Archived   Archived
 	Sort       string
 	Offset     int
 	Limit      int
@@ -402,7 +417,8 @@ type AdminPage struct {
 }
 
 // Stats summarizes the posts in an actor's team under a scope. Personas
-// counts the actor's own, archived ones included.
+// counts the actor's own, archived ones included. Archived posts are left out
+// of every other count.
 type Stats struct {
 	Collections int
 	Series      int

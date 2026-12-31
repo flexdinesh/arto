@@ -35,6 +35,7 @@ const entry: Entry = {
   status: "published",
   visibility: "team",
   updatedAt: "2026-09-01T00:00:00Z",
+  archived: false,
   metric: "2 min read",
   summary: "",
   author: "",
@@ -46,6 +47,7 @@ const library: Library = {
   total: 2,
   offset: 0,
   limit: 2,
+  archivedTotal: 0,
   formats: [
     { value: "page", label: "Pages", count: 1 },
     { value: "markdown", label: "Markdown", count: 0 },
@@ -103,7 +105,7 @@ function start(
     if (path.startsWith(account.home + "_/api/v1/library")) return Response.json(results)
     if (path === account.home + "_/api/v1/recent") return Response.json({ items: recent })
     if (path.startsWith(account.home + "_/api/v1/search?"))
-      return Response.json({ items: [entry], groups: [], total: 1 })
+      return Response.json({ items: [entry], groups: [], total: 1, archivedTotal: 0 })
     const [endpoint, params] = path.split("?")
     if (endpoint === "/_/files/item/2/page")
       return Response.json({
@@ -436,6 +438,28 @@ it("keeps filters when paging and resets offset after a type change", async () =
   await user.click(await screen.findByRole("checkbox", { name: /Markdown/ }))
   await waitFor(() =>
     expect(requests).toContain("/t/notes/_/api/v1/library?scope=mine&type=page&type=markdown"),
+  )
+})
+
+it("offers the archived filter only where the library shows search results", async () => {
+  start(session.home)
+  await screen.findByRole("region", { name: "Artifact results" })
+  expect(screen.queryByRole("button", { name: "Archived" })).toBeNull()
+  cleanup()
+  const { requests, user } = start(session.home + "?q=release&archived=include")
+  expect(await screen.findByRole("button", { name: "Archived: With archived" })).toBeTruthy()
+  expect(requests).toContain("/t/notes/_/api/v1/library?archived=include&q=release")
+  await user.click(screen.getByRole("link", { name: "Remove “release”" }))
+  await waitFor(() => expect(requests).toContain("/t/notes/_/api/v1/library"))
+})
+
+it("offers archived matches when a search finds nothing else", async () => {
+  const none = { ...library, items: [], total: 0, archivedTotal: 1 }
+  const { requests, user } = start(session.home + "?q=release", article, session, none)
+  await screen.findByText("1 archived artifact matches.")
+  await user.click(screen.getByRole("link", { name: "Show archived" }))
+  await waitFor(() =>
+    expect(requests).toContain("/t/notes/_/api/v1/library?archived=include&q=release"),
   )
 })
 

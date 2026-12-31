@@ -14,7 +14,7 @@ import { useSession, type Entry, type Session, type Library } from "@/api/client
 import { libraryQuery, pageAt } from "@/api/pages"
 import { z } from "zod"
 import { hasReader, stringifySearch, type Filters } from "./urls"
-import { Access, Age, EntryLink, Failure, Load } from "./components/common"
+import { Access, Age, Archived, archivedMatches, EntryLink, Failure, Load } from "./components/common"
 import { LibrarySkeleton, libraryTitle } from "./components/skeletons"
 import { Format, formatLabel, Icon } from "./components/icons"
 import { GroupLinks } from "./components/group-links"
@@ -325,6 +325,7 @@ function Row({
           <span className="status status--idle">Draft</span>
         </span>
       )}
+      {e.archived && <Archived />}
     </div>
   )
   // A search says why a row matched, in either layout and at any width.
@@ -390,8 +391,26 @@ function Empty({ filters, session, data }: { filters: Filters; session: Session;
     filters.type?.length ||
     filters.status ||
     filters.visibility ||
+    filters.archived ||
     filters.scope
   )
+  const archived = data.archivedTotal
+  if (archived && !filtered)
+    return (
+      <div className="empty">
+        <h2 className="empty__title">Everything is archived</h2>
+        <p className="empty__text">
+          {archived.toLocaleString()} archived {archived === 1 ? "artifact is" : "artifacts are"} hidden
+          from the library.
+        </p>
+        <p className="empty__actions">
+          <Link className="btn" to={session.home + "search"} search={{ archived: "only" }}>
+            Show archived
+          </Link>
+        </p>
+      </div>
+    )
+  const rescue = !!filters.q && archived > 0
   return (
     <div className="empty">
       <h2 className="empty__title">
@@ -403,8 +422,18 @@ function Empty({ filters, session, data }: { filters: Filters; session: Session;
               ? "Create your first artifact"
               : "No artifacts yet"}
       </h2>
+      {rescue && <p className="empty__text">{archivedMatches(archived)}.</p>}
       {past || filtered ? (
         <p className="empty__actions">
+          {rescue && (
+            <Link
+              className="btn btn--primary"
+              to={session.home}
+              search={{ ...filters, offset: undefined, archived: "include" }}
+            >
+              Show archived
+            </Link>
+          )}
           <Link
             className="btn"
             to={session.home}

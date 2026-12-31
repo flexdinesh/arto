@@ -135,6 +135,7 @@ func (h *Handler) registerContent(mux *http.ServeMux) {
 	page("GET /p/{id}/metadata/edit", h.editMetadata)
 	page("GET /p/{id}/add-to", h.addTo)
 	action("POST /p/{id}/status", h.setStatus)
+	action("POST /p/{id}/archive", h.archivePost)
 	action("POST /p/{id}/delete", h.deletePost)
 	mux.Handle("GET /_/artifacts/{id}", secure(http.HandlerFunc(h.artifactDocument)))
 	mux.Handle("GET /_/source/{id}", secure(h.sourceFile("")))
@@ -149,6 +150,7 @@ func (h *Handler) registerContent(mux *http.ServeMux) {
 	mux.Handle("GET /media/{id}/delete", secure(methodNotAllowed("POST")))
 	if !h.local() {
 		mux.Handle("GET /p/{id}/status", secure(methodNotAllowed("POST")))
+		mux.Handle("GET /p/{id}/archive", secure(methodNotAllowed("POST")))
 		mux.Handle("GET /p/{id}/delete", secure(methodNotAllowed("POST")))
 	}
 }

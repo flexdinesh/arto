@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react"
 import type { Entry } from "@/api/client"
-import { Access, Age } from "@/components/common"
+import { Access, Age, Archived } from "@/components/common"
 import { GroupLinks } from "@/components/group-links"
 import { Format, formatLabel, Icon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -259,6 +259,7 @@ export function Items({ group: g, change }: { group: Page; change: Change }) {
                     <span className="status status--idle">Draft</span>
                   </span>
                 )}
+                {item.archived && <Archived />}
               </div>
             </div>
             {adding && (

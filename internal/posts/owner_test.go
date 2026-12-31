@@ -157,6 +157,10 @@ func checkEmptyOwnerIsInvalid(t *testing.T, f fixture) {
 			_, err := f.svc.SetVisibility(ctx, a, p.ID, posts.VisibilityPrivate, "")
 			return err
 		},
+		"SetArchived": func(a posts.Actor) error {
+			_, err := f.svc.SetArchived(ctx, a, p.ID, true)
+			return err
+		},
 		"Delete": func(a posts.Actor) error { return f.svc.Delete(ctx, a, p.ID) },
 		"Get":    func(a posts.Actor) error { _, err := f.svc.Get(ctx, a, p.ID); return err },
 		"Feed":   func(a posts.Actor) error { _, err := f.svc.Feed(ctx, posts.FeedQuery{Actor: a}); return err },

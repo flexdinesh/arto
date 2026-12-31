@@ -49,9 +49,13 @@ func (s *Service) GetReadable(ctx context.Context, userID, id string) (Post, err
 	if userID == "" {
 		return Post{}, invalid("user", "required")
 	}
+	return s.getReadable(ctx, s.db.Read, userID, id)
+}
+
+func (s *Service) getReadable(ctx context.Context, q querier, userID, id string) (Post, error) {
 	query := postSelect + `, p.artifact_html` + postFrom + ` WHERE p.id = $1 AND ` + activeFormat("p") + ` AND ` + s.memberPost("$2")
 	var source string
-	p, err := scanPost(s.db.Read.QueryRowContext(ctx, query, id, userID), &source)
+	p, err := scanPost(q.QueryRowContext(ctx, query, id, userID), &source)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Post{}, ErrNotFound
 	}
@@ -107,7 +111,7 @@ func (s *Service) Feed(ctx context.Context, q FeedQuery) (Page, error) {
 	}
 	limit := feedLimit(q.Limit, maxFeedLimit)
 	var a args
-	where := append(activeScopeWhere(&a, q.Actor, q.Scope, s.teams, "p"), "p.status = 'published'")
+	where := append(archivedWhere(activeScopeWhere(&a, q.Actor, q.Scope, s.teams, "p"), "", "p"), "p.status = 'published'")
 	if q.Persona != "" {
 		where = append(where, "a.handle = "+a.add(normalizeHandle(q.Persona)))
 	}
@@ -142,6 +146,9 @@ func (s *Service) Search(ctx context.Context, q SearchQuery) (SearchPage, error)
 	if err := checkScope(q.Scope); err != nil {
 		return SearchPage{}, err
 	}
+	if err := checkArchived(q.Archived); err != nil {
+		return SearchPage{}, err
+	}
 	limit := feedLimit(q.Limit, maxFeedLimit)
 	offset := 0
 	if q.Cursor != "" {
@@ -158,7 +165,7 @@ func (s *Service) Search(ctx context.Context, q SearchQuery) (SearchPage, error)
 	}
 	limit = min(limit, maxSearchOffset-offset)
 	found, err := s.index.Search(ctx, IndexQuery{Actor: q.Actor, Scope: q.Scope, Teams: s.teams, Text: text,
-		Status: StatusPublished, Limit: limit + 1, Offset: offset, Snippets: true})
+		Status: StatusPublished, Archived: q.Archived, Limit: limit + 1, Offset: offset, Snippets: true})
 	if err != nil {
 		return SearchPage{}, err
 	}
@@ -208,6 +215,9 @@ func (s *Service) adminList(ctx context.Context, q AdminQuery, projection string
 	if err := checkScope(q.Scope); err != nil {
 		return AdminPage{}, err
 	}
+	if err := checkArchived(q.Archived); err != nil {
+		return AdminPage{}, err
+	}
 	order, ok := adminSorts[q.Sort]
 	if !ok {
 		return AdminPage{}, invalid("sort", "must be one of updated, created, published, title")
@@ -217,7 +227,7 @@ func (s *Service) adminList(ctx context.Context, q AdminQuery, projection string
 	}
 	limit := feedLimit(q.Limit, maxAdminLimit)
 	var a args
-	where := activeScopeWhere(&a, q.Actor, q.Scope, s.teams, "p")
+	where := archivedWhere(activeScopeWhere(&a, q.Actor, q.Scope, s.teams, "p"), q.Archived, "p")
 	switch Status(q.Status) {
 	case "":
 	case StatusDraft, StatusPublished:
@@ -261,7 +271,7 @@ func (s *Service) adminList(ctx context.Context, q AdminQuery, projection string
 	// and page to that set.
 	if text := searchText(q.Q); hasTerm(text) {
 		found, err := s.index.Search(ctx, IndexQuery{Actor: q.Actor, Scope: q.Scope, Teams: s.teams, Text: text,
-			Status: Status(q.Status), Formats: formats, Persona: normalizeHandle(q.Persona)})
+			Status: Status(q.Status), Formats: formats, Persona: normalizeHandle(q.Persona), Archived: q.Archived})
 		if err != nil {
 			return AdminPage{}, err
 		}
@@ -393,7 +403,7 @@ func (s *Service) Stats(ctx context.Context, a Actor, sc Scope) (Stats, error) {
 	}
 	var ar args
 	personas := ar.add(a.UserID)
-	where := activeScopeWhere(&ar, a, sc, s.teams, "p")
+	where := archivedWhere(activeScopeWhere(&ar, a, sc, s.teams, "p"), "", "p")
 	groups := s.groupScope(&ar, a, sc)
 	var st Stats
 	err := s.db.Read.QueryRowContext(ctx, `

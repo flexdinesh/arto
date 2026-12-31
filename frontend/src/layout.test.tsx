@@ -29,6 +29,7 @@ const entry: Entry = {
   status: "published",
   visibility: "team",
   updatedAt: "2026-09-01T00:00:00Z",
+  archived: false,
   metric: "2 min read",
   summary: "",
   author: "",
@@ -40,6 +41,7 @@ const library: Library = {
   total: 1,
   offset: 0,
   limit: 20,
+  archivedTotal: 0,
   formats: [{ value: "page", label: "Pages", count: 1 }],
 }
 const article: Artifact = {

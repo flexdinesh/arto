@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useSession, type Entry, type Session } from "@/api/client"
 import { searchQuery } from "@/api/pages"
-import { Age, EntryLink, Load } from "@/components/common"
+import { Age, Archived, archivedLabels, archivedMatches, EntryLink, Load } from "@/components/common"
 import { Format, Icon, formatLabel } from "@/components/icons"
 import { Skeleton } from "@/components/skeletons"
 import { Button } from "@/components/ui/button"
@@ -34,11 +34,18 @@ const formats = [
 
 type Status = NonNullable<SearchFilters["status"]>
 type Visibility = NonNullable<SearchFilters["visibility"]>
+type ArchivedFilter = NonNullable<SearchFilters["archived"]>
 
 const statuses: { label: string; value: Status | undefined }[] = [
   { label: "All", value: undefined },
   { label: "Published", value: "published" },
   { label: "Draft", value: "draft" },
+]
+
+const archivedOptions: { label: string; value: ArchivedFilter | undefined }[] = [
+  { label: "Hide", value: undefined },
+  { label: "Include", value: "include" },
+  { label: "Only", value: "only" },
 ]
 
 export function SearchPage({ slug, search }: { slug?: string; search: SearchFilters }) {
@@ -144,17 +151,21 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
 
   const q = search.q ?? ""
   const types = search.type ?? []
-  const active =
-    !!q || types.length > 0 || !!search.status || !!search.visibility || !!search.scope
-  const activeFilters =
-    types.length > 0 || !!search.status || !!search.visibility || !!search.scope
-  const count = types.length + Number(!!search.status) + Number(!!search.visibility) + Number(!!search.scope)
+  const count =
+    types.length +
+    Number(!!search.status) +
+    Number(!!search.visibility) +
+    Number(!!search.archived) +
+    Number(!!search.scope)
+  const activeFilters = count > 0
+  const active = !!q || activeFilters
   const from = stringifySearch({ ...search, origin: "search" }).slice(1)
   const librarySearch = {
     q: search.q,
     type: search.type,
     status: search.status,
     visibility: search.visibility,
+    archived: search.archived,
     scope: search.scope,
   }
   const data = query.data
@@ -207,7 +218,13 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
   }
 
   function clearFilters() {
-    update({ type: undefined, status: undefined, visibility: undefined, scope: undefined })
+    update({
+      type: undefined,
+      status: undefined,
+      visibility: undefined,
+      archived: undefined,
+      scope: undefined,
+    })
   }
 
   const typeLabel =
@@ -229,6 +246,9 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
     !session.local && search.visibility
       ? (accessOptions.find((option) => option.value === search.visibility)?.label ?? "Access")
       : "Access"
+
+  const archivedLabel = search.archived ? archivedLabels[search.archived] : "Archived"
+  const archived = data?.archivedTotal ?? 0
 
   function typeChoices() {
     return (
@@ -294,7 +314,7 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
     )
   }
 
-  function pickerChoice<V extends Status | Visibility | undefined>(
+  function pickerChoice<V extends Status | Visibility | ArchivedFilter | undefined>(
     label: string,
     options: { label: string; value: V }[],
     current: V,
@@ -374,6 +394,21 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
           </nav>
         </div>
       )}
+      <div className="lib__group">
+        <span className="field__label">Archived</span>
+        <nav className="segmented" aria-label="Archived">
+          {archivedOptions.map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              aria-current={search.archived === option.value ? "page" : undefined}
+              onClick={() => update({ archived: option.value })}
+            >
+              {option.label}
+            </button>
+          ))}
+        </nav>
+      </div>
     </div>
   )
 
@@ -408,6 +443,10 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
           <Icon name="chevron-down" small />
         </Button>
       )}
+      <Button variant="quiet" className="search-page__filter" onClick={() => setFiltersOpen(true)}>
+        {archivedLabel}
+        <Icon name="chevron-down" small />
+      </Button>
       {activeFilters && (
         <button type="button" className="search-page__reset" onClick={clearFilters}>
           Reset
@@ -432,6 +471,14 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
           ),
           !!search.visibility,
         )}
+      {picker(
+        "Archived",
+        archivedLabel,
+        pickerChoice("Archived", archivedOptions, search.archived, (value) =>
+          update({ archived: value }),
+        ),
+        !!search.archived,
+      )}
       {session.teamsEnabled && (
         <nav className="segmented search-page__scope" aria-label="Show">
           {[{ label: "All", value: undefined }, { label: "Mine", value: "mine" as const }].map(
@@ -494,6 +541,17 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
           onClick={() => update({ visibility: undefined })}
         >
           <span className="lib__chip-label">{accessLabel}</span>
+          <Icon name="x" small />
+        </button>
+      )}
+      {search.archived && (
+        <button
+          type="button"
+          className="lib__chip search-page__chip"
+          aria-label={"Remove " + archivedLabel}
+          onClick={() => update({ archived: undefined })}
+        >
+          <span className="lib__chip-label">{archivedLabel}</span>
           <Icon name="x" small />
         </button>
       )}
@@ -592,11 +650,18 @@ function Search({ session, search }: { session: Session; search: SearchFilters }
                 {q ? `No artifacts match “${q}”` : "No artifacts match these filters"}
               </h2>
               <p className="search-page__empty-text">
-                {activeFilters
-                  ? "Try a shorter term, or clear a filter to widen the search."
-                  : "Try a shorter term, or search titles and summaries."}
+                {archived
+                  ? archivedMatches(archived) + "."
+                  : activeFilters
+                    ? "Try a shorter term, or clear a filter to widen the search."
+                    : "Try a shorter term, or search titles and summaries."}
               </p>
               <div className="search-page__empty-actions">
+                {archived > 0 && (
+                  <Button variant="primary" onClick={() => update({ archived: "include" })}>
+                    Show archived
+                  </Button>
+                )}
                 {q && (
                   <Button onClick={clearSearch}>Clear search</Button>
                 )}
@@ -823,6 +888,7 @@ function ResultRow({
           <span>{formatLabel(entry.format)}</span>
           {entry.author && <span>{entry.author}</span>}
           {entry.status === "draft" && <span className="search-page__draft">Draft</span>}
+          {entry.archived && <Archived />}
           <span className="search-page__age">
             <Age date={entry.updatedAt} />
           </span>

@@ -29,7 +29,7 @@ import { confirmFile, CopyFile } from "./readers/source/copy-file"
 import { copyText } from "../../internal/ui/static/js/clipboard.js"
 import { useMedia, MOBILE_QUERY } from "@/lib/responsive"
 import { Sheet, SheetContent } from "./components/ui/sheet"
-import { Pickers, DeleteDialog } from "./management/controls"
+import { ArchiveForm, DeleteDialog, Pickers } from "./management/controls"
 import { plainClick } from "../../internal/ui/static/js/viewer.js"
 
 const Inspector = lazy(async () => ({
@@ -426,6 +426,7 @@ function Reader({ session, artifact: a, search }: ReaderProps) {
             type: back.type,
             status: back.status,
             visibility: back.visibility,
+            archived: back.archived,
             scope: back.scope,
           }}
           aria-label="Back to search"
@@ -486,6 +487,22 @@ function Reader({ session, artifact: a, search }: ReaderProps) {
       <title>{a.title + " · Arto"}</title>
       <main className={focus ? focused : "art-page"} id="main">
         {focus ? dock : bar}
+        {!focus && a.archivedAt && (
+          <div className="art-archived" role="note">
+            <Icon name="archive" small />
+            <p className="art-archived__text">
+              <strong>
+                Archived{" "}
+                <time dateTime={a.archivedAt}>
+                  {new Date(a.archivedAt).toLocaleDateString("en", { dateStyle: "medium" })}
+                </time>
+              </strong>{" "}
+              Hidden from the library and search.
+              {!mobile && a.visibility !== "private" && " Links still open it."}
+            </p>
+            <ArchiveForm artifact={a} from={from} className="btn--sm" small />
+          </div>
+        )}
         <Suspense
           fallback={
             <p className="empty" role="status">
@@ -776,6 +793,7 @@ function Actions({
       {a.canDelete && (
         <>
           {!mobile && <hr className="menu__rule" />}
+          <ArchiveForm artifact={a} from={from} className="menu__item" />
           <Button
             variant="plain"
             className="menu__item menu__item--danger"

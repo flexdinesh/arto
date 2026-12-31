@@ -278,10 +278,15 @@
 {{template "ui-flash" (props "tone" "ok" "dismissible" true "body" (render "dv-flash-body" .))}}
 {{end}}
 
+{{define "ex/Flash/Action"}}
+{{template "ui-flash" (props "tone" "ok" "text" "Archived “Release notes”." "action" (render "dv-flash-action" .) "dismissible" true)}}
+{{end}}
+
 {{define "ex/Update prompt/Shown"}}
 {{template "ui-update" (props "site" "arto" "build" "example" "open" true)}}
 {{end}}
 
+{{define "dv-flash-action"}}<form class="flash__action" action="#flash">{{template "ui-btn" (props "label" "Undo" "type" "submit" "size" "sm")}}</form>{{end}}
 {{define "dv-flash-body"}}Published <a href="#flash">a new post</a>.{{end}}
 
 {{define "ex/Fields/Input with hint"}}

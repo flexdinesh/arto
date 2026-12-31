@@ -564,15 +564,16 @@ func TestNoCallerIsUnauthenticated(t *testing.T) {
 	testkit.EachDeployed(t, func(t *testing.T, kit *testkit.Env) {
 		f := memFixture(t, kit, mcpserver.Options{})
 		calls := map[string]map[string]any{
-			"create_artifact": {"persona": "ana", "body_markdown": "x"},
-			"update_artifact": {"id": "x", "title": "x"},
-			"get_artifact":    {"id": "x"},
-			"list_artifacts":  {},
-			"list_groups":     {},
-			"get_group":       {"id": "x"},
-			"change_group":    {"action": "delete", "id": "x", "expected_version": 1},
-			"list_personas":   {},
-			"upload_image":    {"data_base64": base64.StdEncoding.EncodeToString(pngBytes(t, 1, 1)), "alt": "x"},
+			"create_artifact":  {"persona": "ana", "body_markdown": "x"},
+			"update_artifact":  {"id": "x", "title": "x"},
+			"archive_artifact": {"id": "x", "archived": true},
+			"get_artifact":     {"id": "x"},
+			"list_artifacts":   {},
+			"list_groups":      {},
+			"get_group":        {"id": "x"},
+			"change_group":     {"action": "delete", "id": "x", "expected_version": 1},
+			"list_personas":    {},
+			"upload_image":     {"data_base64": base64.StdEncoding.EncodeToString(pngBytes(t, 1, 1)), "alt": "x"},
 		}
 		for name, args := range calls {
 			mustContain(t, fails(t, f, name, args), "unauthenticated")

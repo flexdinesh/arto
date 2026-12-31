@@ -61,6 +61,27 @@ func scopeWhere(ar *args, a Actor, sc Scope, teams bool, p string) []string {
 	return w
 }
 
+// checkArchived rejects an unknown archived filter.
+func checkArchived(v Archived) error {
+	switch v {
+	case "", ArchivedInclude, ArchivedOnly:
+		return nil
+	}
+	return invalid("archived", "must be include or only")
+}
+
+// archivedWhere appends v's condition on posts aliased p to where.
+func archivedWhere(where []string, v Archived, p string) []string {
+	switch v {
+	case ArchivedInclude:
+		return where
+	case ArchivedOnly:
+		return append(where, p+".archived_at IS NOT NULL")
+	default:
+		return append(where, p+".archived_at IS NULL")
+	}
+}
+
 // memberPost admits a reader by the post's team, independent of the team
 // currently selected in the browser. The table alias is p for both web reads.
 func (s *Service) memberPost(user string) string {

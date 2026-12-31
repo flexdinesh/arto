@@ -182,6 +182,7 @@ func (t *tools) register(s *mcp.Server) {
 	}
 	listDescription := "Finds artifacts you can read, most recently updated first: the user's own, including drafts" + teammates + ". " +
 		"scope \"mine\" returns only the user's own. Filter by format, full-text query, status, visibility or persona (one of the user's personas; implies mine). " +
+		"Archived artifacts are left out; archived \"include\" or \"only\" finds them. " +
 		"Returns summaries with author and mine and the total match count. Page with limit and offset."
 	if t.local {
 		create.Description = "Creates a page, Markdown document, Mermaid diagram, slide deck, full-page HTML artifact or design preview in your local library. Pick a persona from list_personas and follow get_artifact_guide. Use check_artifact to review the title, primary metric and findings before writing. Published by default; use draft for review. Returns the stored title, ID, desktop link, version and validation receipt."
@@ -225,6 +226,14 @@ func (t *tools) register(s *mcp.Server) {
 		InputSchema:  listInput,
 		OutputSchema: outputSchema[agentops.ListPostsResult](t.teams, t.local, "items"),
 	}, t.listPosts)
+	mcp.AddTool(s, &mcp.Tool{
+		Name:  "archive_artifact",
+		Title: "Archive artifact",
+		Description: "Archives one of the user's own artifacts, or restores it with archived false. Use it only when the user asks. " +
+			"An archived artifact leaves the library, search and list_artifacts, and nothing else changes: its links, collections, status and version stay as they are, and it can still be read and updated.",
+		Annotations:  &mcp.ToolAnnotations{IdempotentHint: true, DestructiveHint: ptr(false), OpenWorldHint: ptr(false)},
+		OutputSchema: outputSchema[agentops.ArchivePostResult](t.teams, t.local),
+	}, t.archivePost)
 	visibility := "private or link (Unlisted)"
 	if t.local {
 		visibility = localOutputVisibility
@@ -436,6 +445,9 @@ func (t *tools) getPost(ctx context.Context, req *mcp.CallToolRequest, in agento
 	} else {
 		fmt.Fprintf(&b, "author: %s (read-only: only its author can update it)\n", out.Author)
 	}
+	if out.ArchivedAt != "" {
+		fmt.Fprintf(&b, "archived_at: %s\n", out.ArchivedAt)
+	}
 	if out.CoverImageURL != "" {
 		fmt.Fprintf(&b, "cover_image_url: %s\n", out.CoverImageURL)
 	}
@@ -474,6 +486,9 @@ func (t *tools) listPosts(ctx context.Context, req *mcp.CallToolRequest, in agen
 		if !p.Mine {
 			by = " by " + p.Author
 		}
+		if p.ArchivedAt != "" {
+			by += " (archived)"
+		}
 		fmt.Fprintf(&b, "- %s v%d %s %s @%s %q%s%s\n", p.ID, p.Version, p.Status, p.Visibility, p.Persona.Handle, title, deck, by)
 	}
 	head := fmt.Sprintf("%d of %d matching artifacts (offset %d)", len(out.Items), out.Total, out.Offset)
@@ -481,6 +496,22 @@ func (t *tools) listPosts(ctx context.Context, req *mcp.CallToolRequest, in agen
 		head += fmt.Sprintf("; next page: offset %d", out.NextOffset)
 	}
 	return textResult(head + "\n" + b.String()), out, nil
+}
+
+func (t *tools) archivePost(ctx context.Context, req *mcp.CallToolRequest, in agentops.ArchivePostInput) (*mcp.CallToolResult, agentops.ArchivePostResult, error) {
+	c, err := t.caller(ctx, req.Extra)
+	if err != nil {
+		return nil, agentops.ArchivePostResult{}, err
+	}
+	out, err := t.ops.ArchivePost(ctx, c, in)
+	if err != nil {
+		return nil, agentops.ArchivePostResult{}, err
+	}
+	text := fmt.Sprintf("Archived %q (%s). It stays out of the library and search until restored.", out.DisplayTitle, out.ID)
+	if !in.Archived {
+		text = fmt.Sprintf("Restored %q (%s) to the library and search.", out.DisplayTitle, out.ID)
+	}
+	return textResult(text), out, nil
 }
 
 type listPersonasIn struct{}

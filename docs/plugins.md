@@ -66,7 +66,7 @@ hooks, no local (stdio) servers, no variables in the MCP URL.
   separate; tool names at most 64 characters. Both directories check this.
 - Each OAuth connection acts as one user in one team, picked on the consent page; reconnecting
   switches team. `get_artifact` and `list_artifacts` return `author` and `mine`; `list_artifacts`
-  takes `scope` (`mine`|`team`); with teams on, visibility accepts `team` and `list_personas`
+  takes `scope` (`mine`|`team`) and `archived` (`exclude`|`include`|`only`); with teams on, visibility accepts `team` and `list_personas`
   returns `team {slug, name}`.
 - Visibility values are `private`, `link` and, with teams on, `team`. `unlisted` is a validation
   error naming the allowed values; update the plugin to 0.5.0 or later.

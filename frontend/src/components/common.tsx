@@ -23,7 +23,7 @@ export function ShellLink({
 }: AnchorProps & {
   to: string
   section?: boolean
-  search?: Pick<Filters, "show" | "q">
+  search?: Pick<Filters, "show" | "q" | "archived">
   activeOptions?: ActiveOptions
 }) {
   if (section !== sectionDocument())
@@ -89,6 +89,21 @@ export function Access({ visibility }: { visibility: Entry["visibility"] }) {
       <span className="visually-hidden">{link ? "Unlisted" : "Team"}</span>
     </span>
   )
+}
+
+export const archivedLabels = { include: "With archived", only: "Only archived" } as const
+
+export function Archived() {
+  return (
+    <span className="lib-archived">
+      <Icon name="archive" small />
+      Archived
+    </span>
+  )
+}
+
+export function archivedMatches(count: number) {
+  return `${count.toLocaleString()} archived ${count === 1 ? "artifact matches" : "artifacts match"}`
 }
 
 export function Age({ date, compact = false }: { date: string; compact?: boolean }) {

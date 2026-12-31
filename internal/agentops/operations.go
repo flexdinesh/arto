@@ -224,7 +224,7 @@ func (s *Service) UpdatePost(ctx context.Context, caller Caller, in UpdatePostIn
 func (s *Service) notOwn(ctx context.Context, caller Caller, id string) error {
 	if s.TeamsEnabled() {
 		if p, err := s.posts.GetReadable(ctx, caller.UserID, id); err == nil && p.TeamID == caller.TeamID && p.AuthorID != caller.UserID {
-			return fmt.Errorf("artifact %q was written by %s; only its author can update it. Create a new artifact instead", id, p.AuthorName)
+			return fmt.Errorf("artifact %q was written by %s; only its author can change it. Create a new artifact instead", id, p.AuthorName)
 		}
 	}
 	return notFound(id)
@@ -293,6 +293,32 @@ func (s *Service) readable(ctx context.Context, caller Caller, id string) (posts
 	return p, nil
 }
 
+// ArchivePost archives or restores one of the caller's own artifacts. A team
+// admin may archive a teammate's artifact in the app, but agents change only
+// their user's artifacts.
+func (s *Service) ArchivePost(ctx context.Context, caller Caller, in ArchivePostInput) (ArchivePostResult, error) {
+	if caller.missing() {
+		return ArchivePostResult{}, ErrMissingOwner
+	}
+	id := strings.TrimSpace(in.ID)
+	if id == "" {
+		return ArchivePostResult{}, errors.New("invalid id: required. Use list_artifacts to find the artifact ID")
+	}
+	p, err := s.posts.Get(ctx, caller.actor(), id)
+	if err == nil {
+		p, err = s.posts.SetArchived(ctx, caller.actor(), id, in.Archived)
+	}
+	if errors.Is(err, posts.ErrNotFound) {
+		return ArchivePostResult{}, s.notOwn(ctx, caller, id)
+	}
+	if err != nil {
+		return ArchivePostResult{}, s.fail(ctx, "archive_artifact", err)
+	}
+	s.log.InfoContext(ctx, "mcp: artifact archived", "id", p.ID, "archived", in.Archived, "via", caller.Via)
+	meta, adminURL := s.metadata(caller, p)
+	return ArchivePostResult{ArtifactMetadata: meta, AdminURL: adminURL}, nil
+}
+
 // VisibilityFilterMessage is the list_artifacts filter message: the
 // service's visibilities plus all, e.g. "must be private, link or all".
 func VisibilityFilterMessage(allowed []posts.Visibility) string {
@@ -315,6 +341,14 @@ func (s *Service) ListPosts(ctx context.Context, caller Caller, in ListPostsInpu
 	if visibility == "all" {
 		visibility = ""
 	}
+	var archived posts.Archived
+	switch v := strings.ToLower(strings.TrimSpace(in.Archived)); v {
+	case "", "exclude":
+	case "include", "only":
+		archived = posts.Archived(v)
+	default:
+		return ListPostsResult{}, errors.New("invalid archived: must be exclude, include or only")
+	}
 	var scope posts.Scope
 	switch strings.ToLower(strings.TrimSpace(in.Scope)) {
 	case "", "team":
@@ -336,6 +370,7 @@ func (s *Service) ListPosts(ctx context.Context, caller Caller, in ListPostsInpu
 		Status:     status,
 		Visibility: visibility,
 		Persona:    in.Persona,
+		Archived:   archived,
 		Offset:     in.Offset,
 		Limit:      in.Limit,
 	})

@@ -132,6 +132,31 @@ function Picker({
   )
 }
 
+// Archiving is undone from its notice, so it asks nothing first.
+export function ArchiveForm({
+  artifact,
+  from,
+  className,
+  small,
+}: {
+  artifact: Artifact
+  from: Reading["from"]
+  className?: string
+  small?: boolean
+}) {
+  if (!artifact.canDelete) return null
+  const archived = !!artifact.archivedAt
+  return (
+    <form method="post" action={actionURL(artifact.id, "archive", from)}>
+      <input type="hidden" name="archived" value={archived ? "0" : "1"} />
+      <Button variant={small ? "default" : "plain"} type="submit" className={className}>
+        {!small && <Icon name="archive" small />}
+        {archived ? "Unarchive" : "Archive"}
+      </Button>
+    </form>
+  )
+}
+
 export function DeleteDialog({
   artifact,
   from,

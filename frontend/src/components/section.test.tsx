@@ -33,6 +33,7 @@ const entry = {
   status: "published",
   visibility: "team",
   updatedAt: "2026-09-01T00:00:00Z",
+  archived: false,
   metric: "2 min read",
   summary: "",
   author: "",
@@ -57,7 +58,7 @@ async function start(path: string, account = session) {
   vi.stubGlobal("scrollTo", vi.fn())
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => Response.json({ items: [entry], groups: [], total: 1 })),
+    vi.fn(async () => Response.json({ items: [entry], groups: [], total: 1, archivedTotal: 0 })),
   )
   const root = createRootRoute()
   const route = createRoute({

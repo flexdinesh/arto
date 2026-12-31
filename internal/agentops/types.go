@@ -110,9 +110,21 @@ type ListPostsInput struct {
 	Status     string `json:"status,omitempty" jsonschema:"draft, published or all (default all)."`
 	Visibility string `json:"visibility,omitempty" jsonschema:"link, private or all (default all)."`
 	Scope      string `json:"scope,omitempty" jsonschema:"mine (only the user's own artifacts) or team (default: everything the user can read here, including teammates' published team and link artifacts)."`
+	Archived   string `json:"archived,omitempty" jsonschema:"exclude (default), include or only. Archived artifacts are left out unless you ask for them."`
 	Persona    string `json:"persona,omitempty" jsonschema:"Only artifacts written as this persona handle of the user's (implies mine)."`
 	Limit      int    `json:"limit,omitempty" jsonschema:"Page size, default 20, max 100."`
 	Offset     int    `json:"offset,omitempty" jsonschema:"Number of matches to skip."`
+}
+
+// ArchivePostInput archives or restores one of the user's own artifacts.
+type ArchivePostInput struct {
+	ID       string `json:"id" jsonschema:"Artifact ID."`
+	Archived bool   `json:"archived" jsonschema:"true archives the artifact; false restores it to the library and search."`
+}
+
+type ArchivePostResult struct {
+	ArtifactMetadata
+	AdminURL string `json:"admin_url" jsonschema:"Artifact page, archived or not, with owner controls when opened by the author."`
 }
 
 type ListItem struct {

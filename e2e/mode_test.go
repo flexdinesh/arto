@@ -248,7 +248,7 @@ func seedLegacyPAT(t *testing.T, db *sql.DB) {
 		ALTER TABLE posts DROP COLUMN file_source_id;
 		ALTER TABLE post_revisions DROP COLUMN file_source_id;
 		ALTER TABLE post_revisions DROP COLUMN slug, DROP COLUMN cover_image_url, DROP COLUMN canonical_url;
-		ALTER TABLE posts DROP COLUMN alt_text, DROP COLUMN screen_count;
+		ALTER TABLE posts DROP COLUMN alt_text, DROP COLUMN screen_count, DROP COLUMN archived_at;
 		ALTER TABLE post_revisions DROP COLUMN alt_text;
 		ALTER TABLE image_owners DROP COLUMN filename;
 		DROP TABLE post_file_image_assets, post_file_log_blocks, post_file_sources, post_file_puts;

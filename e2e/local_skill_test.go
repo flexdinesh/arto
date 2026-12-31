@@ -252,11 +252,20 @@ func TestLocalSkillExamples(t *testing.T) {
 			if result.ID != page.ID || result.Version != page.Version+1 {
 				t.Fatalf("wrong update result: %s", out)
 			}
+		case strings.HasPrefix(line, "arto artifact archive "), strings.HasPrefix(line, "arto artifact unarchive "):
+			var result struct {
+				agentArtifact
+				ArchivedAt string `json:"archived_at"`
+			}
+			decode(out, &result)
+			if result.ID != page.ID || (result.ArchivedAt != "") != strings.HasPrefix(line, "arto artifact archive ") {
+				t.Fatalf("wrong archive result: %s", out)
+			}
 		default:
 			t.Fatalf("unvalidated CLI example %q", line)
 		}
 	}
-	if ran != 25 || !slices.Equal(creates, []string{"page", "markdown", "mermaid", "slides", "html", "design", "txt", "log", "json", "csv", "image"}) || update == "" {
+	if ran != 28 || !slices.Equal(creates, []string{"page", "markdown", "mermaid", "slides", "html", "design", "txt", "log", "json", "csv", "image"}) || update == "" {
 		t.Fatalf("missing skill examples: %d commands, formats %v, update %q", ran, creates, update)
 	}
 	if out, err := run(update); err == nil || !strings.Contains(string(out), "version conflict") {
