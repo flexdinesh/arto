@@ -184,7 +184,7 @@ func TestLocalAgentTransports(t *testing.T) {
 		t.Error("local instructions or guide describe team audiences")
 	}
 	slices.Sort(tools)
-	if !slices.Equal(tools, []string{"abort_artifact_upload", "begin_artifact_upload", "change_group", "check_artifact", "create_artifact",
+	if !slices.Equal(tools, []string{"abort_artifact_upload", "archive_artifact", "begin_artifact_upload", "change_group", "check_artifact", "create_artifact",
 		"get_artifact", "get_artifact_guide", "get_group", "list_artifacts", "list_groups", "list_personas",
 		"put_artifact_chunk", "read_artifact_file", "update_artifact", "upload_image"}) {
 		t.Fatalf("stdio tools = %v", tools)
