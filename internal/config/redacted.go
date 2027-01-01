@@ -20,10 +20,11 @@ type view struct {
 		CookieNamespace string `toml:"cookie_namespace,omitempty"`
 	} `toml:"server,omitempty"`
 	Site struct {
-		Name        string `toml:"name,omitempty"`
-		Description string `toml:"description,omitempty"`
-		PrivacyURL  string `toml:"privacy_url,omitempty"`
-		TermsURL    string `toml:"terms_url,omitempty"`
+		Name        string   `toml:"name,omitempty"`
+		Description string   `toml:"description,omitempty"`
+		PrivacyURL  string   `toml:"privacy_url,omitempty"`
+		TermsURL    string   `toml:"terms_url,omitempty"`
+		Icon        SiteIcon `toml:"icon,omitempty"`
 	} `toml:"site,omitempty"`
 	Storage struct {
 		Data struct {
@@ -91,6 +92,7 @@ func (c Config) Redacted() string {
 	}
 	v.Site.Name, v.Site.Description = c.Site.Name, c.Site.Description
 	v.Site.PrivacyURL, v.Site.TermsURL = c.Site.PrivacyURL, c.Site.TermsURL
+	v.Site.Icon = c.Site.Icon
 	d, f := c.Storage.Data, c.Storage.Files
 	v.Storage.Data.Backend, v.Storage.Data.Path, v.Storage.Data.URL = d.Backend, d.Path, secret(d.URL)
 	if d.MaxConns != 0 {

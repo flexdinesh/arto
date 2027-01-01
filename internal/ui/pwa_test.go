@@ -65,51 +65,67 @@ func TestAppIconColoursMatchTokens(t *testing.T) {
 	}
 }
 
+// Platforms that mask icons need an opaque square; the rest draw the file as
+// it is, so its corners must be clear.
 func TestAppIconsArePNGsAtTheirSizes(t *testing.T) {
 	t.Parallel()
-	ground, err := hexColour(iconGround)
-	if err != nil {
-		t.Fatal(err)
-	}
-	stem, err := hexColour(iconStem)
-	if err != nil {
-		t.Fatal(err)
-	}
-	bowl, err := hexColour(iconBowl)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, ic := range appIcons {
-		img := decodeIcon(t, ic.name)
-		if b := img.Bounds(); b.Dx() != ic.size || b.Dy() != ic.size {
-			t.Errorf("%s is %dx%d, want %dx%d", ic.name, b.Dx(), b.Dy(), ic.size, ic.size)
-			continue
+	for _, dev := range []bool{false, true} {
+		ground, err := appicon.Hex(palette(dev).Ground)
+		if err != nil {
+			t.Fatal(err)
 		}
-		s := ic.size
-		corners := []image.Point{{0, 0}, {s - 1, 0}, {0, s - 1}, {s - 1, s - 1}}
-		// Sample the stem's middle and the bowl's centre on the 32-unit grid.
-		k := ic.mark * float64(s) / 22
-		at := func(u float64) int { return int(float64(s)/2 + (u-16)*k) }
-		stemPx, bowlPx := nrgba(img.At(at(27), at(16))), nrgba(img.At(at(13), at(16)))
-		if ic.mono {
-			for _, p := range corners {
-				if a := nrgba(img.At(p.X, p.Y)).A; a != 0 {
-					t.Errorf("%s: corner %v alpha %d, want transparent", ic.name, p, a)
-				}
+		for _, ic := range appIcons {
+			name := iconAsset(dev, ic.name)
+			img := decodeIcon(t, name)
+			s := ic.size
+			if b := img.Bounds(); b.Dx() != s || b.Dy() != s {
+				t.Errorf("%s is %dx%d, want %dx%d", name, b.Dx(), b.Dy(), s, s)
+				continue
 			}
-			white := color.NRGBA{R: 255, G: 255, B: 255, A: 255}
-			if stemPx != white || bowlPx != white {
-				t.Errorf("%s: mark is %v / %v, want white", ic.name, stemPx, bowlPx)
+			corner, edge := color.NRGBA{}, ground
+			switch {
+			case ic.mono:
+				edge = color.NRGBA{}
+			case ic.shape == appicon.Square:
+				corner = ground
 			}
-			continue
-		}
-		for _, p := range corners {
-			if c := nrgba(img.At(p.X, p.Y)); c != ground {
-				t.Errorf("%s: corner %v is %v, want opaque ground %v", ic.name, p, c, ground)
+			if c, e := nrgba(img.At(0, 0)), nrgba(img.At(s/2, 1)); c != corner || e != edge {
+				t.Errorf("%s: corner %v and top edge %v, want %v and %v", name, c, e, corner, edge)
+			}
+			if c := nrgba(img.At(s/2, s/2)); ic.mono && c != (color.NRGBA{R: 255, G: 255, B: 255, A: 255}) {
+				t.Errorf("%s: mark is %v, want white", name, c)
 			}
 		}
-		if stemPx != stem || bowlPx != bowl {
-			t.Errorf("%s: stem %v bowl %v, want %v %v", ic.name, stemPx, bowlPx, stem, bowl)
+	}
+}
+
+// A dev site is told apart everywhere its icon shows: pages, manifest,
+// worker and the well-known favicon path.
+func TestDevIconReachesEverySurface(t *testing.T) {
+	t.Parallel()
+	for _, dev := range []bool{false, true} {
+		mux := pwaMux(t, Site{Name: "arto", DevIcon: dev})
+		for path, name := range map[string]string{
+			OfflinePath:       faviconSVG,
+			LaunchPath:        "icons/apple-touch-icon.png",
+			ManifestPath:      "icons/icon-192.png",
+			ServiceWorkerPath: "icons/icon-192.png",
+		} {
+			body := get(t, mux, http.MethodGet, path).Body.String()
+			if !strings.Contains(body, AssetURL(iconAsset(dev, name))) || strings.Contains(body, AssetURL(iconAsset(!dev, name))) {
+				t.Errorf("dev %v: %s does not use only %s", dev, path, AssetURL(iconAsset(dev, name)))
+			}
+		}
+		want, err := appicon.ICO(palette(dev))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if rec := get(t, mux, http.MethodGet, FaviconPath); rec.Code != http.StatusOK ||
+			rec.Header().Get("Content-Type") != "image/x-icon" || !bytes.Equal(rec.Body.Bytes(), want) {
+			t.Errorf("dev %v: %s = %d %q", dev, FaviconPath, rec.Code, rec.Header().Get("Content-Type"))
+		}
+		if body := get(t, mux, http.MethodGet, OfflinePath).Body.String(); strings.Contains(body, `data-icon="dev"`) != dev {
+			t.Errorf("dev %v: offline page's data-icon is wrong", dev)
 		}
 	}
 }

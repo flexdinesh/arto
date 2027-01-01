@@ -303,7 +303,7 @@ kbd, .prose kbd {
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
-.prose .md-alert__title svg { width: 1rem; height: 1rem; flex: none; }
+.prose .md-alert__title svg { width: var(--icon-md); height: var(--icon-md); flex: none; }
 .prose .md-alert--note { --alert-rule: var(--color-info); --alert-text: var(--color-info); }
 .prose .md-alert--tip { --alert-rule: var(--color-ok); --alert-text: var(--color-ok); }
 .prose .md-alert--warning { --alert-rule: var(--color-need); --alert-text: var(--color-need-text); }

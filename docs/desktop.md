@@ -97,10 +97,11 @@ The headless CLI and server are built from the root module without MyGo.
 ## App icon
 
 Stable Arto and Arto Dev have different icons so both installations can sit
-side by side in a launcher or Dock. Both draw the `ui-mark` a on an
-unrounded, full-bleed square at the apple-touch icon's scale. Arto uses the
-web app icon's lime-400 stem and pine-25 bowl on pine-950. Arto
-Dev uses an ink-950 a on a yellow-400 tile.
+side by side in a launcher or Dock. Arto uses the web app icon's lime-400 stem and
+pine-25 bowl on pine-950. Arto Dev uses an ink-950 a on yellow-400, and its
+window shows the same yellow mark. macOS gets a full-bleed square, which macOS
+26 and later round. Linux gets a rounded tile with a margin, because launchers
+draw the file as it is ([ADR 0066](adr/0066-app-icons.md)).
 
 `internal/appicon` renders them in Go from the identity at build time,
 with no checked-in image files, so they cannot drift from

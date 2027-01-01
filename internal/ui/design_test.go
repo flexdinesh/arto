@@ -219,6 +219,24 @@ func TestCSSUsesTokens(t *testing.T) {
 	}
 }
 
+// TestIconsUseTheSizeScale keeps interface icons and format marks on the five
+// --icon-* sizes (or a component token that names one).
+func TestIconsUseTheSizeScale(t *testing.T) {
+	iconRule := regexp.MustCompile(`(?m)^[^{}\n]*(?:\.icon(?:--[a-z]+)?|\.format__mark|\.group-mark)\s*\{([^}]*)\}`)
+	literal := regexp.MustCompile(`(?:^|[;\s])(?:width|height):\s*[\d.]+(?:rem|em|px)`)
+	for _, file := range cssSources(t) {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range iconRule.FindAllStringSubmatch(string(data), -1) {
+			if literal.MatchString(m[1]) {
+				t.Errorf("%s: %s: use an --icon-* size", file, strings.TrimSpace(m[0]))
+			}
+		}
+	}
+}
+
 // TestSafeAreasComeFromTokens keeps env(safe-area-inset-*) in tokens.css:
 // rules read --safe-top, --safe-right, --safe-bottom and --safe-left, so the
 // insets have one definition and one fallback.

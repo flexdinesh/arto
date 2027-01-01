@@ -3,10 +3,12 @@ package appicon
 import (
 	"bytes"
 	"encoding/binary"
+	"flag"
 	"image"
 	"image/color"
 	"image/png"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -51,13 +53,12 @@ func TestDesktopIconsDifferByIdentity(t *testing.T) {
 		if b := img.Bounds(); b.Dx() != 1024 || b.Dy() != 1024 {
 			t.Fatalf("%s: %v, want 1024x1024", tc.identity, b)
 		}
-		// A full-bleed, unrounded tile: every corner is opaque ground.
-		for _, p := range []image.Point{{0, 0}, {1023, 0}, {0, 1023}, {1023, 1023}} {
-			if got := at(img, p.X, p.Y); got != hex(t, tc.ground) {
-				t.Errorf("%s: corner %v is %v, want ground %s", tc.identity, p, got, tc.ground)
-			}
+		// Linux draws the file as it is: a rounded tile inside a clear margin.
+		if c, edge := at(img, 100, 100), at(img, 512, 100); c.A != 0 || edge != hex(t, tc.ground) {
+			t.Errorf("%s: tile corner %v and edge %v, want clear and ground %s", tc.identity, c, edge, tc.ground)
 		}
-		k := tileMark * 1024 / 22
+		_, side, _ := Inset.ground(1024)
+		k := Inset.markScale() * side / 22
 		grid := func(u float64) int { return int(512 + (u-16)*k) }
 		if got := at(img, grid(27), grid(16)); got != hex(t, tc.stem) {
 			t.Errorf("%s: stem %v, want %s", tc.identity, got, tc.stem)
@@ -134,7 +135,13 @@ func TestICNSHoldsPNGEntriesAtTheirSizes(t *testing.T) {
 			t.Fatalf("unexpected or repeated entry %q", kind)
 		}
 		seen[kind] = true
-		b := decode(t, rest[8:n]).Bounds()
+		img := decode(t, rest[8:n])
+		// macOS rounds a full-bleed square; it puts a grey plate behind the
+		// small sizes of an icon that arrives rounded.
+		if c := at(img, 0, 0); c != hex(t, StableGround) {
+			t.Errorf("%s: corner %v, want opaque ground", kind, c)
+		}
+		b := img.Bounds()
 		if b.Dx() != size || b.Dy() != size {
 			t.Errorf("%s: %v, want %dx%d", kind, b, size, size)
 		}
@@ -142,6 +149,57 @@ func TestICNSHoldsPNGEntriesAtTheirSizes(t *testing.T) {
 	}
 	if len(seen) != len(want) {
 		t.Errorf("entries %v, want %v", seen, want)
+	}
+}
+
+// updateSite rewrites the website's icons: go test ./internal/appicon -run Site -update-site
+var updateSite = flag.Bool("update-site", false, "rewrite the icons in site/public")
+
+// The website is a static build, so it keeps its own copies of the favicon
+// and apple-touch icon. They must stay the app's.
+func TestSiteIconsMatch(t *testing.T) {
+	t.Parallel()
+	ico, err := ICO(Stable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	touch, err := Render(Stable, 180, Square)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string][]byte{"favicon.svg": SVG(Stable), "favicon.ico": ico, "apple-touch-icon.png": touch} {
+		file := filepath.Join("..", "..", "site", "public", name)
+		if *updateSite {
+			if err := os.WriteFile(file, want, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, want) {
+			t.Errorf("%s is not the app's icon (%v): run go test ./internal/appicon -run Site -update-site", file, err)
+		}
+	}
+}
+
+// An ICO is a directory of sizes, each pointing at its image.
+func TestICOEntries(t *testing.T) {
+	t.Parallel()
+	ico, err := ICO(Dev)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := int(binary.LittleEndian.Uint16(ico[4:])); binary.LittleEndian.Uint16(ico[2:]) != 1 || n != len(icoSizes) {
+		t.Fatalf("header % x, want %d icons", ico[:6], len(icoSizes))
+	}
+	for i, size := range icoSizes {
+		e := ico[6+16*i:]
+		n, offset := int(binary.LittleEndian.Uint32(e[8:])), int(binary.LittleEndian.Uint32(e[12:]))
+		img := decode(t, ico[offset:offset+n])
+		if b := img.Bounds(); int(e[0]) != size || b.Dx() != size || b.Dy() != size {
+			t.Errorf("entry %d is %d, image %v, want %d", i, e[0], b, size)
+		}
+		if c, mid := at(img, 0, 0), at(img, size/2, 1); c.A > 128 || mid != hex(t, DevGround) {
+			t.Errorf("%dpx: corner %v, top edge %v, want a rounded dev tile", size, c, mid)
+		}
 	}
 }
 

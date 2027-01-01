@@ -792,7 +792,7 @@ body > .page { flex: 1 0 auto; width: 100%; }
 .group-switch .pick__list { padding: var(--menu-pad); }
 .group-switch .pick__option { flex-wrap: nowrap; }
 .group-switch .group-number, .group-switch .pick__option > .format { min-width: 0.875rem; width: 0.875rem; justify-content: center; }
-.group-switch .pick__option .format__mark { width: 1rem; height: 1rem; }
+.group-switch .pick__option .format__mark { width: var(--icon-md); height: var(--icon-md); }
 /* Where you are, apart from the choices: the group's name and size, and the
    way to its page. */
 .group-switch__head {
@@ -936,7 +936,7 @@ html:has(.lib, .media-grid) { scroll-padding-block: calc(var(--top-h) + var(--sp
 .lib__layout { flex: none; }
 .lib__layout > button { position: relative; cursor: pointer; padding: 0; }
 .lib__layout > button::after { content: ""; position: absolute; inset: calc(-1 * var(--spacing-1)) 0; }
-.lib__layout .icon { width: 1rem; height: 1rem; }
+.lib__layout .icon { width: var(--icon-md); height: var(--icon-md); }
 .lib__filters .pick__panel { width: 14rem; }
 /* Types: each change applies at once; without JavaScript Apply submits. */
 .type-picker { margin: 0; }
@@ -1065,7 +1065,7 @@ html:has(.lib, .media-grid) { scroll-padding-block: calc(var(--top-h) + var(--sp
 .lib-author { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; }
 .lib-in, .lib-draft { display: inline-flex; align-items: center; }
 .lib-archived { display: inline-flex; align-items: center; white-space: nowrap; }
-.lib-archived .icon { width: 1em; height: 1em; margin-inline-end: var(--spacing-1); }
+.lib-archived .icon { width: var(--icon-sm); height: var(--icon-sm); margin-inline-end: var(--spacing-1); }
 .lib-draft .status { color: var(--color-text); font-size: inherit; font-weight: var(--font-weight-medium); }
 /* The menu of an artifact's groups stays its own control over the row's link,
    and open it covers the rows after it. */
@@ -1073,7 +1073,7 @@ html:has(.lib, .media-grid) { scroll-padding-block: calc(var(--top-h) + var(--sp
 .lib-in:has([open]) { z-index: 2; }
 .lib-in__menu > summary { position: relative; display: flex; align-items: center; gap: var(--spacing-1); border-radius: var(--radius-control); color: var(--color-text-2); }
 .lib-in__menu > summary::after { content: ""; position: absolute; inset: calc(-1 * var(--spacing-2)); }
-.lib-in__menu > summary .icon { width: 1rem; height: 1rem; }
+.lib-in__menu > summary .icon { width: var(--icon-md); height: var(--icon-md); }
 .lib-in__menu > summary:hover, .lib-in__menu[open] > summary { color: var(--color-accent); }
 .lib-in__count { display: none; }
 .lib-in .pick__panel { width: max-content; min-width: 11rem; max-width: min(20rem, 100vw - 2 * var(--gutter)); white-space: normal; }
@@ -1090,7 +1090,7 @@ html:has(.lib, .media-grid) { scroll-padding-block: calc(var(--top-h) + var(--sp
 }
 .lib-updated { color: var(--color-text-3); font-variant-numeric: tabular-nums; }
 .lib-access { display: inline-flex; align-items: center; }
-.lib-access .icon { width: 1rem; height: 1rem; }
+.lib-access .icon { width: var(--icon-md); height: var(--icon-md); }
 
 /* The workspace can shrink independently of the viewport. A team's scope
    and settings need more of the bar. */
@@ -1462,8 +1462,8 @@ html:has(.art-page) {
   border-radius: var(--radius-control);
   background: var(--color-surface-2);
 }
-.lib-tile .format__mark { width: 1.375rem; height: 1.375rem; }
-.lib-tile .group-mark { width: 1.375rem; height: 1.375rem; color: var(--color-accent); }
+.lib-tile .format__mark { width: var(--icon-xl); height: var(--icon-xl); }
+.lib-tile .group-mark { width: var(--icon-xl); height: var(--icon-xl); color: var(--color-accent); }
 .lib-tile--number {
   color: var(--color-text-2);
   font-family: var(--font-mono);
@@ -1492,7 +1492,7 @@ html:has(.art-page) {
 .lib-row--preview { grid-template-columns: var(--library-pic) minmax(0, 1fr) auto; }
 .lib-row--preview :is(.lib-summary, .lib-facts) { margin-top: 0.125rem; }
 .lib-kind { display: inline-flex; align-items: center; gap: var(--spacing-1); }
-.lib-kind .format__mark { width: var(--rail-glyph); height: var(--rail-glyph); }
+.lib-kind .format__mark { width: var(--rail-icon); height: var(--rail-icon); }
 .lib-pic {
   position: relative;
   display: grid;

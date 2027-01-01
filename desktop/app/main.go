@@ -64,7 +64,7 @@ func run(args []string) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	h := &host{app: app, ctx: ctx, key: rand.Text(), target: "/"}
-	if h.bridge.launch, err = ui.LocalLaunch(app.name); err != nil {
+	if h.bridge.launch, err = ui.LocalLaunch(ui.Site{Name: app.name, DevIcon: app.identity == "arto-dev"}); err != nil {
 		return err
 	}
 	if err := mygo.Protocol.Handle("mygo", &h.bridge); err != nil {

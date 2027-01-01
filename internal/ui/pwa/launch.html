@@ -5,9 +5,9 @@
   asks for that library (the desktop shell navigates by itself). */}}
 {{define "layout" -}}
 <!doctype html>
-<html lang="en">
+<html lang="en"{{if devIcon .Site}} data-icon="dev"{{end}}>
 <head>
-{{if .Local}}{{template "ui-head-core"}}{{else}}{{template "ui-head"}}{{end}}
+{{if .Local}}{{template "ui-head-core" .Site}}{{else}}{{template "ui-head" .Site}}{{end}}
 <title>{{.Site.Name}}</title>
 {{- if not .Local}}
 <script type="module" src="{{asset "js/launch.js"}}"></script>

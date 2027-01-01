@@ -78,6 +78,10 @@ base_url = "http://localhost:$app_port"
 addr = "$bind:$app_port"
 cookie_namespace = "dev-${namespace:0:16}"
 
+[site]
+name = "arto dev"
+icon = "dev"
+
 [storage.data]
 backend = "postgres"
 url = "\${ARTO_DATABASE_URL}"

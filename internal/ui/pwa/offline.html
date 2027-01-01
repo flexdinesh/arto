@@ -4,9 +4,9 @@
   Try again is a plain link home, so it works without JS. */}}
 {{define "layout" -}}
 <!doctype html>
-<html lang="en">
+<html lang="en"{{if devIcon .}} data-icon="dev"{{end}}>
 <head>
-{{template "ui-head"}}
+{{template "ui-head" .}}
 <title>Offline · {{.Name}}</title>
 </head>
 <body>
