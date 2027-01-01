@@ -608,7 +608,7 @@ The position shows only while it helps. From 64rem the bar reads “72 of 214”
 
 **Rows.** One artifact per row at every width, in the layout chosen with the two-button switch at the end of the bar.
 
-- **Compact** (default). A 44px tile with a 22px format mark, centred on the row, then the title (15px medium, 16px on phones) over one line of facts. The title keeps to one line from 46rem of library width and wraps to two below that.
+- **Compact** (default). A 44px tile with a 24px format mark, centred on the row, then the title (15px medium, 16px on phones) over one line of facts. The title keeps to one line from 46rem of library width and wraps to two below that.
 - **Preview.** A 152px picture (96px on phones) at 19:10, then the title, the summary on one line from 46rem, and the facts led by a small format mark.
 
 Facts are 13px, 14px on phones: format, primary measure, a teammate's name, the age, groups, shared access, “Draft” and “Archived” (with its icon), all on the line under the title. Where space is short a draft, a teammate's artifact or one in a group leaves out its measure; a line that still has no room wraps. Rows are separated by hairlines. Published and Private go unsaid. A search shows the summary in both layouts. In order of Updated, headings group rows into Last 24 hours, Last 7 days and Older; the list ends with “That’s all N artifacts” and Back to top. Focus is on the artifact page. Empty states cover first run, no matches and past the last page. Rows inside a collection or series are Compact rows; a series puts the part number in the tile.
@@ -669,7 +669,7 @@ Keep the page flat. Use tints and 1px rules between surfaces. Strong borders def
 
 Keep page edges and table rules square. Apply `--radius-control` (4px) to controls, panels, menus, dialogs, flashes, covers and tiles. Use `--radius-round` for state and revision markers. Covers crop to 1000:420. Media thumbnails fit within 4:3 cells.
 
-**Interface icons.** Call arto’s named registry (`{{icon "trash-2"}}`, `internal/ui/icons/arto`). Draw on a 24-unit grid with a 1.8-unit `currentColor` stroke, round caps and round joins. The default size is 16px, small 14px and large 22px. Keep Markdown alert drawings in sync with their registry icons. Brand marks such as Google’s multicolour G retain their own fills in `icons/brand`.
+**Interface icons.** Call arto’s named registry (`{{icon "trash-2"}}`, `internal/ui/icons/arto`). Draw on a 24-unit grid with a 1.8-unit `currentColor` stroke, round caps and round joins. Use one of five sizes (`--icon-xs` to `--icon-xl`): 12px inside a checkbox or compact label, 14px beside small text and in fields, 16px by default, 20px for touch icon buttons and file and page heads, 24px for the phone tab bar and library tiles. Keep Markdown alert drawings in sync with their registry icons. Brand marks such as Google’s multicolour G retain their own fills in `icons/brand`.
 
 ### Named Rules
 **The Corner Rule.** Use the component’s radius token. Keep list dividers straight and continuous across the content width.
@@ -691,7 +691,7 @@ Flat controls with 4px corners.
 - **Quiet:** transparent, `text-3`; hover `surface-3` and accent text (close, Reset, Back to top, panel-bar actions).
 - **Quiet danger:** surface fill, red text, a red hairline at 45%; hover `danger-wash`. The entry point for every destructive action.
 - **Danger (solid red):** only the final confirmation step.
-- **Icon button:** a `--control-h` square, transparent, `text-3`, with a 17px icon (18px on touch). A count sits on its corner (`badge`). Hover uses `surface-3`. `icon-btn--outline` adds the strong hairline.
+- **Icon button:** a `--control-h` square, transparent, `text-3`, with a 16px icon (20px on touch). A count sits on its corner (`badge`). Hover uses `surface-3`. `icon-btn--outline` adds the strong hairline.
 - **Focus** uses a 2px outline with a 2px offset by default. Fields switch to a focus border and 1px ring. Segments, tabs and library entries draw the outline inside. Disabled buttons use 45% opacity.
 - **Coarse pointers:** every target reaches 2.75rem. Navigation, menu rows and tabs grow; buttons and small inline controls (code COPY, breadcrumbs, row names, sortable heads) keep their look and gain an invisible hit pad.
 
@@ -703,7 +703,7 @@ Use `ui-panel` for a bounded surface with a single hairline. Its optional 32px m
 `SheetContent` in the React app (Base UI Drawer) opens a short list or choice over a page below 48rem. It rises over the `scrim` in 300ms (`--duration-sheet`) and leaves by a swipe down, Escape, the scrim or its close button. Its top corners take the control radius. Top to bottom: a grab handle, a 16px semibold title over one line on what it is about, then rows at least 56px tall with a 40px `surface-3` icon box, a 16px name, a 14px fact and an arrow when they lead to a page. At most 32rem wide, clear of the home indicator. Wider screens, iPad included, show the same content in a menu beside its button.
 
 ### Status
-Use plain 13px text with a 7px round marker. Published uses a filled mint dot. Draft and idle use a hollow ring. Pair access labels with a 15px lock, people or link icon. Plain labels omit the marker. Compact groups use 12px text with 5px markers or 12px icons. Leave status labels unboxed.
+Use plain 13px text with a 7px round marker. Published uses a filled mint dot. Draft and idle use a hollow ring. Pair access labels with a 14px lock, people or link icon. Plain labels omit the marker. Compact groups use 12px text with 5px markers or 12px icons. Leave status labels unboxed.
 
 ### Format marks
 Use `ui-format` for a distinct duotone pictogram per format ([ADR 0046](docs/adr/0046-reading-room.md)). One drawing scales across all sizes on the same 24-unit grid as the interface icons. Tinted fills or lighter strokes within the symbol provide the second tone.

@@ -51,8 +51,8 @@
 
 /* Shared rounded line icons. Brand marks keep their own fills. */
 .icon {
-  width: 1rem;
-  height: 1rem;
+  width: var(--icon-md);
+  height: var(--icon-md);
   flex: none;
   fill: none;
   stroke: currentColor;
@@ -61,8 +61,7 @@
   stroke-linejoin: round;
 }
 .icon--brand { stroke: none; }
-.icon--sm { width: 0.875rem; height: 0.875rem; }
-.icon--lg { width: 1.375rem; height: 1.375rem; }
+.icon--sm { width: var(--icon-sm); height: var(--icon-sm); }
 
 /* ---------- Wordmark ---------- */
 .wordmark {
@@ -246,7 +245,7 @@
 .skeleton--l { width: 66%; }
 .skeleton--xl { width: 84%; }
 .skeleton--mark { flex: none; width: var(--format-file-size); height: var(--format-file-size); margin: 0; }
-.skeleton--glyph { flex: none; width: var(--rail-glyph); height: var(--rail-glyph); margin: 0; }
+.skeleton--glyph { flex: none; width: var(--rail-icon); height: var(--rail-icon); margin: 0; }
 .skeleton--control { flex: none; width: 5rem; height: var(--control-h); margin: 0; }
 .skeleton--value { width: 3.5rem; }
 @keyframes skeleton-breathe { to { opacity: 0.5; } }
@@ -392,7 +391,7 @@
 .pick__option:has(> .pick__hint):has(> .icon:first-child) > .pick__hint { padding-left: calc(0.875rem + var(--spacing-2)); }
 .pick__count { color: var(--color-text-3); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .pick__box { display: grid; flex: none; place-items: center; width: 1rem; height: 1rem; border: 1px solid var(--color-border-strong); color: transparent; }
-.pick__box .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.6; }
+.pick__box .icon { width: var(--icon-xs); height: var(--icon-xs); stroke-width: 2.6; }
 :is(:checked ~ .pick__box, [aria-checked="true"] > .pick__box) { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-ink); }
 /* Persona briefs and other long text: mono, like the siblings' prompts. */
 .textarea { min-height: 10rem; padding: var(--spacing-2) 0.625rem; font-family: var(--font-mono); font-size: max(var(--text-sm), var(--field-text-min)); line-height: var(--leading-relaxed); resize: vertical; }
@@ -427,7 +426,7 @@
 }
 .status::before { content: ""; }
 .status--plain::before, .status--icon::before { content: none; }
-.status--icon .icon { width: 0.9375rem; height: 0.9375rem; color: var(--color-text-3); }
+.status--icon .icon { width: var(--icon-sm); height: var(--icon-sm); color: var(--color-text-3); }
 .status--ok { --tone: var(--color-published); }
 .status--info { --tone: var(--color-info); }
 .status--bad { --tone: var(--color-danger); color: var(--color-danger); }
@@ -458,9 +457,9 @@
 .format--slides { --format: var(--color-format-slides); }
 .format--mermaid { --format: var(--color-format-mermaid); }
 .format--image { --format: var(--color-format-image); }
-.format__mark { flex: none; width: 1rem; height: 1rem; }
+.format__mark { flex: none; width: var(--icon-md); height: var(--icon-md); }
 .format--file .format__mark { width: var(--format-file-size); height: var(--format-file-size); }
-.format--chip .format__mark { width: 0.875rem; height: 0.875rem; }
+.format--chip .format__mark { width: var(--icon-sm); height: var(--icon-sm); }
 .format--chip, .format--badge { border-radius: var(--radius-control); }
 .format--chip {
   gap: var(--spacing-1);
@@ -1253,7 +1252,7 @@ pre.source-text { margin: 0; padding: 0; border: 0; border-radius: 0; background
     line-height: var(--leading-tight);
     text-decoration: none;
   }
-  .tabbar__item .icon { width: 1.375rem; height: 1.375rem; }
+  .tabbar__item .icon { width: var(--icon-xl); height: var(--icon-xl); }
   .tabbar__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (hover: hover) {
     .tabbar__item:hover { color: var(--color-text); background: var(--color-surface-2); }
@@ -1350,7 +1349,7 @@ pre.source-text { margin: 0; padding: 0; border: 0; border-radius: 0; background
 summary.team-switch__toggle:hover, .team-switch[open] > .team-switch__toggle { background: var(--color-surface-2); }
 .team-switch__toggle .icon { flex: none; width: var(--rail-icon); height: var(--rail-icon); color: var(--color-text-3); }
 .team-switch__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.team-switch__toggle .team-switch__chevron { margin-left: auto; width: var(--rail-glyph); height: var(--rail-glyph); }
+.team-switch__toggle .team-switch__chevron { margin-left: auto; width: var(--rail-icon); height: var(--rail-icon); }
 .team-switch__panel {
   position: absolute;
   top: calc(100% + var(--spacing-1));
@@ -1394,7 +1393,7 @@ summary.team-switch__toggle:hover, .team-switch[open] > .team-switch__toggle { b
   cursor: text;
 }
 .search-box__field:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 1px var(--color-focus); }
-.search-box__field > .icon { flex: none; width: var(--rail-glyph); height: var(--rail-glyph); }
+.search-box__field > .icon { flex: none; width: var(--rail-icon); height: var(--rail-icon); }
 .search-box__field > input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--color-rail-strong); font-size: max(var(--text-ui), var(--field-text-min)); text-overflow: ellipsis; }
 .search-box__field > input::placeholder { color: var(--color-rail-muted); opacity: 1; }
 @container rail (max-width: 14rem) {
@@ -1468,7 +1467,7 @@ summary.team-switch__toggle:hover, .team-switch[open] > .team-switch__toggle { b
   line-height: var(--leading-ui);
 }
 .rail__recent-link > .format { justify-content: center; width: var(--rail-icon); }
-.rail__recent-link .format__mark { width: var(--rail-glyph); height: var(--rail-glyph); }
+.rail__recent-link .format__mark { width: var(--rail-icon); height: var(--rail-icon); }
 .rail__recent-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rail__recent-facts { flex: none; color: var(--color-text-3); font-size: var(--item-meta-text); font-variant-numeric: tabular-nums; }
 /* The sidebar has one line for each of five: the mark stands for the format. */
@@ -1487,7 +1486,6 @@ summary.team-switch__toggle:hover, .team-switch[open] > .team-switch__toggle { b
     padding-block: var(--library-row-pad);
   }
   .rail__recent-link > .format { grid-row: 1 / 3; }
-  .rail__recent-link .format__mark { width: var(--rail-icon); height: var(--rail-icon); }
   .rail__recent-label { color: var(--color-text); font-weight: var(--font-weight-medium); overflow-wrap: anywhere; white-space: normal; }
   .rail__recent-facts { grid-column: 2; line-height: var(--leading-detail); }
   .rail__recent-facts > * + *::before { content: "·"; margin-inline: var(--spacing-1); }
@@ -1509,7 +1507,7 @@ summary.team-switch__toggle:hover, .team-switch[open] > .team-switch__toggle { b
   font-size: var(--rail-label);
   font-weight: var(--font-weight-medium);
 }
-.rail__foot .user-menu__toggle .icon { width: var(--rail-glyph); height: var(--rail-glyph); }
+.rail__foot .user-menu__toggle .icon { width: var(--rail-icon); height: var(--rail-icon); }
 .rail .user-menu__toggle--compact { justify-content: center; width: var(--control-h); margin-inline: auto calc((1.5rem - var(--control-h)) / 2); padding: 0; }
 /* In the sidebar the account menu opens above the name it came from; on
    small screens it opens under the avatar, like any account menu. */
@@ -1909,7 +1907,7 @@ mark { background: var(--color-mark); color: inherit; }
   .search__results { padding: 0; }
   .search__item { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-height: var(--pick-row-h); padding-block: 0.375rem; }
   .search__item > .format { align-self: center; }
-  .search__item .format__mark { width: 1rem; height: 1rem; }
+  .search__item .format__mark { width: var(--icon-md); height: var(--icon-md); }
   .search__title { overflow: hidden; font-size: var(--item-title-text); text-overflow: ellipsis; white-space: nowrap; }
   .search__summary, .search__meta > :not(time) { display: none; }
   .search__meta { grid-column: 3; }
