@@ -1,5 +1,5 @@
 {{define "layout"}}<!doctype html>
-<html lang="en">
+<html lang="en"{{if devIcon .Site}} data-icon="dev"{{end}}>
 {{template "ui-react-head" .}}
 <body data-build="{{.Site.Build}}" data-signed-in data-section>
 {{with .Flash}}

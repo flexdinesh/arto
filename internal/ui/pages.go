@@ -24,6 +24,7 @@ type Site struct {
 	BaseURL     string
 	PrivacyURL  string // the operator's privacy policy; "" shows no link
 	TermsURL    string // the operator's terms; "" shows no link
+	DevIcon     bool   // the yellow dev icons and mark, so the site is not mistaken for production
 	Build       string // BuildID of the running server; "" turns the update prompt off
 }
 

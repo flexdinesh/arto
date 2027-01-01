@@ -80,6 +80,7 @@
       "README.md",
       "docs/plugins.md",
       "site/src/pages/docs/agents.mdx",
+      "site/public/**",
       "scripts/validation/execute.sh",
       "scripts/validation/groups.json"
     ],
@@ -265,6 +266,9 @@
     ],
     "internal/identity": [
       "internal/identity/*.go"
+    ],
+    "internal/appicon": [
+      "site/public/**"
     ],
     "internal/agentsetup": [
       "README.md",

@@ -66,7 +66,7 @@ func openLocalProduct(ctx context.Context, paths localservice.Paths) (http.Handl
 		})
 	}
 	return app.OpenLocal(ctx, cfg, app.LocalOptions{
-		Version: version, Site: ui.Site{Name: identity, BaseURL: localservice.Origin}, LinkScheme: identity, Logger: slog.Default(),
+		Version: version, Site: ui.Site{Name: identity, BaseURL: localservice.Origin, DevIcon: identity == "arto-dev"}, LinkScheme: identity, Logger: slog.Default(),
 		NativeNotifications: native,
 		RegisterAgent: func(mux *http.ServeMux, ops *agentops.Service) {
 			mcpserver.RegisterLocal(mux, ops, version, slog.Default())

@@ -37,7 +37,7 @@ const offlineCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img
 // precacheAssets are what the offline and launch pages render with: the
 // stylesheet, the upright Geist and Geist Mono faces it pulls in, the
 // theme script, pull to reload (so pulling the offline page tries again) and
-// the favicon, plus the launch page's own script.
+// the launch page's own script. The worker adds the site's favicon.
 var precacheAssets = []string{
 	"css/app.css",
 	"fonts/geist-latin-wght-normal.woff2",
@@ -46,7 +46,6 @@ var precacheAssets = []string{
 	"js/theme.js",
 	"js/pull-reload.js",
 	"js/launch.js",
-	"favicon.svg",
 }
 
 type pwa struct {
@@ -54,9 +53,9 @@ type pwa struct {
 }
 
 // RegisterPWA mounts the installable app shell on mux:
-// GET /manifest.webmanifest, GET /sw.js, GET /offline, GET /launch and
-// GET /_/build, the site's build for js/update.js (HEAD too). None needs a
-// session: the manifest, worker and build hold no user data and the pages are
+// GET /manifest.webmanifest, GET /sw.js, GET /offline, GET /launch,
+// GET /favicon.ico and GET /_/build, the site's build for js/update.js (HEAD too). None needs a
+// session: the manifest, worker, icon and build hold no user data and the pages are
 // static. teams says whether the rail names a team. It panics
 // if the embedded sources do not build, a defect tests catch.
 func RegisterPWA(mux *http.ServeMux, site Site, teams bool) {
@@ -72,6 +71,10 @@ func RegisterPWA(mux *http.ServeMux, site Site, teams bool) {
 	})
 	mux.HandleFunc("GET "+OfflinePath, func(w http.ResponseWriter, r *http.Request) { servePage(w, r, p.offline) })
 	mux.HandleFunc("GET "+LaunchPath, func(w http.ResponseWriter, r *http.Request) { servePage(w, r, p.launch) })
+	favicon := assets[iconAsset(site.DevIcon, faviconICO)]
+	mux.HandleFunc("GET "+FaviconPath, func(w http.ResponseWriter, r *http.Request) {
+		serveShell(w, r, favicon.data, favicon.contentType, cacheShort)
+	})
 	mux.HandleFunc("GET "+BuildPath, func(w http.ResponseWriter, r *http.Request) {
 		serveShell(w, r, []byte(site.Build), "text/plain; charset=utf-8", "no-store")
 	})
@@ -91,8 +94,8 @@ func BuildID(version string) string {
 
 // LocalLaunch serves the local app's launch page: the desktop window shows it
 // while the local service starts, with Handler for its assets.
-func LocalLaunch(name string) (http.Handler, error) {
-	page, err := renderShellPage("launch.html", launchPage{Site: Site{Name: name}.WithDefaults(), Local: true})
+func LocalLaunch(site Site) (http.Handler, error) {
+	page, err := renderShellPage("launch.html", launchPage{Site: site.WithDefaults(), Local: true})
 	if err != nil {
 		return nil, err
 	}
@@ -118,7 +121,7 @@ func serveShell(w http.ResponseWriter, r *http.Request, data []byte, contentType
 }
 
 func buildPWA(site Site, teams bool) (pwa, error) {
-	manifest, err := buildManifest(site.Name)
+	manifest, err := buildManifest(site)
 	if err != nil {
 		return pwa{}, err
 	}
@@ -130,7 +133,7 @@ func buildPWA(site Site, teams bool) (pwa, error) {
 	if err != nil {
 		return pwa{}, err
 	}
-	worker, err := buildWorker(offline, launch)
+	worker, err := buildWorker(site, offline, launch)
 	if err != nil {
 		return pwa{}, err
 	}
@@ -156,23 +159,24 @@ type webManifest struct {
 	Icons           []manifestIcon `json:"icons"`
 }
 
-func buildManifest(name string) ([]byte, error) {
+func buildManifest(site Site) ([]byte, error) {
+	ground := palette(site.DevIcon).Ground
 	m := webManifest{
 		ID:              "/",
-		Name:            name,
-		ShortName:       name,
+		Name:            site.Name,
+		ShortName:       site.Name,
 		StartURL:        "/",
 		Scope:           "/",
 		Display:         "standalone",
-		BackgroundColor: iconGround,
-		ThemeColor:      iconGround,
+		BackgroundColor: ground,
+		ThemeColor:      ground,
 	}
 	for _, ic := range appIcons {
 		if ic.purpose == "" {
 			continue // apple-touch-icon and the badge are linked elsewhere
 		}
 		m.Icons = append(m.Icons, manifestIcon{
-			Src:     AssetURL(ic.name),
+			Src:     AssetURL(iconAsset(site.DevIcon, ic.name)),
 			Sizes:   fmt.Sprintf("%dx%d", ic.size, ic.size),
 			Type:    "image/png",
 			Purpose: ic.purpose,
@@ -208,13 +212,13 @@ func renderShellPage(name string, data any) ([]byte, error) {
 // buildWorker prepends the worker's build constants to pwa/sw.js. The cache
 // name hashes the pages, the precache list and the worker itself, so any
 // change installs a new cache and drops the old one.
-func buildWorker(offline, launch []byte) ([]byte, error) {
+func buildWorker(site Site, offline, launch []byte) ([]byte, error) {
 	src, err := pwaFS.ReadFile("pwa/sw.js")
 	if err != nil {
 		return nil, err
 	}
 	precache := []string{OfflinePath, LaunchPath}
-	for _, name := range precacheAssets {
+	for _, name := range append(slices.Clone(precacheAssets), iconAsset(site.DevIcon, faviconSVG)) {
 		a, ok := assets[name]
 		if !ok || len(a.data) == 0 {
 			return nil, fmt.Errorf("precached asset %s is missing", name)
@@ -228,8 +232,8 @@ func buildWorker(offline, launch []byte) ([]byte, error) {
 		{"OFFLINE", OfflinePath},
 		{"LAUNCH", LaunchPath},
 		{"PRECACHE", precache},
-		{"ICON", AssetURL("icons/icon-192.png")},
-		{"BADGE", AssetURL("icons/badge-96.png")},
+		{"ICON", AssetURL(iconAsset(site.DevIcon, "icons/icon-192.png"))},
+		{"BADGE", AssetURL(iconAsset(site.DevIcon, "icons/badge-96.png"))},
 	}
 	var head bytes.Buffer
 	for _, c := range consts {

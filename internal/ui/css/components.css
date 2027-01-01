@@ -74,10 +74,13 @@
 }
 .wordmark:hover { color: var(--color-text); }
 /* A lowercase a: a square lime stem and an ink bowl; both follow the theme
-   (favicon.svg follows the OS scheme the same way). */
+   (the favicon and app icons keep the dark pair on their own ground). */
 .wordmark__mark { width: var(--rail-brand-mark); height: var(--rail-brand-mark); flex: none; }
 .wordmark__stem { fill: var(--color-accent-line); }
 .wordmark__bowl { fill: var(--color-text); }
+/* A dev copy draws the mark as its yellow app icon: half the tile's height. */
+:root[data-icon="dev"] .wordmark__mark { width: var(--rail-brand-mark-dev); height: var(--rail-brand-mark-dev); border-radius: var(--rail-brand-radius-dev); background: var(--color-dev); }
+:root[data-icon="dev"] :is(.wordmark__stem, .wordmark__bowl) { fill: var(--color-dev-ink); opacity: 1; transform: scale(calc(16 / 22)); transform-origin: center; transform-box: view-box; }
 .wordmark__name { font-size: var(--rail-wordmark); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-hero); line-height: var(--leading-none); }
 .wordmark__sub {
   color: var(--color-text-3);

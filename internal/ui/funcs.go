@@ -34,6 +34,8 @@ func FuncMap() template.FuncMap {
 func funcMap(now func() time.Time) template.FuncMap {
 	m := template.FuncMap{
 		"asset":           AssetURL,
+		"devIcon":         devIcon,
+		"iconAsset":       func(site any, name string) string { return AssetURL(iconAsset(devIcon(site), name)) },
 		"staticSVG":       svgimage.StaticURL,
 		"isoTime":         isoTime,
 		"clock":           clock,
@@ -175,4 +177,11 @@ func plural(n int, singular, pluralForm string) string {
 		return thousands(n) + " " + singular
 	}
 	return thousands(n) + " " + pluralForm
+}
+
+// devIcon reports whether a page's Site uses the dev icons. Pages without a
+// Site (the devui catalog) use the stable ones.
+func devIcon(site any) bool {
+	s, ok := site.(Site)
+	return ok && s.DevIcon
 }

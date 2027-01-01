@@ -153,7 +153,7 @@ func newDeployed(ctx context.Context, cfg config.Config, b *backends.Backends, v
 		server: server.New(server.Options{Ping: db.Ping, Drain: cfg.Server.ShutdownDrain, BaseURL: cfg.BaseURL, Logger: logger}),
 	}
 	site := ui.Site{Name: cfg.Site.Name, Description: cfg.Site.Description, BaseURL: cfg.BaseURL,
-		PrivacyURL: cfg.Site.PrivacyURL, TermsURL: cfg.Site.TermsURL, Build: ui.BuildID(version)}
+		PrivacyURL: cfg.Site.PrivacyURL, TermsURL: cfg.Site.TermsURL, DevIcon: cfg.Site.Icon == config.SiteIconDev, Build: ui.BuildID(version)}
 	var googleAuth account.GoogleAuth
 	if cfg.GoogleConfigured() {
 		googleAuth = google.New(google.Config{

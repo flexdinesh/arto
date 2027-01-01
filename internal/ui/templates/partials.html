@@ -1,7 +1,11 @@
 {{/* ui-head is the common head of the installable app; surfaces that are
-  not the app (the console) use ui-head-core, which omits the manifest. */}}
+  not the app (the console) use ui-head-core, which omits the manifest. Both
+  take the page's Site, which picks the icons. The ICO is for browsers that
+  cannot read SVG icons: it comes first and has sizes so the rest pick the
+  SVG. */}}
 {{define "ui-head" -}}
-{{template "ui-head-core"}}
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+{{template "ui-head-core" .}}
 <link rel="manifest" href="/manifest.webmanifest">
 <script type="module" src="{{asset "js/pull-reload.js"}}"></script>
 {{- end}}
@@ -17,8 +21,8 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#202226">
 <meta name="robots" content="noindex">
-<link rel="icon" href="{{asset "favicon.svg"}}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{{asset "icons/apple-touch-icon.png"}}">
+<link rel="icon" href="{{iconAsset . "favicon.svg"}}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{iconAsset . "icons/apple-touch-icon.png"}}">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="{{asset "fonts/geist-latin-wght-normal.woff2"}}">
 <script src="{{asset "js/theme.js"}}"></script>
 <link rel="stylesheet" href="{{asset "css/app.css"}}">

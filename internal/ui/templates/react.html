@@ -1,7 +1,7 @@
 {{/* Settings and admin have a stricter CSP than artifact pages. Load only
      the app entry and shared PWA hooks. Never mount reader runtimes here. */}}
 {{define "ui-react-head"}}<head>
-{{if .Local}}{{template "ui-head-core"}}{{else}}{{template "ui-head"}}{{end}}
+{{if .Local}}{{template "ui-head-core" .Site}}{{else}}{{template "ui-head" .Site}}{{end}}
 <title>{{.Title}}</title>
 {{range .Entry.CSS}}<link rel="stylesheet" href="{{.}}">
 {{end -}}

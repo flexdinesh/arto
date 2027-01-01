@@ -63,7 +63,16 @@ type Site struct {
 	// settings; empty shows no link.
 	PrivacyURL string
 	TermsURL   string
+	Icon       SiteIcon
 }
+
+// SiteIcon is the icon set browsers, installed web apps and the app show.
+type SiteIcon string
+
+const (
+	SiteIconStable SiteIcon = "stable"
+	SiteIconDev    SiteIcon = "dev" // yellow, so a test or staging copy stands out
+)
 
 // Storage is the [storage] table.
 type Storage struct {
@@ -226,6 +235,7 @@ type raw struct {
 		Description string `toml:"description"`
 		PrivacyURL  string `toml:"privacy_url"`
 		TermsURL    string `toml:"terms_url"`
+		Icon        string `toml:"icon"`
 	} `toml:"site"`
 	Storage struct {
 		Data struct {
@@ -292,7 +302,7 @@ func (r *raw) strings() []struct {
 		{"server.addr", &r.Server.Addr}, {"server.shutdown_drain", &r.Server.ShutdownDrain},
 		{"server.cookie_namespace", &r.Server.CookieNamespace},
 		{"site.name", &r.Site.Name}, {"site.description", &r.Site.Description},
-		{"site.privacy_url", &r.Site.PrivacyURL}, {"site.terms_url", &r.Site.TermsURL},
+		{"site.privacy_url", &r.Site.PrivacyURL}, {"site.terms_url", &r.Site.TermsURL}, {"site.icon", &r.Site.Icon},
 		{"storage.data.backend", &d.Backend}, {"storage.data.path", &d.Path}, {"storage.data.url", &d.URL},
 		{"storage.files.backend", &f.Backend}, {"storage.files.path", &f.Path},
 		{"storage.files.bucket", &f.Bucket}, {"storage.files.endpoint", &f.Endpoint},
@@ -440,6 +450,10 @@ func (r *raw) deployed(c *Config) error {
 				return err
 			}
 		}
+	}
+	c.Site.Icon = SiteIcon(strings.TrimSpace(or(r.Site.Icon, string(SiteIconStable))))
+	if c.Site.Icon != SiteIconStable && c.Site.Icon != SiteIconDev {
+		return fmt.Errorf("site.icon %q must be stable or dev", c.Site.Icon)
 	}
 	c.RateLimit.Enabled = r.RateLimit.Enabled
 	for _, v := range r.RateLimit.TrustedProxies {

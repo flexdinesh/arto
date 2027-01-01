@@ -122,7 +122,7 @@ One binary, `arto`, serves every user; admins also get `/admin` ([ADR 0021](docs
 | `internal/svgimage` | Strict self-contained SVG/SMIL validation, canonical animated/static variants; shared by markdown and media |
 | `internal/diagram` | Mermaid → SVG via vendored Ondine WebAssembly (`ondine/`, see its `VERSION.txt`) run by wazero |
 | `internal/ogimage` | Pure-Go 1200x630 Open Graph card PNGs (embedded Geist + JetBrains Mono TTFs, `fonts/VERSION.txt`); `Version` const |
-| `internal/appicon` | Pure-Go raster app icons of the a mark: web app icons (via `ui`) and per-identity desktop PNG/ICNS (stable dark pine, Dev yellow) for release archives |
+| `internal/appicon` | Pure-Go app icons of the a mark ([ADR 0066](docs/adr/0066-app-icons.md)): favicon (SVG, ICO) and web app icons (via `ui`), per-identity desktop PNG/ICNS for release archives; two palettes (stable dark pine, dev yellow), a `Shape` per platform. The website's copies in `site/public` are rewritten with `go test ./internal/appicon -run Site -update-site` |
 | `internal/agentsetup` | What users give their agents ([ADR 0033](docs/adr/0033-agent-setup-with-skills-cli.md)): the `npx skills` command, local (`arto`/`arto-dev`) and hosted AGENTS.md/CLAUDE.md instructions, stdio and HTTP MCP commands, the installer's notice; shown by the installer, `arto setup agents` and settings; imports no arto package |
 | `internal/linkpreview` | What a shared link unfurls as ([ADR 0018](docs/adr/0018-link-previews.md)): OG metadata, cards and card paths for link posts and the site; cover rule; pure |
 | `internal/textdiff` | Pure line diff (Myers O(ND), linear space, capped work) and context hunks; admin revision compare |

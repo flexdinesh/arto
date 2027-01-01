@@ -17,6 +17,7 @@ import { Button } from "./ui/button"
 import { Search, SearchButton } from "./search"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
 import { Sheet, SheetContent } from "./ui/sheet"
+import { appName, Mark } from "./wordmark"
 
 // The sidebar's hidden state lives on <html> (theme.js sets it before first
 // paint). This button and js/rail.js, whose edge hides it when dragged past
@@ -349,13 +350,10 @@ export function Shell({
                   section={teamless}
                   className="wordmark mobile-bar__brand"
                   to={home}
-                  aria-label="Arto, home"
+                  aria-label={appName + ", home"}
                 >
-                  <svg className="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true">
-                    <rect className="wordmark__stem" x="21" y="5" width="9" height="22" />
-                    <circle className="wordmark__bowl" cx="13" cy="16" r="11" />
-                  </svg>
-                  <span className="wordmark__name">Arto</span>
+                  <Mark />
+                  <span className="wordmark__name">{appName}</span>
                 </ShellLink>
               )}
               <span className="mobile-bar__spacer" />
@@ -391,12 +389,9 @@ export function Shell({
             >
               <Icon name="menu" />
             </Button>
-            <ShellLink section={teamless} className="wordmark" to={home} aria-label="Arto, home">
-              <svg className="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true">
-                <rect className="wordmark__stem" x="21" y="5" width="9" height="22" />
-                <circle className="wordmark__bowl" cx="13" cy="16" r="11" />
-              </svg>
-              <span className="wordmark__name">Arto</span>
+            <ShellLink section={teamless} className="wordmark" to={home} aria-label={appName + ", home"}>
+              <Mark />
+              <span className="wordmark__name">{appName}</span>
             </ShellLink>
             {!local && account(true)}
           </div>

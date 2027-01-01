@@ -2,6 +2,7 @@ import { copyText } from "../../../../internal/ui/static/js/clipboard.js"
 import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
 import { Format, Icon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
+import { appName, Mark } from "@/components/wordmark"
 import { enhance } from "@/enhance"
 import { connectFrame } from "./environment"
 
@@ -161,15 +162,12 @@ function FocusMenu({
         ref={trigger}
         variant="plain"
         className="artifact-menu__toggle"
-        aria-label="Arto artifact options"
+        aria-label={appName + " artifact options"}
         aria-expanded={menu}
         onClick={() => setMenu(!menu)}
       >
-        <svg className="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect className="wordmark__stem" x="21" y="5" width="9" height="22" />
-          <circle className="wordmark__bowl" cx="13" cy="16" r="11" />
-        </svg>
-        <span>Arto</span>
+        <Mark />
+        <span>{appName}</span>
       </Button>
       {menu && <Options {...options} />}
     </div>

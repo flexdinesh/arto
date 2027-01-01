@@ -5,6 +5,7 @@ import { Failure } from "./common"
 import { inHome, PlaceProvider, useLeaf, usePlaceState } from "./place"
 import { Shell } from "./shell"
 import { RouteSkeleton, Skeleton, type Width } from "./skeletons"
+import { appName, Mark } from "./wordmark"
 
 // The layout of every page in one document: the shell mounts once and only
 // the route below it changes. A team change keeps the previous session on
@@ -47,11 +48,8 @@ export function PendingShell() {
       <aside className="rail" id="nav" popover="auto" aria-label="Navigation">
         <div className="rail__top">
           <span className="wordmark" aria-hidden="true">
-            <svg className="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true">
-              <rect className="wordmark__stem" x="21" y="5" width="9" height="22" />
-              <circle className="wordmark__bowl" cx="13" cy="16" r="11" />
-            </svg>
-            <span className="wordmark__name">Arto</span>
+            <Mark />
+            <span className="wordmark__name">{appName}</span>
           </span>
         </div>
         <section className="rail__group rail__recent" aria-hidden="true">

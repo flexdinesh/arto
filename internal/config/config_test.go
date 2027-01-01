@@ -79,7 +79,7 @@ func TestDeployedDefaults(t *testing.T) {
 	c := mustDeployed(t, "", nil)
 	want := Config{
 		Path: path, Mode: ModeDeployed, BaseURL: DefaultBaseURL, LogLevel: DefaultLogLevel,
-		Server: Server{Addr: DefaultAddr}, Site: Site{Name: DefaultSiteName},
+		Server: Server{Addr: DefaultAddr}, Site: Site{Name: DefaultSiteName, Icon: SiteIconStable},
 		Storage: Storage{
 			Data:  Data{Backend: DataSQLite, Path: filepath.Join(dir, "arto.db")},
 			Files: Files{Backend: FilesFilesystem, Path: filepath.Join(dir, "files")},
@@ -135,6 +135,7 @@ cookie_namespace = "dev_tree-8090"
 [site]
 name = " Arto "
 description = "Notes"
+icon = "dev"
 
 [storage.data]
 backend = "postgres"
@@ -164,7 +165,7 @@ apps_challenge = "token"
 	if c.Server != (Server{Addr: "127.0.0.1:9000", ShutdownDrain: 5 * time.Second, CookieNamespace: "dev_tree-8090"}) {
 		t.Errorf("server = %+v", c.Server)
 	}
-	if c.Site != (Site{Name: "Arto", Description: "Notes"}) || c.OpenAI.AppsChallenge != "token" {
+	if c.Site != (Site{Name: "Arto", Description: "Notes", Icon: SiteIconDev}) || c.OpenAI.AppsChallenge != "token" {
 		t.Errorf("site = %+v, openai = %+v", c.Site, c.OpenAI)
 	}
 	if c.Storage.Data.MaxConns != 20 || c.Storage.Data.URL.Reveal() != "postgres://u:pw@db/arto" {
@@ -286,6 +287,7 @@ func TestValidation(t *testing.T) {
 		{"namespace", "[server]\ncookie_namespace = 'semi;colon'", []string{"server.cookie_namespace", "at most 64"}},
 		{"namespace length", "[server]\ncookie_namespace = '" + strings.Repeat("a", 65) + "'", []string{"server.cookie_namespace"}},
 		{"privacy url", "[site]\nprivacy_url = 'javascript:alert(1)'", []string{"site.privacy_url"}},
+		{"site icon", "[site]\nicon = 'yellow'", []string{"site.icon", "stable or dev"}},
 		{"terms url", "[site]\nterms_url = 'example.com/terms'", []string{"site.terms_url"}},
 		{"proxy", "[rate_limit]\ntrusted_proxies = ['proxy.internal']", []string{"rate_limit.trusted_proxies", "must be an IP address or a range"}},
 		{"google half", "[auth.google]\nclient_id = 'id'", []string{"client_id and auth.google.client_secret must be set together"}},

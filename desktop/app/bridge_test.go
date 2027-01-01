@@ -342,7 +342,7 @@ func TestRedirectPolicy(t *testing.T) {
 // its assets come from this binary and nothing else is served.
 func TestBridgeLaunchesWithoutTheService(t *testing.T) {
 	t.Parallel()
-	launch, err := ui.LocalLaunch("Arto")
+	launch, err := ui.LocalLaunch(ui.Site{Name: "Arto"})
 	if err != nil {
 		t.Fatal(err)
 	}

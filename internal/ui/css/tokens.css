@@ -216,6 +216,8 @@
   --color-accent: var(--color-primary);
   --color-accent-hover: var(--color-primary-hover);
   --color-accent-line: light-dark(var(--lime-600), var(--lime-400));
+  --color-dev: var(--yellow-400); /* the mark's tile in Arto Dev and sites with the dev icons */
+  --color-dev-ink: var(--ink-950);
   --color-accent-wash: var(--color-surface-3);
   --color-focus: light-dark(var(--mint-600), var(--mint-200));
   --color-selection: light-dark(var(--mint-100), var(--mint-850));
@@ -467,6 +469,8 @@
   --rail-label: var(--text-ui);
   --rail-wordmark: var(--size-17);
   --rail-brand-mark: 1.0625rem;
+  --rail-brand-mark-dev: 1.125rem; /* the a on its tile */
+  --rail-brand-radius-dev: 22%; /* the favicon's corners */
   --rail-account-h: 3rem;
   --user-menu-w: 16rem;
   --user-menu-trigger-h: var(--control-h);

@@ -1,8 +1,8 @@
 {{define "layout" -}}
 <!doctype html>
-<html lang="en">
+<html lang="en"{{if devIcon .Site}} data-icon="dev"{{end}}>
 <head>
-{{template "ui-head"}}
+{{template "ui-head" .Site}}
 <title>{{.Title}} · {{.Site.Name}}</title>
 </head>
 <body>

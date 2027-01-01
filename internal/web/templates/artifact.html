@@ -1,7 +1,7 @@
 {{define "layout"}}{{$link := print .Site.BaseURL .Path}}<!doctype html>
-<html lang="en">
+<html lang="en"{{if devIcon .Site}} data-icon="dev"{{end}}>
 <head>
-{{template "ui-head"}}
+{{template "ui-head" .Site}}
 <title>{{.Title}}</title>
 <meta name="description" content="{{.Description}}">
 {{with .Preview}}{{template "ui-og" .}}{{end}}
